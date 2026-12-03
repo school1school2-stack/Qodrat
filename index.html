@@ -439,6 +439,55 @@
         </div>
     </div>
 
+    <!-- MODAL GITHUB REPO SETTINGS (إعدادات المستودع للحفظ الدائم) -->
+    <div id="modal-github-repo" class="fixed inset-0 z-[115] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full border-4 border-indigo-600 shadow-2xl modal-animate p-5 sm:p-6 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+                <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-brands fa-github text-indigo-600 text-xl"></i>
+                    <span>ربط والحفظ في مستودع GitHub</span>
+                </h3>
+                <button onclick="closeModal('modal-github-repo')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+            <div class="space-y-3 text-xs font-bold text-slate-700">
+                <div class="bg-indigo-50 border border-indigo-200 text-indigo-950 p-3 rounded-xl leading-relaxed">
+                    يمكنك حفظ كل مصفوفة تضيفها في <strong>السحابة فوراً</strong>، وأيضاً رفعها وحفظها مباشرة داخل ملف <code>index.html</code> في مستودعك لتظهر لجميع الطلاب حتى لو أغلقت السحابة.
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-800 mb-1">اسم المالك (Owner)</label>
+                        <input id="gh-repo-owner" type="text" value="school1school2-stack" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-mono text-slate-900" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-800 mb-1">اسم المستودع (Repo)</label>
+                        <input id="gh-repo-name" type="text" value="Qodrat" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-mono text-slate-900" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-800 mb-1">الفرع / الملف</label>
+                        <input id="gh-repo-branch-file" type="text" value="main : index.html" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-mono text-slate-900" dir="ltr">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-black text-slate-800 mb-1">رمز الوصول الشخصي (GitHub Personal Access Token - صلاحية Contents Read & Write)</label>
+                    <input id="gh-repo-token" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono text-slate-900" dir="ltr">
+                </div>
+                <label class="flex items-center gap-2 bg-amber-50 border border-amber-300 p-2.5 rounded-xl cursor-pointer select-none">
+                    <input id="gh-auto-save-toggle" type="checkbox" class="w-4 h-4 accent-indigo-600 rounded">
+                    <span class="text-xs font-black text-amber-950">حفظ تلقائي في المستودع مع السحابة كلما أضفت مصفوفة</span>
+                </label>
+                <div id="gh-repo-status-msg" class="hidden text-xs font-bold p-2.5 rounded-xl"></div>
+                <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-200">
+                    <button type="button" onclick="saveGitHubRepoSettings()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-4 py-2 rounded-xl text-xs transition shadow">
+                        حفظ إعدادات المستودع 💾
+                    </button>
+                    <button type="button" onclick="pushSnapshotToGitHubRepo()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-4 py-2 rounded-xl text-xs transition shadow">
+                        حفظ المصفوفات في المستودع الآن 🚀
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL CLOUD HELP (تشخيص وإصلاح السحابة) -->
     <div id="modal-cloud-help" class="fixed inset-0 z-[120] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-xl w-full border-4 border-blue-600 shadow-2xl modal-animate p-5 sm:p-6 space-y-4">
@@ -1731,6 +1780,167 @@ service cloud.firestore {
         // الرابط الأساسي يعمل بصلاحية المسؤول مباشرة، ورابط الطلاب يخفي أدوات المسؤول تماماً
         let isAdminLoggedIn = !isStudentView;
 
+        // إعدادات الحفظ في مستودع GitHub (تُحفظ محلياً في متصفح المسؤول فقط)
+        const GH_REPO_SETTINGS_KEY = 'qodrat1_gh_repo_settings_v1';
+        function getGitHubRepoSettings() {
+            try {
+                const raw = localStorage.getItem(GH_REPO_SETTINGS_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return {
+                    owner: parsed.owner || 'school1school2-stack',
+                    repo: parsed.repo || 'Qodrat',
+                    branch: parsed.branch || 'main',
+                    filePath: parsed.filePath || 'index.html',
+                    token: parsed.token || '',
+                    autoSaveToRepo: Boolean(parsed.autoSaveToRepo)
+                };
+            } catch (_) {
+                return { owner: 'school1school2-stack', repo: 'Qodrat', branch: 'main', filePath: 'index.html', token: '', autoSaveToRepo: false };
+            }
+        }
+
+        function openGitHubRepoModal() {
+            if (isStudentView) return;
+            const cfg = getGitHubRepoSettings();
+            const ownerEl = document.getElementById('gh-repo-owner');
+            const repoEl = document.getElementById('gh-repo-name');
+            const bfEl = document.getElementById('gh-repo-branch-file');
+            const tokEl = document.getElementById('gh-repo-token');
+            const autoEl = document.getElementById('gh-auto-save-toggle');
+            const msgEl = document.getElementById('gh-repo-status-msg');
+            if (ownerEl) ownerEl.value = cfg.owner;
+            if (repoEl) repoEl.value = cfg.repo;
+            if (bfEl) bfEl.value = `${cfg.branch} : ${cfg.filePath}`;
+            if (tokEl) tokEl.value = cfg.token;
+            if (autoEl) autoEl.checked = cfg.autoSaveToRepo;
+            if (msgEl) msgEl.classList.add('hidden');
+            openModal('modal-github-repo');
+        }
+
+        function saveGitHubRepoSettings() {
+            const owner = (document.getElementById('gh-repo-owner')?.value || 'school1school2-stack').trim();
+            const repo = (document.getElementById('gh-repo-name')?.value || 'Qodrat').trim();
+            const bfRaw = (document.getElementById('gh-repo-branch-file')?.value || 'main : index.html').trim();
+            const parts = bfRaw.split(':').map(s => s.trim()).filter(Boolean);
+            const branch = parts[0] || 'main';
+            const filePath = parts[1] || 'index.html';
+            const token = (document.getElementById('gh-repo-token')?.value || '').trim();
+            const autoSaveToRepo = Boolean(document.getElementById('gh-auto-save-toggle')?.checked);
+
+            localStorage.setItem(GH_REPO_SETTINGS_KEY, JSON.stringify({
+                owner, repo, branch, filePath, token, autoSaveToRepo
+            }));
+
+            const msgEl = document.getElementById('gh-repo-status-msg');
+            if (msgEl) {
+                msgEl.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300";
+                msgEl.innerText = "✅ تم حفظ إعدادات المستودع بنجاح!";
+                msgEl.classList.remove('hidden');
+            }
+            playSound('correct');
+        }
+
+        function buildUpdatedHTMLSourceForRepo() {
+            const embeddedExtra = (window.cloudStorage && typeof window.cloudStorage.getCurrentExtraData === 'function')
+                ? window.cloudStorage.getCurrentExtraData()
+                : { relations: {}, completion: [], context: [], reading: [], odd: [], relationType: [] };
+
+            const safeJson = JSON.stringify(embeddedExtra).replace(/</g, '\\u003c');
+            const markerStart = '/* EMBEDDED_REPO_QUESTIONS_START */';
+            const markerEnd = '/* EMBEDDED_REPO_QUESTIONS_END */';
+            const injectionSnippet = `${markerStart} window.__EMBEDDED_REPO_QUESTIONS__ = ${safeJson}; ${markerEnd}`;
+
+            let src = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            if (src.includes(markerStart) && src.includes(markerEnd)) {
+                const startIdx = src.indexOf(markerStart);
+                const endIdx = src.indexOf(markerEnd) + markerEnd.length;
+                src = src.substring(0, startIdx) + injectionSnippet + src.substring(endIdx);
+            } else {
+                src = src.replace(
+                    '// التهيئة الأولية الفورية عند تحميل الصفحة',
+                    `${injectionSnippet}\n        if (window.__EMBEDDED_REPO_QUESTIONS__ && typeof window.applyCloudQuestionsSnapshot === 'function') {\n            window.applyCloudQuestionsSnapshot(window.__EMBEDDED_REPO_QUESTIONS__);\n        }\n        // التهيئة الأولية الفورية عند تحميل الصفحة`
+                );
+            }
+            return src;
+        }
+
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) {
+                bin += String.fromCharCode(bytes[i]);
+            }
+            return btoa(bin);
+        }
+
+        async function pushSnapshotToGitHubRepo(silentAuto = false) {
+            const cfg = getGitHubRepoSettings();
+            const msgEl = document.getElementById('gh-repo-status-msg');
+            if (!cfg.token) {
+                if (!silentAuto && msgEl) {
+                    msgEl.className = "text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-900 border border-rose-300";
+                    msgEl.innerText = "❌ يرجى إدخال رمز الوصول (GitHub Token) أولاً وحفظ الإعدادات.";
+                    msgEl.classList.remove('hidden');
+                }
+                return { ok: false, reason: 'missing_token' };
+            }
+
+            try {
+                if (!silentAuto && msgEl) {
+                    msgEl.className = "text-xs font-bold p-2.5 rounded-xl bg-amber-100 text-amber-950 border border-amber-300";
+                    msgEl.innerText = "⏳ جاري رفع وحفظ المصفوفات داخل ملف المستودع...";
+                    msgEl.classList.remove('hidden');
+                }
+
+                const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodeURIComponent(cfg.filePath)}`;
+                const headers = {
+                    'Authorization': `Bearer ${cfg.token}`,
+                    'Accept': 'application/vnd.github+json',
+                    'Content-Type': 'application/json'
+                };
+
+                let sha = undefined;
+                const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
+                if (getRes.ok) {
+                    const fileInfo = await getRes.json();
+                    sha = fileInfo.sha;
+                }
+
+                const updatedHtml = buildUpdatedHTMLSourceForRepo();
+                const putBody = {
+                    message: `Update kashkool question matrices (${new Date().toISOString()})`,
+                    content: utf8ToBase64(updatedHtml),
+                    branch: cfg.branch
+                };
+                if (sha) putBody.sha = sha;
+
+                const putRes = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers,
+                    body: JSON.stringify(putBody)
+                });
+
+                if (!putRes.ok) {
+                    const errJson = await putRes.json().catch(() => ({}));
+                    throw new Error(errJson.message || `HTTP ${putRes.status}`);
+                }
+
+                if (!silentAuto && msgEl) {
+                    msgEl.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300";
+                    msgEl.innerText = `✅ تم حفظ المصفوفات في المستودع (${cfg.owner}/${cfg.repo}) بنجاح!`;
+                    msgEl.classList.remove('hidden');
+                }
+                return { ok: true };
+            } catch (err) {
+                if (!silentAuto && msgEl) {
+                    msgEl.className = "text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-900 border border-rose-300";
+                    msgEl.innerText = `❌ تعذر الحفظ في المستودع: ${err.message}`;
+                    msgEl.classList.remove('hidden');
+                }
+                return { ok: false, reason: err.message };
+            }
+        }
+
         function updateAdminStatusUI() {
             const btn = document.getElementById('admin-auth-btn');
             const icon = document.getElementById('admin-auth-icon');
@@ -1775,6 +1985,7 @@ service cloud.firestore {
                     </p>
                 </div>
                 <div class="pt-3 border-t border-slate-200 flex flex-wrap justify-between gap-2">
+                    <button onclick="openGitHubRepoModal()" class="bg-indigo-700 hover:bg-indigo-800 text-white px-3 py-2 rounded-xl font-black text-[11px]">إعداد وحفظ المستودع 📦</button>
                     <button onclick="exportCleanStudentHTML()" class="bg-slate-800 hover:bg-slate-900 text-amber-300 px-3 py-2 rounded-xl font-black text-[11px]">تصدير index.html للطلاب 📥</button>
                     <button onclick="closeModal('modal-admin-auth')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-2 rounded-xl font-black text-[11px]">إغلاق</button>
                 </div>`;
@@ -2058,9 +2269,18 @@ service cloud.firestore {
                     if (targetType === 'relation' && relId) renderRelationQuestionsList(relId);
                 }
 
+                let repoNote = '';
+                const repoCfg = getGitHubRepoSettings();
+                if (repoCfg.autoSaveToRepo && repoCfg.token) {
+                    const repoRes = await pushSnapshotToGitHubRepo(true);
+                    repoNote = repoRes.ok
+                        ? ' + تم الحفظ تلقائياً في المستودع 📦'
+                        : ' (تعذر الحفظ التلقائي في المستودع، راجع إعدادات المستودع)';
+                }
+
                 area.value = '';
                 msgEl.className = "text-xs font-bold p-2.5 rounded-lg bg-emerald-900/80 text-emerald-200 border border-emerald-500";
-                msgEl.innerText = `✅ تمت إضافة ${cleaned.length} سؤالاً بنجاح وتحديث المجموع الكلي إلى ${totalQuestions} سؤالاً!`;
+                msgEl.innerText = `✅ تمت إضافة ${cleaned.length} سؤالاً وحفظها في السحابة${repoNote} (المجموع: ${totalQuestions})!`;
             } catch (err) {
                 msgEl.className = "text-xs font-bold p-2.5 rounded-lg bg-rose-900/80 text-rose-200 border border-rose-500";
                 msgEl.innerText = `❌ خطأ: ${err.message}`;
@@ -2442,17 +2662,26 @@ service cloud.firestore {
         function readFallbackCloudData() {
             try {
                 const raw = localStorage.getItem(FALLBACK_CLOUD_KEY);
+                const embedded = window.__EMBEDDED_REPO_QUESTIONS__ || {};
+                const baseFallback = {
+                    relations: embedded.relations || {},
+                    completion: Array.isArray(embedded.completion) ? embedded.completion : [],
+                    context: Array.isArray(embedded.context) ? embedded.context : [],
+                    reading: Array.isArray(embedded.reading) ? embedded.reading : [],
+                    odd: Array.isArray(embedded.odd) ? embedded.odd : [],
+                    relationType: Array.isArray(embedded.relationType) ? embedded.relationType : []
+                };
                 if (!raw) {
-                    return { relations: {}, completion: [], context: [], reading: [], odd: [], relationType: [] };
+                    return baseFallback;
                 }
                 const parsed = JSON.parse(raw);
                 return {
-                    relations: parsed.relations || {},
-                    completion: Array.isArray(parsed.completion) ? parsed.completion : [],
-                    context: Array.isArray(parsed.context) ? parsed.context : [],
-                    reading: Array.isArray(parsed.reading) ? parsed.reading : [],
-                    odd: Array.isArray(parsed.odd) ? parsed.odd : [],
-                    relationType: Array.isArray(parsed.relationType) ? parsed.relationType : []
+                    relations: Object.keys(parsed.relations || {}).length ? parsed.relations : baseFallback.relations,
+                    completion: (Array.isArray(parsed.completion) && parsed.completion.length) ? parsed.completion : baseFallback.completion,
+                    context: (Array.isArray(parsed.context) && parsed.context.length) ? parsed.context : baseFallback.context,
+                    reading: (Array.isArray(parsed.reading) && parsed.reading.length) ? parsed.reading : baseFallback.reading,
+                    odd: (Array.isArray(parsed.odd) && parsed.odd.length) ? parsed.odd : baseFallback.odd,
+                    relationType: (Array.isArray(parsed.relationType) && parsed.relationType.length) ? parsed.relationType : baseFallback.relationType
                 };
             } catch (_) {
                 return { relations: {}, completion: [], context: [], reading: [], odd: [], relationType: [] };
@@ -2559,6 +2788,9 @@ service cloud.firestore {
 
             window.cloudStorage = {
                 isReady: true,
+                getCurrentExtraData() {
+                    return readFallbackCloudData();
+                },
                 async appendQuestions(targetType, relId, newItems) {
                     let current = readFallbackCloudData();
 
