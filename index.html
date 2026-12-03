@@ -1838,17 +1838,17 @@ service cloud.firestore {
                 msgEl.classList.remove('hidden');
             }
             playSound('correct');
-        function buildUpdatedHTMLSourceForRepo(baseRepoHtml = null) {
+        }
+
+        function buildUpdatedHTMLSourceForRepo() {
             const embeddedExtra = (window.cloudStorage && typeof window.cloudStorage.getCurrentExtraData === 'function')
                 ? window.cloudStorage.getCurrentExtraData()
                 : { relations: {}, completion: [], context: [], reading: [], odd: [], relationType: [] };
 
-            // استخدام الكود النظيف القادم من المستودع مباشرة إن وُجد لتجنب حفظ أي حالة مؤقتة في المتصفح
-            let src = typeof baseRepoHtml === 'string' && baseRepoHtml.includes('<!DOCTYPE html>')
-                ? baseRepoHtml
-                : '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            // استنساخ مستند نظيف لإغلاق أي نوافذ مفتوحة وإرجاع الصفحة لحالتها الرئيسية قبل الحفظ في المستودع
+            const cleanDoc = document.implementation.createHTMLDocument(document.title);
+            cleanDoc.documentElement.innerHTML = document.documentElement.innerHTML;
 
-            // إغلاق جميع النوافذ المنبثقة في الكود المصدري لضمان الفتح على الصفحة الرئيسية دائماً
             const modalIdsToClose = [
                 'modal-mistakes', 'modal-admin-auth', 'modal-github-repo', 'modal-cloud-help',
                 'modal-pdf-library', 'modal-pdf-viewer', 'modal-student-guide', 'modal-analogy',
@@ -1856,12 +1856,28 @@ service cloud.firestore {
                 'modal-relation-type', 'relation-quiz-modal'
             ];
             modalIdsToClose.forEach((mId) => {
-                const openTagRegex = new RegExp(`(<div[^>]*id=["']${mId}["'][^>]*class=["'])([^"']*)(["'][^>]*>)`, 'i');
-                src = src.replace(openTagRegex, (match, p1, cls, p3) => {
-                    const cleanCls = cls.includes('hidden') ? cls : `hidden ${cls}`;
-                    return `${p1}${cleanCls}${p3}`;
-                });
+                const mEl = cleanDoc.getElementById(mId);
+                if (mEl && !mEl.classList.contains('hidden')) {
+                    mEl.classList.add('hidden');
+                }
             });
+
+            // مسح المحتوى المُولّد ديناميكياً داخل النوافذ حتى يُعاد بناؤه نظيفاً عند فتح الصفحة الرئيسية
+            ['relations-cards-grid', 'completion-questions', 'context-questions', 'reading-questions', 'odd-questions', 'relation-type-questions', 'rel-modal-body', 'mistakes-container'].forEach((cId) => {
+                const cEl = cleanDoc.getElementById(cId);
+                if (cEl) cEl.innerHTML = '';
+            });
+
+            let src = '<!DOCTYPE html>\n' + cleanDoc.documentElement.outerHTML;
+
+            // إزالة أي كتلة سابقة أو رمز وصول قبل البناء
+            const markerStart = '/* EMBEDDED_REPO_QUESTIONS_START */';
+            const markerEnd = '/* EMBEDDED_REPO_QUESTIONS_END */';
+            if (src.includes(markerStart) && src.includes(markerEnd)) {
+                const startIdx = src.indexOf(markerStart);
+                const endIdx = src.indexOf(markerEnd) + markerEnd.length;
+                src = src.substring(0, startIdx) + src.substring(endIdx);
+            }
 
             // إدراج الأسئلة المضافة لكل علاقة مباشرة داخل مصفوفة questions الخاصة بتلك العلاقة في baseRelationsData
             if (embeddedExtra && embeddedExtra.relations && typeof embeddedExtra.relations === 'object') {
@@ -1877,6 +1893,7 @@ service cloud.firestore {
                     const qStartPos = src.indexOf(qMarker, relStartPos);
                     if (qStartPos === -1) return;
 
+                    // إيجاد نهاية مصفوفة questions الخاصة بهذه العلاقة بموازنة الأقواس المربعة
                     let bracketDepth = 0;
                     let qEndBracketPos = -1;
                     for (let i = qStartPos + qMarker.length - 1; i < src.length; i++) {
@@ -1892,19 +1909,15 @@ service cloud.firestore {
                     }
 
                     if (qEndBracketPos !== -1) {
-                        const existingSlice = src.substring(qStartPos, qEndBracketPos);
-                        const newUniqueItems = addedQs.filter(qObj => !existingSlice.includes(JSON.stringify(qObj.q)));
-                        if (newUniqueItems.length > 0) {
-                            const serializedItems = newUniqueItems
-                                .map((qObj) => '                    ' + JSON.stringify(qObj))
-                                .join(',\n');
-                            src =
-                                src.substring(0, qEndBracketPos).trimEnd() +
-                                ',\n' +
-                                serializedItems +
-                                '\n                ' +
-                                src.substring(qEndBracketPos);
-                        }
+                        const serializedItems = addedQs
+                            .map((qObj) => '                    ' + JSON.stringify(qObj))
+                            .join(',\n');
+                        src =
+                            src.substring(0, qEndBracketPos).trimEnd() +
+                            ',\n' +
+                            serializedItems +
+                            '\n                ' +
+                            src.substring(qEndBracketPos);
                     }
                 });
             }
@@ -1913,15 +1926,6 @@ service cloud.firestore {
             src = src.replace(/ghp_[A-Za-z0-9_]+/g, '');
             src = src.replace(/github_pat_[A-Za-z0-9_]+/g, '');
             return src;
-        }
-
-        function base64ToUtf8(b64) {
-            const bin = atob(b64.replace(/\s/g, ''));
-            const bytes = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) {
-                bytes[i] = bin.charCodeAt(i);
-            }
-            return new TextDecoder('utf-8').decode(bytes);
         }
 
         function utf8ToBase64(str) {
@@ -1960,17 +1964,13 @@ service cloud.firestore {
                 };
 
                 let sha = undefined;
-                let existingRepoHtml = null;
                 const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
                 if (getRes.ok) {
                     const fileInfo = await getRes.json();
                     sha = fileInfo.sha;
-                    if (fileInfo.content) {
-                        try { existingRepoHtml = base64ToUtf8(fileInfo.content); } catch (_) {}
-                    }
                 }
 
-                const updatedHtml = buildUpdatedHTMLSourceForRepo(existingRepoHtml);
+                const updatedHtml = buildUpdatedHTMLSourceForRepo();
                 const putBody = {
                     message: `Update kashkool question matrices (${new Date().toISOString()})`,
                     content: utf8ToBase64(updatedHtml),
@@ -2653,13 +2653,13 @@ service cloud.firestore {
             mistakesMap.clear();
             updateScoreDisplay();
             updateMistakesUI();
-        // التهيئة الأولية الفورية عند تحميل الصفحة مع إغلاق أي نافذة مفتوحة مسبقاً
-        [
-            'modal-mistakes', 'modal-admin-auth', 'modal-github-repo', 'modal-cloud-help',
-            'modal-pdf-library', 'modal-pdf-viewer', 'modal-student-guide', 'modal-analogy',
-            'modal-completion', 'modal-context', 'modal-reading', 'modal-odd',
-            'modal-relation-type', 'relation-quiz-modal'
-        ].forEach(id => closeModal(id));
+            loadModalContent();
+            if (window.cloudStorage && window.cloudStorage.saveUserProgress) {
+                window.cloudStorage.saveUserProgress();
+            }
+        }
+
+        // التهيئة الأولية الفورية عند تحميل الصفحة
         recalculateTotalQuestions();
         updateAdminStatusUI();
         updateMistakesUI();
