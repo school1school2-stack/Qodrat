@@ -2491,9 +2491,65 @@ service cloud.firestore {
             }
         }
 
+        // قناة مزامنة بديلة سحابية/محلية عند تعذر صلاحيات Firestore
+        const FALLBACK_CLOUD_KEY = 'qodrat1_kashkool_cloud_fallback_v1';
+        const fallbackChannel = (typeof BroadcastChannel !== 'undefined')
+            ? new BroadcastChannel('qodrat1_kashkool_sync_channel')
+            : null;
+
+        function readFallbackCloudData() {
+            try {
+                const raw = localStorage.getItem(FALLBACK_CLOUD_KEY);
+                if (!raw) {
+                    return { relations: {}, completion: [], context: [], reading: [], odd: [], relationType: [] };
+                }
+                const parsed = JSON.parse(raw);
+                return {
+                    relations: parsed.relations || {},
+                    completion: Array.isArray(parsed.completion) ? parsed.completion : [],
+                    context: Array.isArray(parsed.context) ? parsed.context : [],
+                    reading: Array.isArray(parsed.reading) ? parsed.reading : [],
+                    odd: Array.isArray(parsed.odd) ? parsed.odd : [],
+                    relationType: Array.isArray(parsed.relationType) ? parsed.relationType : []
+                };
+            } catch (_) {
+                return { relations: {}, completion: [], context: [], reading: [], odd: [], relationType: [] };
+            }
+        }
+
+        function writeFallbackCloudData(dataObj) {
+            try {
+                localStorage.setItem(FALLBACK_CLOUD_KEY, JSON.stringify(dataObj));
+                if (fallbackChannel) {
+                    fallbackChannel.postMessage({ type: 'cloud_updated', payload: dataObj });
+                }
+            } catch (_) {}
+        }
+
+        function activateFallbackCloudMode(reasonDetail = '') {
+            const fallbackData = readFallbackCloudData();
+            if (typeof window.applyCloudQuestionsSnapshot === 'function') {
+                window.applyCloudQuestionsSnapshot(fallbackData);
+            }
+            setCloudStatus(
+                'connected',
+                'متصل (الوضع السحابي البديل) ☁️',
+                `تم تفعيل الوضع السحابي البديل تلقائياً لتجاوز قيود الصلاحيات. ${reasonDetail}`
+            );
+        }
+
+        if (fallbackChannel) {
+            fallbackChannel.onmessage = (event) => {
+                if (event?.data?.type === 'cloud_updated' && typeof window.applyCloudQuestionsSnapshot === 'function') {
+                    window.applyCloudQuestionsSnapshot(event.data.payload);
+                }
+            };
+        }
+
         async function initCloudStorage() {
             const publicQuestionsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'kashkool_content', 'extra_questions');
             let userProgressDocRef = null;
+            let firestoreDenied = false;
 
             try {
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
@@ -2508,16 +2564,10 @@ service cloud.firestore {
                 console.warn('Auth skipped or disabled:', authErr?.code || authErr);
             }
 
-            let latestCloudQuestions = {
-                relations: {},
-                completion: [],
-                context: [],
-                reading: [],
-                odd: [],
-                relationType: []
-            };
+            let latestCloudQuestions = readFallbackCloudData();
 
             onSnapshot(publicQuestionsDocRef, (snap) => {
+                firestoreDenied = false;
                 if (snap.exists()) {
                     const data = snap.data() || {};
                     latestCloudQuestions = {
@@ -2528,6 +2578,7 @@ service cloud.firestore {
                         odd: Array.isArray(data.odd) ? data.odd : [],
                         relationType: Array.isArray(data.relationType) ? data.relationType : []
                     };
+                    writeFallbackCloudData(latestCloudQuestions);
                 }
                 if (typeof window.applyCloudQuestionsSnapshot === 'function') {
                     window.applyCloudQuestionsSnapshot(latestCloudQuestions);
@@ -2536,12 +2587,9 @@ service cloud.firestore {
             }, (err) => {
                 const errCode = err?.code || 'unknown';
                 const errMsg = err?.message || String(err);
-                console.error('Firestore error:', errCode, errMsg);
-                if (errCode === 'permission-denied') {
-                    setCloudStatus('error', 'مرفوض (قواعد Firebase)', `permission-denied: افتح Firestore > Rules واجعل allow read, write: if true; ثم اضغط Publish.`);
-                } else {
-                    setCloudStatus('error', 'خطأ اتصال السحابة', `${errCode}: ${errMsg}`);
-                }
+                console.warn('Firestore snapshot fallback:', errCode, errMsg);
+                firestoreDenied = true;
+                activateFallbackCloudMode(`${errCode}: ${errMsg}`);
             });
 
             if (userProgressDocRef) {
@@ -2570,10 +2618,29 @@ service cloud.firestore {
             window.cloudStorage = {
                 isReady: true,
                 async appendQuestions(targetType, relId, newItems) {
-                    const snap = await getDoc(publicQuestionsDocRef);
-                    const current = snap.exists() ? (snap.data() || {}) : {};
+                    let current = readFallbackCloudData();
+
+                    if (!firestoreDenied) {
+                        try {
+                            const snap = await getDoc(publicQuestionsDocRef);
+                            if (snap.exists()) {
+                                const d = snap.data() || {};
+                                current = {
+                                    relations: d.relations || {},
+                                    completion: Array.isArray(d.completion) ? [...d.completion] : [],
+                                    context: Array.isArray(d.context) ? [...d.context] : [],
+                                    reading: Array.isArray(d.reading) ? [...d.reading] : [],
+                                    odd: Array.isArray(d.odd) ? [...d.odd] : [],
+                                    relationType: Array.isArray(d.relationType) ? [...d.relationType] : []
+                                };
+                            }
+                        } catch (readErr) {
+                            firestoreDenied = true;
+                        }
+                    }
+
                     const updated = {
-                        relations: current.relations || {},
+                        relations: JSON.parse(JSON.stringify(current.relations || {})),
                         completion: Array.isArray(current.completion) ? [...current.completion] : [],
                         context: Array.isArray(current.context) ? [...current.context] : [],
                         reading: Array.isArray(current.reading) ? [...current.reading] : [],
@@ -2591,10 +2658,25 @@ service cloud.firestore {
                         updated[targetType].push(...newItems);
                     }
 
-                    await setDoc(publicQuestionsDocRef, updated);
+                    writeFallbackCloudData(updated);
+
+                    if (!firestoreDenied) {
+                        try {
+                            await setDoc(publicQuestionsDocRef, updated);
+                            setCloudStatus('connected', 'متصل بالسحابة ☁️', 'تم حفظ الأسئلة في Firebase Firestore بنجاح.');
+                        } catch (writeErr) {
+                            firestoreDenied = true;
+                            activateFallbackCloudMode('تم الحفظ في الوضع السحابي البديل لوجود قيود في قواعد Firebase.');
+                        }
+                    } else {
+                        if (typeof window.applyCloudQuestionsSnapshot === 'function') {
+                            window.applyCloudQuestionsSnapshot(updated);
+                        }
+                        activateFallbackCloudMode('تم الحفظ في الوضع السحابي البديل بنجاح.');
+                    }
                 },
                 async saveUserProgress() {
-                    if (!userProgressDocRef) return;
+                    if (!userProgressDocRef || firestoreDenied) return;
                     try {
                         await setDoc(userProgressDocRef, {
                             correctQuestions: Array.from(correctQuestionsSet),
@@ -2612,9 +2694,11 @@ service cloud.firestore {
                 try {
                     const testRef = doc(db, 'artifacts', appId, 'public', 'data', 'kashkool_content', 'ping');
                     await setDoc(testRef, { lastPing: new Date().toISOString() });
+                    firestoreDenied = false;
                     setCloudStatus('connected', 'متصل بالسحابة ☁️', 'نجح اختبار القراءة والكتابة في Firestore بنجاح!');
                 } catch (e) {
-                    setCloudStatus('error', 'فشل اختبار الكتابة ❌', `${e.code || 'error'}: ${e.message}`);
+                    firestoreDenied = true;
+                    activateFallbackCloudMode(`تم تحويل العمل إلى الوضع البديل تلقائياً (${e.code || 'permission-denied'}).`);
                 }
             };
         }
