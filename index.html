@@ -51,6 +51,9 @@
         .notebook-card-rose { border-color: #e11d48; box-shadow: 4px 5px 0px rgba(225, 29, 72, 0.15); }
         .notebook-card-rose:hover { box-shadow: 6px 8px 0px rgba(225, 29, 72, 0.25); }
 
+        .notebook-card-mistakes { border-color: #f43f5e; background-color: #fff1f2; box-shadow: 4px 5px 0px rgba(244, 63, 94, 0.2); }
+        .notebook-card-mistakes:hover { box-shadow: 6px 8px 0px rgba(244, 63, 94, 0.35); background-color: #ffe4e6; }
+
         .scallop-bubble {
             border: 2px dashed #d97706;
             border-radius: 18px;
@@ -149,14 +152,21 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-3 bg-amber-50/80 px-4 py-1.5 rounded-2xl border-2 border-amber-300">
-                <div class="text-right pl-1">
+            <div class="flex items-center gap-2 sm:gap-3 bg-amber-50/80 px-3 sm:px-4 py-1.5 rounded-2xl border-2 border-amber-300">
+                <!-- زر أخطائي السريع في الهيدر -->
+                <button onclick="playSound('click'); openMistakesModal()" class="relative bg-rose-100 hover:bg-rose-200 text-rose-800 border-2 border-rose-400 px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+                    <span>أخطائي</span>
+                    <span id="header-mistakes-badge" class="bg-rose-600 text-white text-[10px] px-1.5 py-0.2 rounded-full font-black">0</span>
+                </button>
+
+                <div class="text-right pl-1 border-r border-amber-300 pr-2">
                     <span class="block text-[10px] font-black text-amber-800">النتيجة الإجمالية</span>
                     <span id="score" class="text-sm font-black text-emerald-600">0 / 250</span>
                 </div>
-                <button onclick="playSound('click'); resetQuiz()" class="text-xs font-bold text-slate-700 hover:text-blue-600 transition flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border-2 border-slate-300 shadow-sm">
+                <button onclick="playSound('click'); resetQuiz()" class="text-xs font-bold text-slate-700 hover:text-blue-600 transition flex items-center gap-1.5 bg-white px-2.5 sm:px-3 py-1.5 rounded-xl border-2 border-slate-300 shadow-sm">
                     <i class="fa-solid fa-rotate-right text-slate-500"></i>
-                    <span>إعادة الكشكول</span>
+                    <span class="hidden sm:inline">إعادة الكشكول</span>
                 </button>
             </div>
         </div>
@@ -198,7 +208,7 @@
                         اختر القسم المطلوب وابدأ المذاكرة والتدريب التفاعلي! ✏️
                     </h2>
                     <p class="text-slate-600 text-xs sm:text-sm font-bold leading-relaxed">
-                        يحتوي قسم التناظر اللفظي على 20 علاقة أساسية بأسئلة حقيقية ومعتمدة من اختبارات القدرات. نوافذ الاختبارات تظهر فوراً في المقدمة لتجربة حل ممتعة.
+                        يحتوي قسم التناظر اللفظي على 20 علاقة أساسية بأسئلة حقيقية ومعتمدة. أي سؤال تخطئ فيه يُحفظ تلقائياً في قسم <strong>"أخطائي"</strong> لتعود إليه وتعدله!
                     </p>
                 </div>
                 
@@ -221,7 +231,7 @@
             </div>
         </section>
 
-        <!-- Main Sections Grid (7 Cards) -->
+        <!-- Main Sections Grid (8 Cards) -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
 
             <!-- Card 1: التناظر اللفظي -->
@@ -333,7 +343,7 @@
             </div>
 
             <!-- Card 7: مكتبة مذكرات الـ PDF -->
-            <div onclick="playSound('click'); openModal('modal-pdf-library')" class="notebook-card border-rose-500 shadow-[4px_5px_0px_rgba(244,63,94,0.15)] hover:shadow-[6px_8px_0px_rgba(244,63,94,0.25)] p-5 cursor-pointer flex flex-col justify-between sm:col-span-2 lg:col-span-3">
+            <div onclick="playSound('click'); openModal('modal-pdf-library')" class="notebook-card border-rose-500 shadow-[4px_5px_0px_rgba(244,63,94,0.15)] hover:shadow-[6px_8px_0px_rgba(244,63,94,0.25)] p-5 cursor-pointer flex flex-col justify-between sm:col-span-2 lg:col-span-2">
                 <div class="space-y-3">
                     <div class="flex items-center justify-between">
                         <span class="w-8 h-8 rounded-full bg-rose-100 text-rose-800 font-black flex items-center justify-center text-sm border-2 border-rose-400">📄</span>
@@ -350,13 +360,65 @@
                 </div>
             </div>
 
+            <!-- Card 8: قسم أخطائي (تجميع ومراجعة وتعديل الأخطاء) -->
+            <div onclick="playSound('click'); openMistakesModal()" class="notebook-card notebook-card-mistakes p-5 cursor-pointer flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="w-8 h-8 rounded-full bg-rose-600 text-white font-black flex items-center justify-center text-sm border-2 border-rose-800 shadow-sm">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </span>
+                        <span id="card-mistakes-count" class="text-xs font-black text-white bg-rose-600 px-2.5 py-1 rounded-lg shadow-sm">0 أخطاء مسجلة</span>
+                    </div>
+                    <h3 class="text-lg font-black text-rose-950">ثامناً: أخطائي (مراجعة وتعديل) 🎯</h3>
+                    <p class="text-xs text-rose-900/80 font-bold leading-relaxed">
+                        تتجمع هنا جميع الأسئلة التي أخطأت فيها تلقائياً لتتمكن من مراجعتها وإعادة حلها وتعديل إجابتك!
+                    </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-rose-200 flex items-center justify-between text-xs font-black text-rose-700">
+                    <span>راجع وعدّل أخطاءك الآن 🛠️</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </div>
+            </div>
+
         </section>
 
     </main>
 
     <!-- ==================== MODALS ==================== -->
 
-<!-- MODAL PDF LIBRARY -->
+    <!-- MODAL MISTAKES (قسم أخطائي) -->
+    <div id="modal-mistakes" class="fixed inset-0 z-[100] hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-hidden border-4 border-rose-500 shadow-2xl modal-animate flex flex-col">
+            <div class="bg-rose-700 text-white p-4 sm:p-5 flex justify-between items-center shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-clipboard-check text-rose-100"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black">قسم أخطائي • مراجعة وتصحيح الإجابات الخاطئة 🎯</h3>
+                        <p class="text-xs text-rose-100 font-bold">أعد محاولة حل الأسئلة التي أخطأت فيها؛ عند الإجابة الصحيحة ستُضاف الدرجة لرصيدك!</p>
+                    </div>
+                </div>
+                <button onclick="playSound('click'); closeModal('modal-mistakes')" class="text-white hover:bg-rose-600 w-9 h-9 rounded-xl flex items-center justify-center font-bold transition">✕</button>
+            </div>
+            
+            <div id="mistakes-list-container" class="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 bg-rose-50/30">
+                <!-- سيتم تعبئة الأخطاء هنا ديناميكياً -->
+            </div>
+
+            <div class="bg-slate-100 px-6 py-3.5 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2 shrink-0">
+                <span id="mistakes-footer-status" class="text-xs font-black text-slate-600">عدد الأخطاء المتبقية للمراجعة: 0</span>
+                <div class="flex items-center gap-2">
+                    <button id="clear-corrected-btn" onclick="playSound('click'); clearCorrectedMistakes()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow-sm">
+                        <i class="fa-solid fa-broom ml-1"></i> إزالة الأسئلة التي تم تصحيحها
+                    </button>
+                    <button onclick="playSound('click'); closeModal('modal-mistakes')" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-5 py-2 rounded-xl text-xs transition">إغلاق</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PDF LIBRARY -->
     <div id="modal-pdf-library" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-hidden shadow-2xl modal-animate flex flex-col">
             <div class="bg-emerald-800 text-white p-5 flex justify-between items-center shrink-0">
@@ -365,8 +427,7 @@
             </div>
             
             <div class="p-6 space-y-4 overflow-y-auto max-h-[70vh]">
-                
-                <!-- 1: تاسيس استعياب المقروء 2026.pdf -->
+                <!-- 1 -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
@@ -385,7 +446,7 @@
                     </div>
                 </div>
 
-                <!-- 2: تاسيس المفردة الشاذة تيل.pdf -->
+                <!-- 2 -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
@@ -404,7 +465,7 @@
                     </div>
                 </div>
 
-                <!-- 3: تجمعيات اكمال الجمل تيل.pdf -->
+                <!-- 3 -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
@@ -423,7 +484,7 @@
                     </div>
                 </div>
 
-                <!-- 4: تجميعات التناظر اللفظي.pdf -->
+                <!-- 4 -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
@@ -442,7 +503,7 @@
                     </div>
                 </div>
 
-                <!-- 5: تجميعات الخطأ السياقي تيل.pdf -->
+                <!-- 5 -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
@@ -461,7 +522,7 @@
                     </div>
                 </div>
 
-                <!-- 6: كتاب التاسيس اكمال الجمل تيل.pdf -->
+                <!-- 6 -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
@@ -480,7 +541,7 @@
                     </div>
                 </div>
 
-                <!-- 7: كتاب التاسيس التناظر اللفظي.pdf -->
+                <!-- 7 -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
@@ -499,7 +560,7 @@
                     </div>
                 </div>
 
-                <!-- 8: كتاب التاسيس الخطأ السياقي تيل.pdf -->
+                <!-- 8 -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
@@ -517,19 +578,10 @@
                         </a>
                     </div>
                 </div>
-
-            </div>
-        </div>
-    </div>
-
-            </div>
-        </div>
-    </div>
-
             </div>
 
             <div class="bg-slate-100 px-6 py-4 flex justify-between items-center shrink-0">
-                <span class="text-xs text-slate-500 font-bold">يمكنك رفع ملفات جديدة لتظهر كبطاقات مباشرة</span>
+                <span class="text-xs text-slate-500 font-bold">يمكنك معاينة وتحميل كافة المذكرات مباشرة</span>
                 <button onclick="closeModal('modal-pdf-library')" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-5 py-2 rounded-xl text-xs transition">إغلاق</button>
             </div>
         </div>
@@ -562,7 +614,6 @@
                 <button onclick="playSound('click'); closeModal('modal-student-guide')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">✕</button>
             </div>
 
-            <!-- Content Sections -->
             <div class="space-y-4 text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">
                 <div class="bg-blue-50 border-2 border-blue-200 rounded-xl p-4 space-y-2">
                     <h4 class="font-black text-blue-900 text-sm sm:text-base flex items-center gap-2">
@@ -820,7 +871,7 @@
                 questions: [
                     { q: "رحى : جعجعة", opts: ["أ) خيل : صهيل", "ب) عويل : ذئب", "ج) خطى : وقع", "د) طاحونة : حبوب"], ans: 2, exp: "علاقة الشيء وصوته؛ الرحى صوتها جعجعة والخطى صوتها وقع." },
                     { q: "صوت : ضجيج", opts: ["أ) همس : سر", "ب) ضحك : قهقهة", "ج) زمالة : صديقة", "د) نوم : عمق"], ans: 1, exp: "الضجيج شدة الصوت والقهقهة شدة الضحك." },
-                    { q: "برق : رعد", opts: ["أ) قمر : بدر", "ب) شمس : نور", "ج) قلم : كتابة", "د) حمل : ولادة"], ans: 1, exp: "علاقة اقتران واقتران؛ البرق يرافقه الضوء والنور." },
+                    { q: "برق : رعد", opts: ["أ) قمر : بدر", "ب) شمس : نور", "ج) قلم : كتابة", "د) حمل : ولادة"], ans: 1, exp: "علاقة اقتران؛ البرق يرافقه الضوء والنور." },
                     { q: "جرس : حصة", opts: ["أ) أذان : صلاة", "ب) خرير : ماء", "ج) عين : بصر", "د) فراولة : مشمش"], ans: 0, exp: "الجرس إعلان للحصة والأذان إعلان للصلاة." },
                     { q: "ماء : خرير", opts: ["أ) شجر : حفيف", "ب) ريح : صرير", "ج) سيف : صليل", "د) نار : بنزين"], ans: 0, exp: "الخرير صوت الماء والحفيف صوت أوراق الشجر." },
                     { q: "سيف : صليل", opts: ["أ) مدفع : دوي", "ب) باب : صرير", "ج) قلم : صرير", "د) نار : حفيف"], ans: 0, exp: "الصليل صوت احتكاك السيوف والدوي صوت الانفجار والمدفع." },
@@ -917,8 +968,8 @@
                     { q: "قماش : ملابس", opts: ["أ) بيت : غرفة", "ب) طائرة : قطار", "ج) نفط : وقود", "د) حديد : سيارة"], ans: 2, exp: "القماش يصنع منه الملابس والنفط يصنع منه الوقود." },
                     { q: "حليب : لبن", opts: ["أ) قمح : طحين", "ب) خشب : شجرة", "ج) ماء : ثلج", "د) عصير : برتقال"], ans: 0, exp: "الحليب يتحول أو ينتج منه اللبن والطحين من القمح." },
                     { q: "قطن : غزل", opts: ["أ) خشب : ورق", "ب) حديد : صلب", "ج) طين : خزف", "د) جلد : حذاء"], ans: 2, exp: "القطن مادة خام للغزل والطين مادة خام للخزف." },
-                    { q: "خشب : طولة", opts: ["أ) حديد : مسمار", "ب) ماء : نهر", "ج) طين : جبل", "د) نفط : شمس"], ans: 0, exp: "الخشب يصنع منه الطاولة والحديد يصنع منه المسمار." },
-                    { q: "قمح : دقيق", opts: ["أ) زبتون : زيت", "ب) تمر : نخيل", "ج) ثلج : بَرد", "د) عسل : شمع"], ans: 0, exp: "القمح ينتج منه الدقيق والزيتون ينتج منه الزيت." },
+                    { q: "خشب : طاولة", opts: ["أ) حديد : مسمار", "ب) ماء : نهر", "ج) طين : جبل", "د) نفط : شمس"], ans: 0, exp: "الخشب يصنع منه الطاولة والحديد يصنع منه المسمار." },
+                    { q: "قمح : دقيق", opts: ["أ) زيتون : زيت", "ب) تمر : نخيل", "ج) ثلج : بَرد", "د) عسل : شمع"], ans: 0, exp: "القمح ينتج منه الدقيق والزيتون ينتج منه الزيت." },
                     { q: "جلد : حذاء", opts: ["أ) صوف : رداء", "ب) مطاط : شجرة", "ج) بلاستيك : نفط", "د) خشب : غابة"], ans: 0, exp: "الجلد مادة خام للحذاء والصوف مادة خام للرداء." },
                     { q: "زيتون : زيت", opts: ["أ) سمسم : طحينة", "ب) نخلة : بلح", "ج) برتقال : شجرة", "د) ماء : سحاب"], ans: 0, exp: "عصر الزيتون ينتج الزيت وعصر السمسم ينتج الطحينة." },
                     { q: "طين : خزف", opts: ["أ) رمل : زجاج", "ب) حجارة : بيوت", "ج) حديد : صدأ", "د) ورق : كتاب"], ans: 0, exp: "الطين مادة تصنيع الخزف والرمل مادة تصنيع الزجاج." },
@@ -986,7 +1037,7 @@
                 desc: "حدث يؤدي لنتيجة حتمية (مثل: فيروس : مرض).", 
                 ex: "مثال: [سرعة : حادث] ➔ [إهمال : رسوب].", 
                 questions: [
-                    { q: "حادث : سرعة", opts: ["أ) انشراح : سعادة", "ب) حريق : شرارة", "ج) طائرة : كبينة", "د) قطار : سكة"], ans: 1, exp: "الشرارة سبب الحريق والسرعة سبب الححادث." },
+                    { q: "حادث : سرعة", opts: ["أ) انشراح : سعادة", "ب) حريق : شرارة", "ج) طائرة : كبينة", "د) قطار : سكة"], ans: 1, exp: "الشرارة سبب الحريق والسرعة سبب الحادث." },
                     { q: "إهمال : رسوب", opts: ["أ) اجتهاد : نجاح", "ب) ممارسة : إتقان", "ج) طعام : شبع", "د) كسل : فشل"], ans: 0, exp: "السبب يؤدي إلى النتيجة المباشرة." },
                     { q: "فيروس : مرض", opts: ["أ) تطعيم : مناعة", "ب) دواء : شفاء", "ج) قلق : أرق", "د) غضب : ندم"], ans: 1, exp: "الفيروس يسبب المرض والدواء يسبب الشفاء." },
                     { q: "اجتهاد : تفوق", opts: ["أ) كسل : فشل", "ب) سرعة : وصول", "ج) تدريب : مهارة", "د) كل ما سبق صحيح"], ans: 3, exp: "علاقة السبب والنتيجة الإيجابية أو السلبية." },
@@ -1013,10 +1064,10 @@
                     { q: "جود : كرم", opts: ["أ) إقدام : شجاعة", "ب) بخل : شح", "ج) خوف : هلع", "د) علم : عمل"], ans: 0, exp: "الجود هو الكرم والإقدام هو الشجاعة." },
                     { q: "إخفاق : فشل", opts: ["أ) نصر : هزيمة", "ب) غنى : ثراء", "ج) غضب : حلم", "د) حب : بغض"], ans: 1, exp: "علاقة ترادف تام بين اللفظين." },
                     { q: "خوف : هلع", opts: ["أ) حزن : كآبة", "ب) سرور : فرح", "ج) صمت : سكوت", "د) كل ما سبق صحيح"], ans: 3, exp: "جميع الثنائيات المذكورة هي علاقات ترادف معنوي." },
-                    { q: "أسى : حزن", opts: ["أ) حبول : سرور", "ب) غبطة : حسد", "ج) رغبة : رهبة", "د) شح : بخل"], ans: 3, exp: "الأسى هو الحزن والشح هو البخل." },
+                    { q: "أسى : حزن", opts: ["أ) حبور : سرور", "ب) غبطة : حسد", "ج) رغبة : رهبة", "د) شح : بخل"], ans: 3, exp: "الأسى هو الحزن والشح هو البخل." },
                     { q: "إقدام : شجاعة", opts: ["أ) جبن : خوف", "ب) حلم : غضب", "ج) صدق : كذب", "د) تواضع : كبر"], ans: 0, exp: "علاقة ترادف في الصفات المحمودة والمذمومة." },
                     { q: "صمت : وجوم", opts: ["أ) سكوت : إنصات", "ب) كلام : حديث", "ج) هروب : فرار", "د) كل ما سبق صحيح"], ans: 3, exp: "مترادفات تشير لحالة السكون والتعبير." },
-                    { q: "بأس : شدة", opts: ["أ) لين : رفق", "ب) غنى : ثراء", "ج) قسوة : رحمة", "د) عجز : قدرة"], ans: 1, exp: "البأس هو الشدة والغتنى هو الثراء." },
+                    { q: "بأس : شدة", opts: ["أ) لين : رفق", "ب) غنى : ثراء", "ج) قسوة : رحمة", "د) عجز : قدرة"], ans: 1, exp: "البأس هو الشدة والغنى هو الثراء." },
                     { q: "غيث : مطر", opts: ["أ) سحاب : غمام", "ب) شمس : ضياء", "ج) قمر : نور", "د) جميع الخيارات معتمدة"], ans: 3, exp: "الأسماء المترادفة للظواهر الطبيعية." },
                     { q: "حسام : سيف", opts: ["أ) مهند : سيف", "ب) ليث : أسد", "ج) رماد : هباء", "د) كل ما سبق صحيح"], ans: 3, exp: "مترادفات المسميات والأوصاف اللغوية." },
                     { q: "فرح : سرور", opts: ["أ) ابتهاج : حبور", "ب) ضحك : بكاء", "ج) شقاء : تعاسة", "د) أ و ج كلاهما صحيح ترادف"], ans: 3, exp: "الفرح والسرور مترادفان وكذلك الابتهاج والحبور والشقاء والتعاسة." }
@@ -1039,7 +1090,7 @@
                     { q: "تواضع : تكبر", opts: ["أ) صدق : كذب", "ب) إحسان : إساءة", "ج) وفاء : غدر", "د) كرم : جود"], ans: 0, exp: "التواضع ضد التكبر والصدق ضد الكذب." },
                     { q: "نور : ظلام", opts: ["أ) حق : باطل", "ب) عدل : ظلم", "ج) خير : شر", "د) جميع ما ذكر صحيح"], ans: 3, exp: "علاقات التضاد الثنائي المطلق." },
                     { q: "قوة : ضعف", opts: ["أ) شباب : هرم", "ب) صحة : مرض", "ج) غنى : فقر", "د) كل الإجابات صحيحة"], ans: 3, exp: "التضاد في أحوال الإنسان والجسد." },
-                    { q: "بداية : نهاية", opts: ["أ) أول : آخر", "ب) شروق : غروب", "ج) ذهاب : إياد", "د) جميع الخيارات تضاد"], ans: 3, exp: "علاقات تضاد زمانية ومكانية." },
+                    { q: "بداية : نهاية", opts: ["أ) أول : آخر", "ب) شروق : غروب", "ج) ذهاب : إياب", "د) جميع الخيارات تضاد"], ans: 3, exp: "علاقات تضاد زمانية ومكانية." },
                     { q: "شجاعة : جبن", opts: ["أ) كرم : بخل", "ب) صيانة : إهدار", "ج) عفة : فجور", "د) كل ما سبق صحيح"], ans: 3, exp: "التضاد في الأخلاق والخصال." },
                     { q: "قريب : بعيد", opts: ["أ) دنيا : آخرة", "ب) فوق : تحت", "ج) يمين : يسار", "د) جميع الإجابات مطابقة"], ans: 3, exp: "التضاد في اتجاهات ومواقع الأشياء." },
                     { q: "بناء : هدم", opts: ["أ) إصلاح : إفساد", "ب) تشييد : تدمير", "ج) إحياء : إماتة", "د) كل ما سبق صحيح"], ans: 3, exp: "التضاد في الأفعال والعمليات." },
@@ -1060,13 +1111,13 @@
                 questions: [
                     { q: "طواف : كعبة", opts: ["أ) صلاة : مسجد", "ب) سعي : صفا ومروة", "ج) سفر : مطار", "د) قراءة : مكتبة"], ans: 1, exp: "الطواف موقعه الكعبة والسعي موقعه الصفا والمروة." },
                     { q: "عرين : أسد", opts: ["أ) وجار : كلب", "ب) غابة : أشجار", "ج) مدرسة : طلاب", "د) معسكر : جنود"], ans: 0, exp: "المأوى المكاني الكائن ومسكنه." },
-                    { q: "بضاعة : دكان", opts: ["أ) كتاب : مكتبة", "ب) وقود : محطة", "ج) سمك : بحر", "د) جميع ما سبق"], ans: 3, exp: "جميع الخيارات تمثل تواجد الشي في مكانه المخصص." },
+                    { q: "بضاعة : دكان", opts: ["أ) كتاب : مكتبة", "ب) وقود : محطة", "ج) سمك : بحر", "د) جميع ما سبق"], ans: 3, exp: "جميع الخيارات تمثل تواجد الشيء في مكانه المخصص." },
                     { q: "صلاة : محراب", opts: ["أ) خطبة : منبر", "ب) دراسة : كتاب", "ج) سفر : تذكرة", "د) نوم : وسادة"], ans: 0, exp: "موقع أداء الصلاة بالمحراب وموقع أداء الخطبة على المنبر." },
                     { q: "حرم : مكة", opts: ["أ) أقصى : قدس", "ب) نبي : مدين", "ج) جبل : عرفات", "د) كل ما سبق صحيح"], ans: 3, exp: "تحديد المقامات في أماكنها الجغرافية." },
                     { q: "طائرات : مطار", opts: ["أ) سفن : ميناء", "ب) قطارات : محطة", "ج) سيارات : موقف", "د) جميع ما ذكر صحيح"], ans: 3, exp: "أماكن توقف وانطلاق وسائل النقل." },
                     { q: "مريض : مستشفى", opts: ["أ) طالب : مدرسة", "ب) مسافر : مطار", "ج) مصلي : مسجد", "د) كل الإجابات صحيحة"], ans: 3, exp: "تواجد الأشخاص في مؤسساتهم المكانية الخاصة." },
                     { q: "مباريات : ملعب", opts: ["أ) عروض : مسرح", "ب) سباق : حلبة", "ج) دراسة : فصل", "د) جميع الخيارات صحيحة"], ans: 3, exp: "أماكن إقامة الأنشطة والفعاليات." },
-                    { q: "لوحة : متحف", opts: ["أ) كتاب : مكتبة", "ب) آثار : معرض", "ج) بضاعة : مخزن", "د) كل ما سبق صحيح"], ans: 3, exp: "أماكن حفظ وحفظ ومقتنيات الأشياء." },
+                    { q: "لوحة : متحف", opts: ["أ) كتاب : مكتبة", "ب) آثار : معرض", "ج) بضاعة : مخزن", "د) كل ما سبق صحيح"], ans: 3, exp: "أماكن حفظ ومقتنيات الأشياء." },
                     { q: "تجربة : مختبر", opts: ["أ) جراحة : غرفة عمليات", "ب) زراعة : حقل", "ج) صناعة : مصنع", "د) جميع الإجابات مطابقة"], ans: 3, exp: "أماكن إجراء وتنفيذ المهام." }
                 ] 
             },
@@ -1079,7 +1130,7 @@
                 tagBg: "text-blue-800 bg-blue-50 border-blue-200",
                 linkColor: "text-blue-600",
                 name: "13. العلاقات الزمانية", 
-                desc: "وقت حدوث الشيء أو ارتبطه بزمن (مثل: صوم : رمضان).", 
+                desc: "وقت حدوث الشيء أو ارتباطه بزمن (مثل: صوم : رمضان).", 
                 ex: "مثال: [عاشوراء : محرم] ➔ [حج : ذو الحجة].", 
                 questions: [
                     { q: "صوم : رمضان", opts: ["أ) صلاة : مسجد", "ب) حج : ذو الحجة", "ج) نوم : ليل", "د) عمل : نهار"], ans: 1, exp: "الصوم وقته رمضان والحج وقته ذو الحجة." },
@@ -1087,7 +1138,7 @@
                     { q: "ربيع : أزهار", opts: ["أ) خريف : تساقط", "ب) شتاء : مطر", "ج) صيف : حر", "د) كل ما ذكر صحيح"], ans: 3, exp: "كل فصل اقترن بزمن وخاصية مناخية مرتبطة به." },
                     { q: "عاشوراء : محرم", opts: ["أ) عرفة : ذو الحجة", "ب) بدر : رمضان", "ج) أضحى : شوال", "د) أ و ب صحيحان"], ans: 3, exp: "ارتباط المناسبة بالزمن والشهر الهجري." },
                     { q: "شمس : نهار", opts: ["أ) قمر : ليل", "ب) نجوم : ظلام", "ج) أنداء : فجر", "د) كل ما سبق صحيح"], ans: 3, exp: "اقتران المعالم بالطبيعة الزمانية." },
-                    { q: "شباب : حيويّة", opts: ["أ) مشيب : حكمة", "ب) طفولة : براءة", "ج) هرم : ضعف", "د) جميع ما سبق"], ans: 3, exp: "اقتران المرحلة العمرية بالزمن والخصائص." },
+                    { q: "شباب : حيوية", opts: ["أ) مشيب : حكمة", "ب) طفولة : براءة", "ج) هرم : ضعف", "د) جميع ما سبق"], ans: 3, exp: "اقتران المرحلة العمرية بالزمن والخصائص." },
                     { q: "سحور : ليل", opts: ["أ) إفطار : غروب", "ب) غداء : ظهيرة", "ج) عشاء : مساء", "د) جميع ما ذكر صحيح"], ans: 3, exp: "ارتباط الوجبات بالأوقات والزمن." },
                     { q: "شبنم : فجر", opts: ["أ) قيلولة : ظهيرة", "ب) غسق : مغرب", "ج) شروق : صباح", "د) كل ما سبق صحيح"], ans: 3, exp: "ظواهر زمنية ترتبط بفترات اليوم." },
                     { q: "خريف : أوراق", opts: ["أ) شتاء : ثلج", "ب) صيف : ثمار", "ج) ربيع : خضرة", "د) جميع الإجابات مطابقة"], ans: 3, exp: "ارتباط مظاهر الطبيعة بفصول السنة." },
@@ -1103,7 +1154,7 @@
                 tagBg: "text-purple-800 bg-purple-50 border-purple-200",
                 linkColor: "text-purple-600",
                 name: "14. الإحاطة والملابس", 
-                desc: "شيء يحيط بآخر من الخرج (مثل: سوار : معصم).", 
+                desc: "شيء يحيط بآخر من الخارج (مثل: سوار : معصم).", 
                 ex: "مثال: [خاتم : إصبع] ➔ [إطار : صورة].", 
                 questions: [
                     { q: "سوار : معصم", opts: ["أ) حزام : بطن", "ب) حذاء : قدم", "ج) عمامة : رأس", "د) إطار : صورة"], ans: 3, exp: "السوار يحيط بالمعصم والإطار يحيط بالصورة." },
@@ -1200,13 +1251,13 @@
                 linkColor: "text-rose-600",
                 name: "18. أسماء الجماعات", 
                 desc: "الاسم اللغوي لمجموعة معينة (مثل: سرب : طيور).", 
-                ex: "مثال: [قطيع : غنم] ➔ [أداء : إبل].", 
+                ex: "مثال: [قطيع : غنم] ➔ [ذود : إبل].", 
                 questions: [
                     { q: "سرب : طير", opts: ["أ) أوبة : رجوع", "ب) قبيلة : رجل", "ج) جماعة : قوم", "د) شبل : أسد"], ans: 2, exp: "السرب مجموعة الطيور والجماعة مجموعة القوم." },
                     { q: "قطيع : غنم", opts: ["أ) كوكبة : فرسان", "ب) حزمة : حطب", "ج) فوج : حجاج", "د) جميع ما سبق"], ans: 3, exp: "مسميات لغوية تجمع أفراد الفئة." },
                     { q: "عصابة : أشرار", opts: ["أ) كوكبة : علماء", "ب) أسطول : سفن", "ج) ثلة : مؤمنين", "د) جميع الإجابات مطابقة"], ans: 3, exp: "الاسم المجموع لكل فئة من البشر أو الأشياء." },
                     { q: "كوكبة : فرسان", opts: ["أ) ثلة : أولين", "ب) كوكبة : شهداء", "ج) فوج : زوار", "د) كل الخيارات أسماء جماعات"], ans: 3, exp: "تحديد الاسم الدقيق للجمع والمجموعة." },
-                    { q: "أربد : إبل", opts: ["أ) ذود : إبل", "ب) هجمة : إبل", "ج) صيعر : إبل", "د) جميع ما سبق mسميات لمجاميع الإبل"], ans: 3, exp: "ألفاظ الجمع الخاصة بالإبل في الفصيح." },
+                    { q: "أربد : إبل", opts: ["أ) ذود : إبل", "ب) هجمة : إبل", "ج) صيعر : إبل", "د) جميع ما سبق مسميات لمجاميع الإبل"], ans: 3, exp: "ألفاظ الجمع الخاصة بالإبل في الفصيح." },
                     { q: "حزمة : حطب", opts: ["أ) باقة : ورد", "ب) كُمَّة : كتب", "ج) صُرَّة : دراهم", "د) كل الإجابات صحيحة"], ans: 3, exp: "أسماء المجاميع للجمادات والنبات." },
                     { q: "أسطول : سفن", opts: ["أ) سرب : طائرات", "ب) موكب : سيارات", "ج) قافلة : نوق", "د) جميع الخيارات صحيحة"], ans: 3, exp: "أسماء الجماعات في آلات النقل والركايب." },
                     { q: "خلية : نحل", opts: ["أ) قرية : نمل", "ب) خشرَم : دَبْر", "ج) جند : جراد", "د) كل ما سبق صحيح"], ans: 3, exp: "أسماء مجاميع ومستعمرات الحشرات." },
@@ -1292,7 +1343,7 @@
 
         const readingData = [
             { id: 1, text: "النص: 'تُعد الشجرة الرئة الطبيعية للتربة والبيئة؛ إذ تقوم بامتصاص ثاني أكسيد الكربون وإنتاج الأكسجين.'\nالسؤال: علاقة جملة 'إذ تقوم بامتصاص ثاني أكسيد الكربون' بما قبلها:", opts: ["أ) نتيجة", "ب) تعليل / سبب", "ج) تضاد", "د) إجمال"], ans: 1, exp: "الحرف 'إذ' يفيد التعليل والتوضيح لمسمى الرئة الطبيعية." },
-            { id: 2, text: "النص: 'أنشئت قياس لتطوير المعايير التعليمية وااختبارات القبول بالجامعات بطريقة موضوعية شائعة في القرن الـ 21.'\nالسؤال: المقصود بالقرن الـ 21 هو الفترة بين عامي:", opts: ["أ) 1900 - 1999", "ب) 2000 - 2099", "ج) 2100 - 2199", "د) 1800 - 1899"], ans: 1, exp: "القرن 21 يبدأ من عام 2000 حتى 2099." },
+            { id: 2, text: "النص: 'أنشئت قياس لتطوير المعايير التعليمية واختبارات القبول بالجامعات بطريقة موضوعية شائعة في القرن الـ 21.'\nالسؤال: المقصود بالقرن الـ 21 هو الفترة بين عامي:", opts: ["أ) 1900 - 1999", "ب) 2000 - 2099", "ج) 2100 - 2199", "د) 1800 - 1899"], ans: 1, exp: "القرن 21 يبدأ من عام 2000 حتى 2099." },
             { id: 3, text: "النص: 'المياه العذبة تشكل أقل من 3% من إجمالي المياه على كوكب الأرض، ومعظمها مجمد في الجليديات.'\nالسؤال: يستنتج من النص أن المياه الصالحة للشرب المباشرة:", opts: ["أ) تشكل معظم مياه الأرض", "ب) نسبة ضئيلة جداً ومحدودة", "ج) تزداد بشكل مستمر", "د) تساوي مياه البحار"], ans: 1, exp: "بما أن 3% مجمدة في أغلبها، فالنسبة الصالحة للشرب ضئيلة للغاية." },
             { id: 4, text: "النص: 'تُعد القراءة التفاعلية وسيلة ممتازة لتنشيط الخلايا العصبية فور البدء في معالجة المفردات.'\nالسؤال: كلمة 'فور' تفيد:", opts: ["أ) التراخي والبطء", "ب) المباشرة والسرعة", "ج) التردد", "د) التوقف"], ans: 1, exp: "كلمة فور تدل على الفورية والسرعة المباشرة." },
             { id: 5, text: "النص: 'ولد العلامة ابن خلدون عام 732 هـ وتوفي عام 808 هـ بعد أن أسس علم الاجتماع.'\nالسؤال: عاش ابن خلدون تقريباً:", opts: ["أ) 76 عاماً", "ب) 50 عاماً", "ج) 90 عاماً", "د) 100 عام"], ans: 0, exp: "الحساب: 808 - 732 = 76 عاماً." },
@@ -1330,9 +1381,201 @@
         ];
 
         let currentActiveRelId = null;
-        let answeredQuestions = new Set();
+        let correctQuestionsSet = new Set(); // الأسئلة التي أُجيب عليها بشكل صحيح
+        let mistakesMap = new Map(); // تخزين الأسئلة الخاطئة: key => { key, sectionName, questionText, opts, ans, exp, userWrongIdx, isCorrected }
         let currentScore = 0;
         const totalQuestions = 250;
+
+        // تحديث عدادات أخطائي في الواجهة
+        function updateMistakesUI() {
+            const unCorrectedCount = Array.from(mistakesMap.values()).filter(m => !m.isCorrected).length;
+            const totalRecorded = mistakesMap.size;
+            
+            document.getElementById('header-mistakes-badge').innerText = unCorrectedCount;
+            document.getElementById('card-mistakes-count').innerText = `${unCorrectedCount} أخطاء للمراجعة`;
+            document.getElementById('mistakes-footer-status').innerText = `الأخطاء المتبقية للمراجعة: ${unCorrectedCount} (الإجمالي المسجل: ${totalRecorded})`;
+
+            const hasCorrected = Array.from(mistakesMap.values()).some(m => m.isCorrected);
+            const clearBtn = document.getElementById('clear-corrected-btn');
+            if (hasCorrected) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+        }
+
+        // تسجيل خطأ جديد في قسم أخطائي
+        function recordMistake(key, sectionName, questionText, opts, ans, exp, userWrongIdx) {
+            // إذا كان السؤال قد حُلّ بشكل صحيح مسبقاً لا نضيفه كخطأ جديد إلا إذا أخطأ فيه
+            mistakesMap.set(key, {
+                key,
+                sectionName,
+                questionText,
+                opts,
+                ans,
+                exp,
+                userWrongIdx,
+                isCorrected: false
+            });
+            updateMistakesUI();
+        }
+
+        // فتح نافذة أخطائي وعرض الأسئلة الخاطئة
+        function openMistakesModal() {
+            renderMistakesList();
+            openModal('modal-mistakes');
+        }
+
+        function renderMistakesList() {
+            const container = document.getElementById('mistakes-list-container');
+            container.innerHTML = '';
+
+            if (mistakesMap.size === 0) {
+                container.innerHTML = `
+                    <div class="bg-white border-2 border-dashed border-emerald-300 rounded-2xl p-8 text-center space-y-3">
+                        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <h4 class="text-lg font-black text-slate-800">سجل أخطائك نظيف تماماً! 🎉</h4>
+                        <p class="text-xs sm:text-sm text-slate-500 font-bold max-w-md mx-auto">
+                            لم تقع في أي خطأ حتى الآن. ابدأ بحل الأسئلة في الأقسام المختلفة، وأي سؤال تخطئ فيه سيظهر هنا تلقائياً لتراجعه وتعدله.
+                        </p>
+                    </div>
+                `;
+                updateMistakesUI();
+                return;
+            }
+
+            let index = 1;
+            mistakesMap.forEach((m) => {
+                const statusBadge = m.isCorrected
+                    ? `<span class="bg-emerald-100 text-emerald-800 border border-emerald-400 text-[11px] font-black px-2.5 py-0.5 rounded-full"><i class="fa-solid fa-check ml-1"></i> تم تصحيحه وإضافته لرصيدك</span>`
+                    : `<span class="bg-rose-100 text-rose-800 border border-rose-400 text-[11px] font-black px-2.5 py-0.5 rounded-full"><i class="fa-solid fa-circle-exclamation ml-1"></i> بحاجة لمراجعة وتعديل</span>`;
+
+                const cardBorder = m.isCorrected ? 'border-emerald-400 bg-emerald-50/30' : 'border-rose-300 bg-white';
+
+                let optsHtml = '';
+                m.opts.forEach((opt, optIdx) => {
+                    let btnClass = 'bg-slate-50 hover:border-blue-500 border-slate-200 text-slate-800';
+                    let extraTag = '';
+
+                    if (m.isCorrected) {
+                        if (optIdx === m.ans) {
+                            btnClass = 'bg-emerald-200 border-emerald-600 text-emerald-950 font-black';
+                            extraTag = ' <span class="text-[10px] bg-emerald-700 text-white px-1.5 py-0.5 rounded mr-1">إجابتك المعدّلة ✓</span>';
+                        } else {
+                            btnClass = 'bg-slate-50 border-slate-200 opacity-60 cursor-not-allowed';
+                        }
+                    } else {
+                        if (optIdx === m.userWrongIdx) {
+                            btnClass = 'bg-rose-100 border-rose-400 text-rose-900 line-through opacity-80';
+                            extraTag = ' <span class="text-[10px] bg-rose-600 text-white px-1.5 py-0.5 rounded mr-1 no-underline inline-block">خطؤك السابق ✕</span>';
+                        }
+                    }
+
+                    const disabledAttr = m.isCorrected ? 'disabled' : '';
+                    optsHtml += `
+                        <button ${disabledAttr} onclick="retryMistakeAnswer('${m.key}', ${optIdx})" class="${btnClass} p-2.5 rounded-xl text-right font-bold border-2 text-xs transition flex items-center justify-between">
+                            <span>${opt}</span>
+                            ${extraTag}
+                        </button>
+                    `;
+                });
+
+                const expBlock = m.isCorrected
+                    ? `<div class="border border-emerald-300 bg-emerald-100/80 p-3 rounded-xl text-emerald-950 text-xs font-bold leading-relaxed">
+                        <strong>أحسنت التصحيح! 🎉</strong> ${m.exp}
+                       </div>`
+                    : `<div class="border border-amber-300 bg-amber-50 p-2.5 rounded-xl text-amber-900 text-xs font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                        <span>تلميح: اختر الإجابة الصحيحة أعلاه لتعديل خطئك وكسب درجة السؤال!</span>
+                       </div>`;
+
+                const cardHtml = `
+                    <div id="mistake-card-${m.key}" class="${cardBorder} p-4 rounded-2xl border-2 shadow-sm space-y-3 transition">
+                        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs font-black flex items-center justify-center">${index++}</span>
+                                <span class="text-xs font-black text-blue-800 bg-blue-50 px-2.5 py-0.5 rounded-lg border border-blue-200">${m.sectionName}</span>
+                            </div>
+                            ${statusBadge}
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm leading-relaxed whitespace-pre-line">
+                            ${m.questionText}
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            ${optsHtml}
+                        </div>
+                        ${expBlock}
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+
+            updateMistakesUI();
+        }
+
+        // إعادة محاولة حل السؤال داخل قسم أخطائي وتعديله
+        function retryMistakeAnswer(key, chosenIdx) {
+            const m = mistakesMap.get(key);
+            if (!m || m.isCorrected) return;
+
+            if (chosenIdx === m.ans) {
+                playSound('correct');
+                confetti({ particleCount: 25, spread: 45, origin: { y: 0.6 } });
+                m.isCorrected = true;
+
+                // إضافة الدرجة لرصيد الطالب إذا لم تُحتسب سابقاً
+                if (!correctQuestionsSet.has(key)) {
+                    correctQuestionsSet.add(key);
+                    currentScore++;
+                    document.getElementById('score').innerText = `${currentScore} / ${totalQuestions}`;
+                }
+
+                // تحديث البطاقة الأصلية في القسم الأساسي أيضاً لتعكس التعديل
+                syncOriginalQuestionCardAsCorrected(key, m);
+                renderMistakesList();
+            } else {
+                playSound('wrong');
+                m.userWrongIdx = chosenIdx;
+                renderMistakesList();
+                const cardEl = document.getElementById(`mistake-card-${key}`);
+                if (cardEl) {
+                    cardEl.classList.add('shake-anim');
+                    setTimeout(() => cardEl.classList.remove('shake-anim'), 350);
+                }
+            }
+        }
+
+        // مزامنة التعديل مع البطاقة الأصلية في القسم الأساسي
+        function syncOriginalQuestionCardAsCorrected(key, m) {
+            if (key.startsWith('rel-')) {
+                const parts = key.split('-'); // rel-r1-0
+                const relId = parts[1];
+                const qIdx = parseInt(parts[2]);
+                const expDiv = document.getElementById(`rel-exp-${relId}-${qIdx}`);
+                if (expDiv) {
+                    expDiv.className = "border border-emerald-300 bg-emerald-50/90 p-2.5 rounded-lg text-emerald-900 text-xs font-bold leading-relaxed";
+                    expDiv.innerHTML = `<strong>تم التعديل في قسم أخطائي ✓:</strong> أحسنت! الإجابة الصحيحة هي (${m.opts[m.ans]}). الشرح: ${m.exp}`;
+                }
+            } else {
+                const expDiv = document.getElementById(`exp-${key}`);
+                if (expDiv) {
+                    expDiv.className = "border border-emerald-300 bg-emerald-50/90 p-2.5 rounded-lg text-emerald-900 text-xs font-bold leading-relaxed";
+                    expDiv.innerHTML = `<strong>تم التعديل في قسم أخطائي ✓:</strong> أحسنت! (${m.exp})`;
+                }
+            }
+        }
+
+        // إزالة الأسئلة التي تم تصحيحها من القائمة
+        function clearCorrectedMistakes() {
+            mistakesMap.forEach((val, key) => {
+                if (val.isCorrected) {
+                    mistakesMap.delete(key);
+                }
+            });
+            renderMistakesList();
+        }
 
         function loadAnalogyCards() {
             const grid = document.getElementById('relations-cards-grid');
@@ -1420,7 +1663,9 @@
             const card = document.getElementById(`relq-${relId}-${qIdx}`);
             const expDiv = document.getElementById(`rel-exp-${relId}-${qIdx}`);
             const buttons = card.querySelectorAll(`[class*="rel-opt-btn-${qIdx}"]`);
-            const qObj = realRelationsData[relId].questions[qIdx];
+            const rel = realRelationsData[relId];
+            const qObj = rel.questions[qIdx];
+            const qKey = `rel-${relId}-${qIdx}`;
 
             buttons.forEach((b, idx) => { 
                 b.disabled = true; 
@@ -1440,7 +1685,10 @@
                 expDiv.innerHTML = `<strong>تغذية راجعة:</strong> إجابة صحيحة! (${qObj.exp})`;
                 expDiv.classList.remove('hidden');
 
-                if (!answeredQuestions.has(`${relId}-${qIdx}`)) { currentScore++; answeredQuestions.add(`${relId}-${qIdx}`); }
+                if (!correctQuestionsSet.has(qKey)) {
+                    correctQuestionsSet.add(qKey);
+                    currentScore++;
+                }
             } else {
                 playSound('wrong');
                 card.classList.add('shake-anim');
@@ -1448,9 +1696,19 @@
                 btnEl.classList.remove('opacity-70', 'border-slate-200', 'bg-white');
                 btnEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-950', 'opacity-100');
                 expDiv.className = "border border-rose-300 bg-rose-50/90 p-2.5 rounded-lg text-rose-900 text-xs font-bold leading-relaxed";
-                expDiv.innerHTML = `<strong>تغذية راجعة:</strong> إجابة غير صحيحة. الإجابة الصحيحة هي (${qObj.opts[correctIdx]}). الشرح: ${qObj.exp}`;
+                expDiv.innerHTML = `<strong>تغذية راجعة:</strong> إجابة غير صحيحة. الإجابة الصحيحة هي (${qObj.opts[correctIdx]}). <span class="underline text-rose-700 cursor-pointer" onclick="openMistakesModal()">تم حفظ السؤال في قسم "أخطائي" للمراجعة والتعديل 📌</span>`;
                 expDiv.classList.remove('hidden');
-                answeredQuestions.add(`${relId}-${qIdx}`);
+
+                // تسجيل الخطأ في قسم أخطائي
+                recordMistake(
+                    qKey,
+                    `التناظر اللفظي (${rel.name})`,
+                    qObj.q,
+                    qObj.opts,
+                    qObj.ans,
+                    qObj.exp,
+                    chosenIdx
+                );
             }
             document.getElementById('score').innerText = `${currentScore} / ${totalQuestions}`;
         }
@@ -1466,7 +1724,7 @@
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-800 text-xs leading-relaxed">"${item.text}"</div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">`;
                 item.opts.forEach((opt, optIdx) => {
-                    html += `<button onclick="checkGeneralAnswer('comp-${item.id}', ${optIdx}, ${item.ans}, '${item.exp.replace(/'/g, "\\'")}', this)" class="gen-opt-btn bg-white hover:border-purple-500 p-2 rounded-lg text-right font-bold border border-slate-200 text-xs transition">${opt}</button>`;
+                    html += `<button onclick="checkGeneralAnswer('comp-${item.id}', 'إكمال الجمل', ${optIdx}, ${item.ans}, this)" class="gen-opt-btn bg-white hover:border-purple-500 p-2 rounded-lg text-right font-bold border border-slate-200 text-xs transition">${opt}</button>`;
                 });
                 html += `</div><div id="exp-comp-${item.id}" class="hidden border p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div></div>`;
                 compContainer.innerHTML += html;
@@ -1480,7 +1738,7 @@
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-800 text-xs leading-relaxed">"${item.text}"</div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">`;
                 item.opts.forEach((opt, optIdx) => {
-                    html += `<button onclick="checkGeneralAnswer('ctx-${item.id}', ${optIdx}, ${item.ans}, '${item.exp.replace(/'/g, "\\'")}', this)" class="gen-opt-btn bg-white hover:border-red-500 p-2 rounded-lg text-center font-bold border border-slate-200 text-xs transition">${opt}</button>`;
+                    html += `<button onclick="checkGeneralAnswer('ctx-${item.id}', 'الخطأ السياقي', ${optIdx}, ${item.ans}, this)" class="gen-opt-btn bg-white hover:border-red-500 p-2 rounded-lg text-center font-bold border border-slate-200 text-xs transition">${opt}</button>`;
                 });
                 html += `</div><div id="exp-ctx-${item.id}" class="hidden border p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div></div>`;
                 ctxContainer.innerHTML += html;
@@ -1494,7 +1752,7 @@
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-800 text-xs leading-relaxed whitespace-pre-line">${item.text}</div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">`;
                 item.opts.forEach((opt, optIdx) => {
-                    html += `<button onclick="checkGeneralAnswer('read-${item.id}', ${optIdx}, ${item.ans}, '${item.exp.replace(/'/g, "\\'")}', this)" class="gen-opt-btn bg-white hover:border-amber-500 p-2 rounded-lg text-right font-bold border border-slate-200 text-xs transition">${opt}</button>`;
+                    html += `<button onclick="checkGeneralAnswer('read-${item.id}', 'استيعاب المقروء', ${optIdx}, ${item.ans}, this)" class="gen-opt-btn bg-white hover:border-amber-500 p-2 rounded-lg text-right font-bold border border-slate-200 text-xs transition">${opt}</button>`;
                 });
                 html += `</div><div id="exp-read-${item.id}" class="hidden border p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div></div>`;
                 readContainer.innerHTML += html;
@@ -1508,7 +1766,7 @@
                     <div class="bg-white p-2.5 rounded-lg border border-slate-200 font-extrabold text-slate-800 text-xs">${item.text}</div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">`;
                 item.opts.forEach((opt, optIdx) => {
-                    html += `<button onclick="checkGeneralAnswer('odd-${item.id}', ${optIdx}, ${item.ans}, '${item.exp.replace(/'/g, "\\'")}', this)" class="gen-opt-btn bg-white hover:border-teal-500 p-2 rounded-lg text-center font-bold border border-slate-200 text-xs transition">${opt}</button>`;
+                    html += `<button onclick="checkGeneralAnswer('odd-${item.id}', 'المفردة الشاذة', ${optIdx}, ${item.ans}, this)" class="gen-opt-btn bg-white hover:border-teal-500 p-2 rounded-lg text-center font-bold border border-slate-200 text-xs transition">${opt}</button>`;
                 });
                 html += `</div><div id="exp-odd-${item.id}" class="hidden border p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div></div>`;
                 oddContainer.innerHTML += html;
@@ -1522,17 +1780,41 @@
                     <div class="bg-white p-3 rounded-lg border border-slate-200 text-center font-black text-purple-900 text-sm">الكلمة الرئيسية: [ ${item.word} ]</div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">`;
                 item.opts.forEach((opt, optIdx) => {
-                    html += `<button onclick="checkGeneralAnswer('rt-${item.id}', ${optIdx}, ${item.ans}, '${item.exp.replace(/'/g, "\\'")}', this)" class="gen-opt-btn bg-white hover:border-purple-500 p-2 rounded-lg text-center font-bold border border-slate-200 text-xs transition">${opt}</button>`;
+                    html += `<button onclick="checkGeneralAnswer('rt-${item.id}', 'الارتباط اللفظي', ${optIdx}, ${item.ans}, this)" class="gen-opt-btn bg-white hover:border-purple-500 p-2 rounded-lg text-center font-bold border border-slate-200 text-xs transition">${opt}</button>`;
                 });
                 html += `</div><div id="exp-rt-${item.id}" class="hidden border p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div></div>`;
                 rtContainer.innerHTML += html;
             });
         }
 
-        function checkGeneralAnswer(containerId, chosenIdx, correctIdx, expText, btnEl) {
+        // جلب بيانات السؤال العام من المصفوفات لتسجيله بدقة عند الخطأ
+        function getGeneralQuestionObject(containerId) {
+            const [prefix, idStr] = containerId.split('-');
+            const id = parseInt(idStr);
+            if (prefix === 'comp') {
+                const item = completionData.find(x => x.id === id);
+                return { text: item.text, opts: item.opts, ans: item.ans, exp: item.exp };
+            } else if (prefix === 'ctx') {
+                const item = contextData.find(x => x.id === id);
+                return { text: item.text, opts: item.opts, ans: item.ans, exp: item.exp };
+            } else if (prefix === 'read') {
+                const item = readingData.find(x => x.id === id);
+                return { text: item.text, opts: item.opts, ans: item.ans, exp: item.exp };
+            } else if (prefix === 'odd') {
+                const item = oddData.find(x => x.id === id);
+                return { text: item.text, opts: item.opts, ans: item.ans, exp: item.exp };
+            } else if (prefix === 'rt') {
+                const item = relationTypeData.find(x => x.id === id);
+                return { text: `الكلمة الرئيسية: [ ${item.word} ]`, opts: item.opts, ans: item.ans, exp: item.exp };
+            }
+            return null;
+        }
+
+        function checkGeneralAnswer(containerId, sectionName, chosenIdx, correctIdx, btnEl) {
             const card = document.getElementById(containerId);
             const expDiv = document.getElementById(`exp-${containerId}`);
             const buttons = card.querySelectorAll('.gen-opt-btn');
+            const qData = getGeneralQuestionObject(containerId);
 
             buttons.forEach((b, idx) => { 
                 b.disabled = true; 
@@ -1549,10 +1831,13 @@
                 btnEl.classList.remove('opacity-70', 'border-slate-200', 'bg-white');
                 btnEl.classList.add('bg-emerald-200', 'border-emerald-600', 'text-emerald-950', 'opacity-100');
                 expDiv.className = "border border-emerald-300 bg-emerald-50/90 p-2.5 rounded-lg text-emerald-900 text-xs font-bold leading-relaxed";
-                expDiv.innerHTML = `<strong>تغذية راجعة:</strong> إجابة صحيحة وممتازة! (${expText})`;
+                expDiv.innerHTML = `<strong>تغذية راجعة:</strong> إجابة صحيحة وممتازة! (${qData.exp})`;
                 expDiv.classList.remove('hidden');
 
-                if (!answeredQuestions.has(containerId)) { currentScore++; answeredQuestions.add(containerId); }
+                if (!correctQuestionsSet.has(containerId)) {
+                    correctQuestionsSet.add(containerId);
+                    currentScore++;
+                }
             } else {
                 playSound('wrong');
                 card.classList.add('shake-anim');
@@ -1560,9 +1845,20 @@
                 btnEl.classList.remove('opacity-70', 'border-slate-200', 'bg-white');
                 btnEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-950', 'opacity-100');
                 expDiv.className = "border border-rose-300 bg-rose-50/90 p-2.5 rounded-lg text-rose-900 text-xs font-bold leading-relaxed";
-                expDiv.innerHTML = `<strong>تغذية راجعة:</strong> إجابة غير صحيحة. الشرح: ${expText}`;
+                expDiv.innerHTML = `<strong>تغذية راجعة:</strong> إجابة غير صحيحة. <span class="underline text-rose-700 cursor-pointer" onclick="openMistakesModal()">تم حفظ السؤال في قسم "أخطائي" للمراجعة والتعديل 📌</span>`;
                 expDiv.classList.remove('hidden');
-                answeredQuestions.add(containerId);
+
+                if (qData) {
+                    recordMistake(
+                        containerId,
+                        sectionName,
+                        qData.text,
+                        qData.opts,
+                        qData.ans,
+                        qData.exp,
+                        chosenIdx
+                    );
+                }
             }
             document.getElementById('score').innerText = `${currentScore} / ${totalQuestions}`;
         }
@@ -1572,12 +1868,17 @@
 
         function resetQuiz() {
             currentScore = 0;
-            answeredQuestions.clear();
+            correctQuestionsSet.clear();
+            mistakesMap.clear();
             document.getElementById('score').innerText = `0 / ${totalQuestions}`;
+            updateMistakesUI();
             loadModalContent();
         }
 
-        window.onload = function() { loadModalContent(); }
+        window.onload = function() {
+            loadModalContent();
+            updateMistakesUI();
+        }
     </script>
 </body>
 </html>
