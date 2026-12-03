@@ -175,7 +175,7 @@
 
                 <div class="text-right pl-1 border-r border-amber-300 pr-2">
                     <span class="block text-[10px] font-black text-amber-800">النتيجة الإجمالية</span>
-                    <span id="score" class="text-sm font-black text-emerald-600">0 / 415</span>
+                    <span id="score" class="text-sm font-black text-emerald-600">0 / 430</span>
                 </div>
 
                 <button onclick="playSound('click'); resetQuiz()" class="text-xs font-bold text-slate-700 hover:text-blue-600 transition flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border-2 border-slate-300 shadow-sm">
@@ -253,7 +253,7 @@
                 <div class="space-y-3">
                     <div class="flex items-center justify-between">
                         <span class="w-8 h-8 rounded-full bg-blue-100 text-blue-800 font-black flex items-center justify-center text-sm border-2 border-blue-400">1</span>
-                        <span id="badge-count-analogy" class="text-xs font-black text-blue-800 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200">30 علاقة (315 سؤالاً)</span>
+                        <span id="badge-count-analogy" class="text-xs font-black text-blue-800 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200">30 علاقة (330 سؤالاً)</span>
                     </div>
                     <h3 class="text-lg font-black text-blue-900">أولاً: التناظر اللفظي ✳️</h3>
                     <p class="text-xs text-slate-600 font-bold leading-relaxed">
@@ -751,7 +751,7 @@ service cloud.firestore {
                     <div class="space-y-3">
                         <div class="flex items-center justify-between">
                             <span class="w-8 h-8 rounded-full bg-amber-100 text-amber-800 border-amber-400 font-black flex items-center justify-center text-xs border-2 shadow-sm">4</span>
-                            <span class="text-xs font-black text-amber-800 bg-amber-50 border-amber-200 px-2.5 py-1 rounded-lg border">10 أسئلة معتمدة</span>
+                            <span class="text-xs font-black text-amber-800 bg-amber-50 border-amber-200 px-2.5 py-1 rounded-lg border">25 أسئلة معتمدة</span>
                         </div>
                         <div class="flex items-start gap-2.5">
                             <div class="mt-1 text-slate-700 text-base">
@@ -1916,7 +1916,7 @@ service cloud.firestore {
     <div id="relation-quiz-modal" class="fixed inset-0 z-[99] bg-slate-900/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto border-4 border-blue-600 shadow-2xl modal-animate p-4 sm:p-6">
             <div class="sticky top-0 bg-white/95 backdrop-blur-md pb-3 mb-4 border-b border-slate-200 flex justify-between items-center z-10">
-                <h3 id="rel-modal-title" class="text-base sm:text-lg font-black text-blue-900">1. أصوات الكائنات الحية</h3>
+                <h3 id="rel-modal-title" class="text-base sm:text-lg font-black text-blue-900">4. المهن والأدوات</h3>
                 <div class="flex items-center gap-2">
                     <a href="https://aztlaztl1512-bit.github.io/TALEMAT2/" target="_blank" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-400 px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 guide-pulse shadow-sm">
                         <span>💡 دليل قسم</span>
@@ -1930,8 +1930,8 @@ service cloud.firestore {
                     <i class="fa-solid fa-lightbulb text-amber-500 text-base"></i>
                     <span>الشرح التفصيلي والمثال الشارح قبل الاختبار:</span>
                 </div>
-                <p id="rel-intro-desc" class="text-xs sm:text-sm text-slate-700 font-bold leading-relaxed">العلاقة تربط بين الكائن الحي والصوت الخاص به (مثل: ذئب : عواء).</p>
-                <div id="rel-intro-example" class="bg-white p-3 rounded-lg border border-blue-200 text-xs sm:text-sm font-bold text-slate-900 leading-relaxed shadow-sm">مثال محلول: [ذئب : عواء] ➔ [ضفدع : نقيق]. الشرح: النقيق هو الصوت الصادر من الضفدع.</div>
+                <p id="rel-intro-desc" class="text-xs sm:text-sm text-slate-700 font-bold leading-relaxed">ربط أصحاب المهن بالأدوات التي يستخدمونها في عملهم (مثل: جراح : مشرط).</p>
+                <div id="rel-intro-example" class="bg-white p-3 rounded-lg border border-blue-200 text-xs sm:text-sm font-bold text-slate-900 leading-relaxed shadow-sm">مثال محلول: [منشار : نجار] ➔ [مقص : حلاق].</div>
                 <div class="pt-2 flex justify-end">
                     <button id="start-quiz-btn" onclick="playSound('click'); startRelQuizView()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-2 rounded-xl text-xs sm:text-sm transition shadow-md flex items-center gap-2">
                         <span>ابدأ حل الأسئلة الآن 🚀</span>
@@ -1947,260 +1947,260 @@ service cloud.firestore {
                         <i class="fa-solid fa-table-cells-large"></i>
                         <span>إدارة مصفوفة القسم وإضافة أسئلة جديدة ☁️</span>
                     </span>
-                    <button onclick="toggleAdminPanel('relation-r1')" class="bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 px-3 py-1 rounded-lg text-[11px] font-bold">
+                    <button onclick="toggleAdminPanel('relation-r4')" class="bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 px-3 py-1 rounded-lg text-[11px] font-bold">
                         إظهار / إخفاء المصفوفة 🔽
                     </button>
                 </div>
-                <div id="panel-body-relation-r1" class="space-y-3 pt-2 border-t border-slate-700">
+                <div id="panel-body-relation-r4" class="space-y-3 pt-2 border-t border-slate-700">
                     <div class="flex flex-wrap gap-2">
-                        <button onclick="copyFullSectionMatrix('relation', 'r1', 'relation-r1')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow">
+                        <button onclick="copyFullSectionMatrix('relation', 'r4', 'relation-r4')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow">
                             <i class="fa-solid fa-code"></i>
                             <span>نسخ مصفوفة القسم كاملة 📋</span>
                         </button>
-                        <button onclick="loadFullMatrixIntoEditor('relation', 'r1', 'relation-r1')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow">
+                        <button onclick="loadFullMatrixIntoEditor('relation', 'r4', 'relation-r4')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow">
                             <i class="fa-solid fa-pen-to-square"></i>
                             <span>عرض مصفوفة القسم للنسخ/التعديل</span>
                         </button>
-                        <button onclick="copySectionMatrixPrompt('relation', 'r1')" class="bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow">
+                        <button onclick="copySectionMatrixPrompt('relation', 'r4')" class="bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow">
                             <i class="fa-solid fa-wand-magic-sparkles"></i>
                             <span>نسخ مصفوفة + طلب توليد 15 سؤالاً</span>
                         </button>
-                        <button onclick="fillAdminSample('relation', 'relation-r1')" class="bg-slate-700 hover:bg-slate-600 text-amber-200 px-3 py-2 rounded-xl text-xs font-bold transition">
+                        <button onclick="fillAdminSample('relation', 'relation-r4')" class="bg-slate-700 hover:bg-slate-600 text-amber-200 px-3 py-2 rounded-xl text-xs font-bold transition">
                             نموذج سؤال واحد 🧪
                         </button>
                     </div>
-                    <textarea id="admin-json-relation-r1" rows="6" dir="ltr" placeholder="تظهر هنا مصفوفة القسم عند الضغط على (عرض مصفوفة القسم)، أو الصق مصفوفة JSON جديدة لإضافتها..." class="w-full bg-slate-950 text-emerald-300 border border-slate-700 rounded-xl p-3 text-xs font-mono focus:border-amber-400 outline-none"></textarea>
-                    <div id="admin-msg-relation-r1" class="hidden text-xs font-bold p-2 rounded-lg"></div>
-                    <button onclick="importAdminArray('relation', 'r1', 'relation-r1')" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-xs font-black transition shadow">
+                    <textarea id="admin-json-relation-r4" rows="6" dir="ltr" placeholder="تظهر هنا مصفوفة القسم عند الضغط على (عرض مصفوفة القسم)، أو الصق مصفوفة JSON جديدة لإضافتها..." class="w-full bg-slate-950 text-emerald-300 border border-slate-700 rounded-xl p-3 text-xs font-mono focus:border-amber-400 outline-none"></textarea>
+                    <div id="admin-msg-relation-r4" class="hidden text-xs font-bold p-2 rounded-lg"></div>
+                    <button onclick="importAdminArray('relation', 'r4', 'relation-r4')" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-xs font-black transition shadow">
                         إضافة المصفوفة الجديدة وحفظها في السحابة ☁️➕
                     </button>
                 </div>
             </div></div>
-            <div id="rel-modal-body" class="hidden space-y-4"><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-0">
+            <div id="rel-modal-body" class="hidden space-y-4"><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-0">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 1 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س1: ذئب : عواء
+                        س1: منشار : نجار
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 0, 0, 2, this)" class="rel-opt-btn-0 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) ماء : خرير</button><button onclick="checkRelationAnswer('r1', 0, 1, 2, this)" class="rel-opt-btn-0 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) نسر : ثغاء</button><button onclick="checkRelationAnswer('r1', 0, 2, 2, this)" class="rel-opt-btn-0 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) ضفدع : نقيق</button><button onclick="checkRelationAnswer('r1', 0, 3, 2, this)" class="rel-opt-btn-0 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) كلب : حراسة</button></div>
-                    <div id="rel-exp-r1-0" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-1">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 0, 0, 2, this)" class="rel-opt-btn-0 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) باب : حداد</button><button onclick="checkRelationAnswer('r4', 0, 1, 2, this)" class="rel-opt-btn-0 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) دقيق : خباز</button><button onclick="checkRelationAnswer('r4', 0, 2, 2, this)" class="rel-opt-btn-0 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) مقص : حلاق</button><button onclick="checkRelationAnswer('r4', 0, 3, 2, this)" class="rel-opt-btn-0 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) قماش : خياط</button></div>
+                    <div id="rel-exp-r4-0" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-1">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 2 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س2: ضفدع : نقيق
+                        س2: مطرقة : قاضي
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 1, 0, 1, this)" class="rel-opt-btn-1 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) أسد : عواء</button><button onclick="checkRelationAnswer('r1', 1, 1, 1, this)" class="rel-opt-btn-1 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) نحلة : طنين</button><button onclick="checkRelationAnswer('r1', 1, 2, 1, this)" class="rel-opt-btn-1 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) ماء : هدير</button><button onclick="checkRelationAnswer('r1', 1, 3, 1, this)" class="rel-opt-btn-1 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) مسجد : مئذنة</button></div>
-                    <div id="rel-exp-r1-1" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 1, 0, 1, this)" class="rel-opt-btn-1 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) صدقة : فقير</button><button onclick="checkRelationAnswer('r4', 1, 1, 1, this)" class="rel-opt-btn-1 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) عصا : راعي</button><button onclick="checkRelationAnswer('r4', 1, 2, 1, this)" class="rel-opt-btn-1 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) تاج : ملك</button><button onclick="checkRelationAnswer('r4', 1, 3, 1, this)" class="rel-opt-btn-1 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) رتبة : عسكري</button></div>
+                    <div id="rel-exp-r4-1" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-2">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 3 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س3: ماعز : ثغاء
+                        س3: جندي : سلاح
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 2, 0, 1, this)" class="rel-opt-btn-2 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) خفاش : نقيق</button><button onclick="checkRelationAnswer('r1', 2, 1, 1, this)" class="rel-opt-btn-2 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) أفعى : فحيح</button><button onclick="checkRelationAnswer('r1', 2, 2, 1, this)" class="rel-opt-btn-2 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) ضفدع : نعيق</button><button onclick="checkRelationAnswer('r1', 2, 3, 1, this)" class="rel-opt-btn-2 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) بعير : هدير</button></div>
-                    <div id="rel-exp-r1-2" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 2, 0, 0, this)" class="rel-opt-btn-2 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) طبيب : مشرط</button><button onclick="checkRelationAnswer('r4', 2, 1, 0, this)" class="rel-opt-btn-2 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) شاحنة : سيارة</button><button onclick="checkRelationAnswer('r4', 2, 2, 0, this)" class="rel-opt-btn-2 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) طعام : خبز</button><button onclick="checkRelationAnswer('r4', 2, 3, 0, this)" class="rel-opt-btn-2 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) مسجد : محراب</button></div>
+                    <div id="rel-exp-r4-2" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-3">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 4 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س4: حصان : صهيل
+                        س4: جراح : مشرط
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 3, 0, 0, this)" class="rel-opt-btn-3 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) عجل : خوار</button><button onclick="checkRelationAnswer('r1', 3, 1, 0, this)" class="rel-opt-btn-3 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) برق : سحاب</button><button onclick="checkRelationAnswer('r1', 3, 2, 0, this)" class="rel-opt-btn-3 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) زئير : أسد</button><button onclick="checkRelationAnswer('r1', 3, 3, 0, this)" class="rel-opt-btn-3 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) حفيف : شجر</button></div>
-                    <div id="rel-exp-r1-3" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 3, 0, 0, this)" class="rel-opt-btn-3 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) فلاح : منجل</button><button onclick="checkRelationAnswer('r4', 3, 1, 0, this)" class="rel-opt-btn-3 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) هرقل : بيزنطة</button><button onclick="checkRelationAnswer('r4', 3, 2, 0, this)" class="rel-opt-btn-3 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) معلم : حاسب</button><button onclick="checkRelationAnswer('r4', 3, 3, 0, this)" class="rel-opt-btn-3 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) ملك : المغرب</button></div>
+                    <div id="rel-exp-r4-3" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-4">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 5 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س5: أفعى : فحيح
+                        س5: رسام : فرشة
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 4, 0, 2, this)" class="rel-opt-btn-4 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) صهيل : حصان</button><button onclick="checkRelationAnswer('r1', 4, 1, 2, this)" class="rel-opt-btn-4 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) جبل : عراء</button><button onclick="checkRelationAnswer('r1', 4, 2, 2, this)" class="rel-opt-btn-4 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) ذئب : عواء</button><button onclick="checkRelationAnswer('r1', 4, 3, 2, this)" class="rel-opt-btn-4 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) جمل : صحراء</button></div>
-                    <div id="rel-exp-r1-4" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 4, 0, 0, this)" class="rel-opt-btn-4 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) خياط : إبرة</button><button onclick="checkRelationAnswer('r4', 4, 1, 0, this)" class="rel-opt-btn-4 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) كاتبة : رواية</button><button onclick="checkRelationAnswer('r4', 4, 2, 0, this)" class="rel-opt-btn-4 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) مزارع : حقل</button><button onclick="checkRelationAnswer('r4', 4, 3, 0, this)" class="rel-opt-btn-4 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) مهندس : خوذة</button></div>
+                    <div id="rel-exp-r4-4" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-5">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 6 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س6: أسد : زئير
+                        س6: طباخ : سكين
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 5, 0, 0, this)" class="rel-opt-btn-5 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) حمامة : هديل</button><button onclick="checkRelationAnswer('r1', 5, 1, 0, this)" class="rel-opt-btn-5 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) شجر : حفيف</button><button onclick="checkRelationAnswer('r1', 5, 2, 0, this)" class="rel-opt-btn-5 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) كلب : نباح</button><button onclick="checkRelationAnswer('r1', 5, 3, 0, this)" class="rel-opt-btn-5 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) غراب : نعيق</button></div>
-                    <div id="rel-exp-r1-5" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 5, 0, 0, this)" class="rel-opt-btn-5 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) حلاق : موس</button><button onclick="checkRelationAnswer('r4', 5, 1, 0, this)" class="rel-opt-btn-5 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) سائق : طريق</button><button onclick="checkRelationAnswer('r4', 5, 2, 0, this)" class="rel-opt-btn-5 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) معلم : سبورة</button><button onclick="checkRelationAnswer('r4', 5, 3, 0, this)" class="rel-opt-btn-5 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) طائر : جناح</button></div>
+                    <div id="rel-exp-r4-5" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-6">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 7 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س7: حمار : نهيق
+                        س7: خياط : إبرة
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 6, 0, 3, this)" class="rel-opt-btn-6 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) طير : تغريد</button><button onclick="checkRelationAnswer('r1', 6, 1, 3, this)" class="rel-opt-btn-6 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) بومة : نعيق</button><button onclick="checkRelationAnswer('r1', 6, 2, 3, this)" class="rel-opt-btn-6 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) نمر : خرير</button><button onclick="checkRelationAnswer('r1', 6, 3, 3, this)" class="rel-opt-btn-6 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) قطة : مواء</button></div>
-                    <div id="rel-exp-r1-6" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-7">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 6, 0, 0, this)" class="rel-opt-btn-6 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) نجار : منشار</button><button onclick="checkRelationAnswer('r4', 6, 1, 0, this)" class="rel-opt-btn-6 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) مزارع : محصول</button><button onclick="checkRelationAnswer('r4', 6, 2, 0, this)" class="rel-opt-btn-6 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) كاتبة : ورقة</button><button onclick="checkRelationAnswer('r4', 6, 3, 0, this)" class="rel-opt-btn-6 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) قاضي : حُكم</button></div>
+                    <div id="rel-exp-r4-6" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-7">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 8 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س8: غراب : نعيق
+                        س8: فلاح : منجل
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 7, 0, 0, this)" class="rel-opt-btn-7 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) عصفور : زقزقة</button><button onclick="checkRelationAnswer('r1', 7, 1, 0, this)" class="rel-opt-btn-7 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) بعير : رغاء</button><button onclick="checkRelationAnswer('r1', 7, 2, 0, this)" class="rel-opt-btn-7 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) ضفدع : طنين</button><button onclick="checkRelationAnswer('r1', 7, 3, 0, this)" class="rel-opt-btn-7 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) أفعى : صهيل</button></div>
-                    <div id="rel-exp-r1-7" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-8">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 7, 0, 0, this)" class="rel-opt-btn-7 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) جراح : مشرط</button><button onclick="checkRelationAnswer('r4', 7, 1, 0, this)" class="rel-opt-btn-7 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) سائق : وقود</button><button onclick="checkRelationAnswer('r4', 7, 2, 0, this)" class="rel-opt-btn-7 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) مهندس : بناء</button><button onclick="checkRelationAnswer('r4', 7, 3, 0, this)" class="rel-opt-btn-7 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) شرطي : قانون</button></div>
+                    <div id="rel-exp-r4-7" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-8">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 9 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س9: نحلة : طنين
+                        س9: حلاق : موس
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 8, 0, 0, this)" class="rel-opt-btn-8 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) ذبابة : طنين</button><button onclick="checkRelationAnswer('r1', 8, 1, 0, this)" class="rel-opt-btn-8 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) نسر : صهيل</button><button onclick="checkRelationAnswer('r1', 8, 2, 0, this)" class="rel-opt-btn-8 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) جمل : ثغاء</button><button onclick="checkRelationAnswer('r1', 8, 3, 0, this)" class="rel-opt-btn-8 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) أسد : فحيح</button></div>
-                    <div id="rel-exp-r1-8" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-9">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 8, 0, 0, this)" class="rel-opt-btn-8 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) طباخ : سكين</button><button onclick="checkRelationAnswer('r4', 8, 1, 0, this)" class="rel-opt-btn-8 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) معلم : مدرسة</button><button onclick="checkRelationAnswer('r4', 8, 2, 0, this)" class="rel-opt-btn-8 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) رسام : لوحة</button><button onclick="checkRelationAnswer('r4', 8, 3, 0, this)" class="rel-opt-btn-8 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) بنّاء : طابوق</button></div>
+                    <div id="rel-exp-r4-8" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-9">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 10 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س10: حمام : هديل
+                        س10: كاتب : قلم
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 9, 0, 0, this)" class="rel-opt-btn-9 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) ديك : صياح</button><button onclick="checkRelationAnswer('r1', 9, 1, 0, this)" class="rel-opt-btn-9 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) نسر : زئير</button><button onclick="checkRelationAnswer('r1', 9, 2, 0, this)" class="rel-opt-btn-9 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) شجر : خرير</button><button onclick="checkRelationAnswer('r1', 9, 3, 0, this)" class="rel-opt-btn-9 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) هواء : صهيل</button></div>
-                    <div id="rel-exp-r1-9" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-10">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 9, 0, 0, this)" class="rel-opt-btn-9 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) مزارع : محراث</button><button onclick="checkRelationAnswer('r4', 9, 1, 0, this)" class="rel-opt-btn-9 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) قاضي : محكمة</button><button onclick="checkRelationAnswer('r4', 9, 2, 0, this)" class="rel-opt-btn-9 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) طبيب : مستشفى</button><button onclick="checkRelationAnswer('r4', 9, 3, 0, this)" class="rel-opt-btn-9 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) مهندس : خريطة</button></div>
+                    <div id="rel-exp-r4-9" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-10">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 11 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س11: أسد : زئير
+                        س11: نجار : منشار
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 10, 0, 0, this)" class="rel-opt-btn-10 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) ذئب : عواء</button><button onclick="checkRelationAnswer('r1', 10, 1, 0, this)" class="rel-opt-btn-10 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) بقرة : صهيل</button><button onclick="checkRelationAnswer('r1', 10, 2, 0, this)" class="rel-opt-btn-10 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) شاة : نهيق</button><button onclick="checkRelationAnswer('r1', 10, 3, 0, this)" class="rel-opt-btn-10 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) بلبل : فحيح</button></div>
-                    <div id="rel-exp-r1-10" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-11">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 10, 0, 0, this)" class="rel-opt-btn-10 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) خياط : إبرة</button><button onclick="checkRelationAnswer('r4', 10, 1, 0, this)" class="rel-opt-btn-10 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) طبيب : عيادة</button><button onclick="checkRelationAnswer('r4', 10, 2, 0, this)" class="rel-opt-btn-10 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) معلم : فصل</button><button onclick="checkRelationAnswer('r4', 10, 3, 0, this)" class="rel-opt-btn-10 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) تاجر : ربح</button></div>
+                    <div id="rel-exp-r4-10" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-11">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 12 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س12: حصان : صهيل
+                        س12: حداد : مطرقة
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 11, 0, 0, this)" class="rel-opt-btn-11 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) حمار : نهيق</button><button onclick="checkRelationAnswer('r1', 11, 1, 0, this)" class="rel-opt-btn-11 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) كلب : ثغاء</button><button onclick="checkRelationAnswer('r1', 11, 2, 0, this)" class="rel-opt-btn-11 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) أفعى : هديل</button><button onclick="checkRelationAnswer('r1', 11, 3, 0, this)" class="rel-opt-btn-11 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) بومة : خوار</button></div>
-                    <div id="rel-exp-r1-11" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-12">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 11, 0, 0, this)" class="rel-opt-btn-11 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) رسام : فرشاة</button><button onclick="checkRelationAnswer('r4', 11, 1, 0, this)" class="rel-opt-btn-11 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) طيار : مطار</button><button onclick="checkRelationAnswer('r4', 11, 2, 0, this)" class="rel-opt-btn-11 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) مزارع : حقل</button><button onclick="checkRelationAnswer('r4', 11, 3, 0, this)" class="rel-opt-btn-11 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) صيدلي : دواء</button></div>
+                    <div id="rel-exp-r4-11" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-12">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 13 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س13: بقرة : خوار
+                        س13: صياد : شبكة
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 12, 0, 0, this)" class="rel-opt-btn-12 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) خروف : ثغاء</button><button onclick="checkRelationAnswer('r1', 12, 1, 0, this)" class="rel-opt-btn-12 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) صقر : نعيق</button><button onclick="checkRelationAnswer('r1', 12, 2, 0, this)" class="rel-opt-btn-12 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) جمل : زئير</button><button onclick="checkRelationAnswer('r1', 12, 3, 0, this)" class="rel-opt-btn-12 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) قط : صهيل</button></div>
-                    <div id="rel-exp-r1-12" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-13">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 12, 0, 0, this)" class="rel-opt-btn-12 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) محارب : سيف</button><button onclick="checkRelationAnswer('r4', 12, 1, 0, this)" class="rel-opt-btn-12 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) سائق : طريق</button><button onclick="checkRelationAnswer('r4', 12, 2, 0, this)" class="rel-opt-btn-12 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) قاضٍ : عدالة</button><button onclick="checkRelationAnswer('r4', 12, 3, 0, this)" class="rel-opt-btn-12 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) عالم : مختبر</button></div>
+                    <div id="rel-exp-r4-12" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-13">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 14 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س14: أفعى : فحيح
+                        س14: طبيب : سماعة
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 13, 0, 0, this)" class="rel-opt-btn-13 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) ضفدع : نقيق</button><button onclick="checkRelationAnswer('r1', 13, 1, 0, this)" class="rel-opt-btn-13 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) ناقة : صهيل</button><button onclick="checkRelationAnswer('r1', 13, 2, 0, this)" class="rel-opt-btn-13 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) غزال : زئير</button><button onclick="checkRelationAnswer('r1', 13, 3, 0, this)" class="rel-opt-btn-13 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) نسر : مواء</button></div>
-                    <div id="rel-exp-r1-13" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-14">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 13, 0, 0, this)" class="rel-opt-btn-13 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) فلكي : منظار</button><button onclick="checkRelationAnswer('r4', 13, 1, 0, this)" class="rel-opt-btn-13 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) جندي : معسكر</button><button onclick="checkRelationAnswer('r4', 13, 2, 0, this)" class="rel-opt-btn-13 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) مهندس : مشروع</button><button onclick="checkRelationAnswer('r4', 13, 3, 0, this)" class="rel-opt-btn-13 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) خطيب : منبر</button></div>
+                    <div id="rel-exp-r4-13" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-14">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 15 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س15: قط : مواء
+                        س15: خياط : مقص
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 14, 0, 0, this)" class="rel-opt-btn-14 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) كلب : نباح</button><button onclick="checkRelationAnswer('r1', 14, 1, 0, this)" class="rel-opt-btn-14 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) ماعز : صهيل</button><button onclick="checkRelationAnswer('r1', 14, 2, 0, this)" class="rel-opt-btn-14 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) نعامة : خوار</button><button onclick="checkRelationAnswer('r1', 14, 3, 0, this)" class="rel-opt-btn-14 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) ثعلب : هديل</button></div>
-                    <div id="rel-exp-r1-14" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-15">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 14, 0, 0, this)" class="rel-opt-btn-14 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) خطاط : ريشة</button><button onclick="checkRelationAnswer('r4', 14, 1, 0, this)" class="rel-opt-btn-14 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) عامل : مصنع</button><button onclick="checkRelationAnswer('r4', 14, 2, 0, this)" class="rel-opt-btn-14 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) مدير : مكتب</button><button onclick="checkRelationAnswer('r4', 14, 3, 0, this)" class="rel-opt-btn-14 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) حارس : بوابة</button></div>
+                    <div id="rel-exp-r4-14" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-15">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 16 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س16: بومة : نعيق
+                        س16: بنّاء : مسطرين
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 15, 0, 0, this)" class="rel-opt-btn-15 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) هدهد : هديل</button><button onclick="checkRelationAnswer('r1', 15, 1, 0, this)" class="rel-opt-btn-15 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) فيل : نهيق</button><button onclick="checkRelationAnswer('r1', 15, 2, 0, this)" class="rel-opt-btn-15 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) دجاجة : صهيل</button><button onclick="checkRelationAnswer('r1', 15, 3, 0, this)" class="rel-opt-btn-15 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) تمساح : ثغاء</button></div>
-                    <div id="rel-exp-r1-15" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-16">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 15, 0, 0, this)" class="rel-opt-btn-15 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) حطّاب : فأس</button><button onclick="checkRelationAnswer('r4', 15, 1, 0, this)" class="rel-opt-btn-15 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) سبّاح : مسبح</button><button onclick="checkRelationAnswer('r4', 15, 2, 0, this)" class="rel-opt-btn-15 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) كاتب : رواية</button><button onclick="checkRelationAnswer('r4', 15, 3, 0, this)" class="rel-opt-btn-15 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) بائع : متجر</button></div>
+                    <div id="rel-exp-r4-15" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-16">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 17 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س17: فيل : نهيم
+                        س17: مصور : كاميرا
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 16, 0, 0, this)" class="rel-opt-btn-16 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) ذئب : عواء</button><button onclick="checkRelationAnswer('r1', 16, 1, 0, this)" class="rel-opt-btn-16 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) عصفور : خوار</button><button onclick="checkRelationAnswer('r1', 16, 2, 0, this)" class="rel-opt-btn-16 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) حمار : زئير</button><button onclick="checkRelationAnswer('r1', 16, 3, 0, this)" class="rel-opt-btn-16 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) بقرة : فحيح</button></div>
-                    <div id="rel-exp-r1-16" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-17">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 16, 0, 0, this)" class="rel-opt-btn-16 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) لحام : موقد</button><button onclick="checkRelationAnswer('r4', 16, 1, 0, this)" class="rel-opt-btn-16 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) بحار : ميناء</button><button onclick="checkRelationAnswer('r4', 16, 2, 0, this)" class="rel-opt-btn-16 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) طالب : مدرسة</button><button onclick="checkRelationAnswer('r4', 16, 3, 0, this)" class="rel-opt-btn-16 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) شاعر : قصيدة</button></div>
+                    <div id="rel-exp-r4-16" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-17">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 18 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س18: صقر : صفير
+                        س18: جندي : بندقية
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 17, 0, 0, this)" class="rel-opt-btn-17 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) حمامة : هديل</button><button onclick="checkRelationAnswer('r1', 17, 1, 0, this)" class="rel-opt-btn-17 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) جمل : نباح</button><button onclick="checkRelationAnswer('r1', 17, 2, 0, this)" class="rel-opt-btn-17 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) خروف : زئير</button><button onclick="checkRelationAnswer('r1', 17, 3, 0, this)" class="rel-opt-btn-17 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) أفعى : خوار</button></div>
-                    <div id="rel-exp-r1-17" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-18">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 17, 0, 0, this)" class="rel-opt-btn-17 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) غواص : أسطوانة</button><button onclick="checkRelationAnswer('r4', 17, 1, 0, this)" class="rel-opt-btn-17 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) قاضي : حكم</button><button onclick="checkRelationAnswer('r4', 17, 2, 0, this)" class="rel-opt-btn-17 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) مريض : مستشفى</button><button onclick="checkRelationAnswer('r4', 17, 3, 0, this)" class="rel-opt-btn-17 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) مسافر : تذكرة</button></div>
+                    <div id="rel-exp-r4-17" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-18">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 19 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س19: ثعلب : ضباح
+                        س19: ميكانيكي : مفك
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 18, 0, 0, this)" class="rel-opt-btn-18 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) كلب : نباح</button><button onclick="checkRelationAnswer('r1', 18, 1, 0, this)" class="rel-opt-btn-18 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) حصان : ثغاء</button><button onclick="checkRelationAnswer('r1', 18, 2, 0, this)" class="rel-opt-btn-18 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) غراب : خوار</button><button onclick="checkRelationAnswer('r1', 18, 3, 0, this)" class="rel-opt-btn-18 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) ضفدع : صهيل</button></div>
-                    <div id="rel-exp-r1-18" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-19">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 18, 0, 0, this)" class="rel-opt-btn-18 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) خباز : فرن</button><button onclick="checkRelationAnswer('r4', 18, 1, 0, this)" class="rel-opt-btn-18 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) مؤلف : مكتبة</button><button onclick="checkRelationAnswer('r4', 18, 2, 0, this)" class="rel-opt-btn-18 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) لاعب : ملعب</button><button onclick="checkRelationAnswer('r4', 18, 3, 0, this)" class="rel-opt-btn-18 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) ضيف : مجلس</button></div>
+                    <div id="rel-exp-r4-18" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-19">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 20 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س20: دجاجة : قرقرة
+                        س20: جزار : ساطور
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 19, 0, 0, this)" class="rel-opt-btn-19 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) بطة : بطبطة</button><button onclick="checkRelationAnswer('r1', 19, 1, 0, this)" class="rel-opt-btn-19 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) أسد : نهيق</button><button onclick="checkRelationAnswer('r1', 19, 2, 0, this)" class="rel-opt-btn-19 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) ذئب : خوار</button><button onclick="checkRelationAnswer('r1', 19, 3, 0, this)" class="rel-opt-btn-19 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) جمل : فحيح</button></div>
-                    <div id="rel-exp-r1-19" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-20">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 19, 0, 0, this)" class="rel-opt-btn-19 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) كناس : مكنسة</button><button onclick="checkRelationAnswer('r4', 19, 1, 0, this)" class="rel-opt-btn-19 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) راعٍ : مرعى</button><button onclick="checkRelationAnswer('r4', 19, 2, 0, this)" class="rel-opt-btn-19 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) إمام : مسجد</button><button onclick="checkRelationAnswer('r4', 19, 3, 0, this)" class="rel-opt-btn-19 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) محامٍ : قضية</button></div>
+                    <div id="rel-exp-r4-19" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-20">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 21 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س21: نمر : زئير
+                        س21: صائغ : ملقاط
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 20, 0, 0, this)" class="rel-opt-btn-20 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) حمار : نهيق</button><button onclick="checkRelationAnswer('r1', 20, 1, 0, this)" class="rel-opt-btn-20 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) بقرة : ثغاء</button><button onclick="checkRelationAnswer('r1', 20, 2, 0, this)" class="rel-opt-btn-20 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) أفعى : هديل</button><button onclick="checkRelationAnswer('r1', 20, 3, 0, this)" class="rel-opt-btn-20 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) عصفور : خوار</button></div>
-                    <div id="rel-exp-r1-20" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-21">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 20, 0, 0, this)" class="rel-opt-btn-20 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) مسّاح : ميزان</button><button onclick="checkRelationAnswer('r4', 20, 1, 0, this)" class="rel-opt-btn-20 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) تلميذ : فصل</button><button onclick="checkRelationAnswer('r4', 20, 2, 0, this)" class="rel-opt-btn-20 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) متسابق : جائزة</button><button onclick="checkRelationAnswer('r4', 20, 3, 0, this)" class="rel-opt-btn-20 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) زائر : حديقة</button></div>
+                    <div id="rel-exp-r4-20" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-21">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 22 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س22: غزال : سُعار
+                        س22: طبيب أسنان : ملقط
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 21, 0, 0, this)" class="rel-opt-btn-21 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) ماعز : ثغاء</button><button onclick="checkRelationAnswer('r1', 21, 1, 0, this)" class="rel-opt-btn-21 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) كلب : صهيل</button><button onclick="checkRelationAnswer('r1', 21, 2, 0, this)" class="rel-opt-btn-21 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) نسر : خوار</button><button onclick="checkRelationAnswer('r1', 21, 3, 0, this)" class="rel-opt-btn-21 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) ضفدع : زئير</button></div>
-                    <div id="rel-exp-r1-21" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-22">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 21, 0, 0, this)" class="rel-opt-btn-21 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) نحّات : إزميل</button><button onclick="checkRelationAnswer('r4', 21, 1, 0, this)" class="rel-opt-btn-21 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) قارئ : مكتبة</button><button onclick="checkRelationAnswer('r4', 21, 2, 0, this)" class="rel-opt-btn-21 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) فارس : سباق</button><button onclick="checkRelationAnswer('r4', 21, 3, 0, this)" class="rel-opt-btn-21 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) مخترع : براءة</button></div>
+                    <div id="rel-exp-r4-21" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-22">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 23 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س23: قرد : قهقهة
+                        س23: قبطان : بوصلة
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 22, 0, 0, this)" class="rel-opt-btn-22 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) ذئب : عواء</button><button onclick="checkRelationAnswer('r1', 22, 1, 0, this)" class="rel-opt-btn-22 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) حصان : خوار</button><button onclick="checkRelationAnswer('r1', 22, 2, 0, this)" class="rel-opt-btn-22 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) ديك : فحيح</button><button onclick="checkRelationAnswer('r1', 22, 3, 0, this)" class="rel-opt-btn-22 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) أفعى : نهيق</button></div>
-                    <div id="rel-exp-r1-22" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-23">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 22, 0, 0, this)" class="rel-opt-btn-22 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) مهندس : فرجار</button><button onclick="checkRelationAnswer('r4', 22, 1, 0, this)" class="rel-opt-btn-22 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) باحث : جامعة</button><button onclick="checkRelationAnswer('r4', 22, 2, 0, this)" class="rel-opt-btn-22 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) مزارع : محصول</button><button onclick="checkRelationAnswer('r4', 22, 3, 0, this)" class="rel-opt-btn-22 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) شرطي : مخالفة</button></div>
+                    <div id="rel-exp-r4-22" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-23">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 24 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س24: خفاش : صرير
+                        س24: سباك : مفتاح
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 23, 0, 0, this)" class="rel-opt-btn-23 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) كلب : نباح</button><button onclick="checkRelationAnswer('r1', 23, 1, 0, this)" class="rel-opt-btn-23 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) بقرة : صهيل</button><button onclick="checkRelationAnswer('r1', 23, 2, 0, this)" class="rel-opt-btn-23 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) غراب : ثغاء</button><button onclick="checkRelationAnswer('r1', 23, 3, 0, this)" class="rel-opt-btn-23 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) حمار : هديل</button></div>
-                    <div id="rel-exp-r1-23" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
-                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r1-24">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 23, 0, 0, this)" class="rel-opt-btn-23 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) دهان : أسطوانة</button><button onclick="checkRelationAnswer('r4', 23, 1, 0, this)" class="rel-opt-btn-23 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) مضيف : طائرة</button><button onclick="checkRelationAnswer('r4', 23, 2, 0, this)" class="rel-opt-btn-23 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) مدرب : فريق</button><button onclick="checkRelationAnswer('r4', 23, 3, 0, this)" class="rel-opt-btn-23 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) صحفي : خبر</button></div>
+                    <div id="rel-exp-r4-23" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                </div><div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-r4-24">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال 25 من 25</span>
                     </div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-900 text-xs sm:text-sm">
-                        س25: عجل : خوار
+                        س25: إسكافي : مخرز
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r1', 24, 0, 0, this)" class="rel-opt-btn-24 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) جدي : ثغاء</button><button onclick="checkRelationAnswer('r1', 24, 1, 0, this)" class="rel-opt-btn-24 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) صقر : نهيق</button><button onclick="checkRelationAnswer('r1', 24, 2, 0, this)" class="rel-opt-btn-24 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) أفعى : زئير</button><button onclick="checkRelationAnswer('r1', 24, 3, 0, this)" class="rel-opt-btn-24 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) حمام : صهيل</button></div>
-                    <div id="rel-exp-r1-24" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><button onclick="checkRelationAnswer('r4', 24, 0, 0, this)" class="rel-opt-btn-24 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">أ) حلّاق : مشط</button><button onclick="checkRelationAnswer('r4', 24, 1, 0, this)" class="rel-opt-btn-24 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ب) متعلم : شهادة</button><button onclick="checkRelationAnswer('r4', 24, 2, 0, this)" class="rel-opt-btn-24 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">ج) موظف : راتب</button><button onclick="checkRelationAnswer('r4', 24, 3, 0, this)" class="rel-opt-btn-24 bg-white hover:border-blue-500 p-2.5 rounded-lg text-right font-bold border border-slate-200 text-xs transition">د) سائح : فندق</button></div>
+                    <div id="rel-exp-r4-24" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
                 </div></div>
         </div>
     </div>
@@ -2304,7 +2304,22 @@ service cloud.firestore {
                     { q: "خياط : إبرة", opts: ["أ) نجار : منشار", "ب) مزارع : محصول", "ج) كاتبة : ورقة", "د) قاضي : حُكم"], ans: 0, exp: "الإبرة أداة الخياط والمنشار أداة النجار." },
                     { q: "فلاح : منجل", opts: ["أ) جراح : مشرط", "ب) سائق : وقود", "ج) مهندس : بناء", "د) شرطي : قانون"], ans: 0, exp: "المنجل أداة الفلاح والمشرط أداة الجراح." },
                     { q: "حلاق : موس", opts: ["أ) طباخ : سكين", "ب) معلم : مدرسة", "ج) رسام : لوحة", "د) بنّاء : طابوق"], ans: 0, exp: "الموس أداة الحلاق والسكين أداة الطباخ." },
-                    { q: "كاتب : قلم", opts: ["أ) مزارع : محراث", "ب) قاضي : محكمة", "ج) طبيب : مستشفى", "د) مهندس : خريطة"], ans: 0, exp: "القلم أداة الكاتب والمحراث أداة المزارع." }
+                    { q: "كاتب : قلم", opts: ["أ) مزارع : محراث", "ب) قاضي : محكمة", "ج) طبيب : مستشفى", "د) مهندس : خريطة"], ans: 0, exp: "القلم أداة الكاتب والمحراث أداة المزارع." },
+                    {"q":"نجار : منشار","opts":["أ) خياط : إبرة","ب) طبيب : عيادة","ج) معلم : فصل","د) تاجر : ربح"],"ans":0,"exp":"المنشار أداة النجار والإبرة أداة الخياط."},
+                    {"q":"حداد : مطرقة","opts":["أ) رسام : فرشاة","ب) طيار : مطار","ج) مزارع : حقل","د) صيدلي : دواء"],"ans":0,"exp":"المطرقة أداة الحداد والفرشاة أداة الرسام."},
+                    {"q":"صياد : شبكة","opts":["أ) محارب : سيف","ب) سائق : طريق","ج) قاضٍ : عدالة","د) عالم : مختبر"],"ans":0,"exp":"الشبكة أداة الصياد والسيف أداة المحارب."},
+                    {"q":"طبيب : سماعة","opts":["أ) فلكي : منظار","ب) جندي : معسكر","ج) مهندس : مشروع","د) خطيب : منبر"],"ans":0,"exp":"السماعة أداة الطبيب والمنظار أداة الفلكي."},
+                    {"q":"خياط : مقص","opts":["أ) خطاط : ريشة","ب) عامل : مصنع","ج) مدير : مكتب","د) حارس : بوابة"],"ans":0,"exp":"المقص أداة الخياط والريشة أداة الخطاط."},
+                    {"q":"بنّاء : مسطرين","opts":["أ) حطّاب : فأس","ب) سبّاح : مسبح","ج) كاتب : رواية","د) بائع : متجر"],"ans":0,"exp":"المسطرين أداة البنّاء والفأس أداة الحطّاب."},
+                    {"q":"مصور : كاميرا","opts":["أ) لحام : موقد","ب) بحار : ميناء","ج) طالب : مدرسة","د) شاعر : قصيدة"],"ans":0,"exp":"الكاميرا أداة المصور والموقد أداة اللحام."},
+                    {"q":"جندي : بندقية","opts":["أ) غواص : أسطوانة","ب) قاضي : حكم","ج) مريض : مستشفى","د) مسافر : تذكرة"],"ans":0,"exp":"البندقية أداة الجندي والأسطوانة أداة الغواص."},
+                    {"q":"ميكانيكي : مفك","opts":["أ) خباز : فرن","ب) مؤلف : مكتبة","ج) لاعب : ملعب","د) ضيف : مجلس"],"ans":0,"exp":"المفك أداة الميكانيكي والفرن أداة الخباز."},
+                    {"q":"جزار : ساطور","opts":["أ) كناس : مكنسة","ب) راعٍ : مرعى","ج) إمام : مسجد","د) محامٍ : قضية"],"ans":0,"exp":"الساطور أداة الجزار والمكنسة أداة الكناس."},
+                    {"q":"صائغ : ملقاط","opts":["أ) مسّاح : ميزان","ب) تلميذ : فصل","ج) متسابق : جائزة","د) زائر : حديقة"],"ans":0,"exp":"الملقاط أداة الصائغ والميزان أداة المسّاح."},
+                    {"q":"طبيب أسنان : ملقط","opts":["أ) نحّات : إزميل","ب) قارئ : مكتبة","ج) فارس : سباق","د) مخترع : براءة"],"ans":0,"exp":"الملقط أداة طبيب الأسنان والإزميل أداة النحّات."},
+                    {"q":"قبطان : بوصلة","opts":["أ) مهندس : فرجار","ب) باحث : جامعة","ج) مزارع : محصول","د) شرطي : مخالفة"],"ans":0,"exp":"البوصلة أداة القبطان والفرجار أداة المهندس."},
+                    {"q":"سباك : مفتاح","opts":["أ) دهان : أسطوانة","ب) مضيف : طائرة","ج) مدرب : فريق","د) صحفي : خبر"],"ans":0,"exp":"المفتاح أداة السباك والأسطوانة أداة الدهان."},
+                    {"q":"إسكافي : مخرز","opts":["أ) حلّاق : مشط","ب) متعلم : شهادة","ج) موظف : راتب","د) سائح : فندق"],"ans":0,"exp":"المخرز أداة الإسكافي والمشط أداة الحلّاق."}
                 ]
             },
             r5: {
