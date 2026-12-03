@@ -1725,121 +1725,64 @@ service cloud.firestore {
         }
 
         // ==================== بوابة المسؤول وإضافة/نسخ المصفوفات ====================
-        let isAdminLoggedIn = sessionStorage.getItem('qodrat_admin_auth') === '1';
+        const isStudentView = (window.location.search && window.location.search.includes('student=1')) ||
+            (window.location.hash && window.location.hash.includes('student=1'));
+
+        // الرابط الأساسي يعمل بصلاحية المسؤول مباشرة، ورابط الطلاب يخفي أدوات المسؤول تماماً
+        let isAdminLoggedIn = !isStudentView;
 
         function updateAdminStatusUI() {
             const btn = document.getElementById('admin-auth-btn');
             const icon = document.getElementById('admin-auth-icon');
             const label = document.getElementById('admin-auth-label');
-            if (isAdminLoggedIn) {
-                if (btn) btn.className = "bg-emerald-700 hover:bg-emerald-800 text-white border border-emerald-500 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm";
-                if (icon) icon.className = "fa-solid fa-lock-open";
-                if (label) label.innerText = "وضع المسؤول";
-            } else {
-                if (btn) btn.className = "bg-slate-800 hover:bg-slate-900 text-amber-300 border border-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm";
-                if (icon) icon.className = "fa-solid fa-lock";
-                if (label) label.innerText = "المسؤول";
+            if (isStudentView) {
+                isAdminLoggedIn = false;
+                if (btn) btn.classList.add('hidden');
+                renderAllAdminPanels();
+                return;
             }
+            if (btn) {
+                btn.classList.remove('hidden');
+                btn.className = "bg-emerald-700 hover:bg-emerald-800 text-white border border-emerald-500 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm";
+            }
+            if (icon) icon.className = "fa-solid fa-user-shield";
+            if (label) label.innerText = "وضع المسؤول (رابطي)";
             renderAllAdminPanels();
         }
 
         function openAdminAuthModal() {
+            if (isStudentView) return;
             const body = document.getElementById('admin-auth-body');
-            const savedPass = localStorage.getItem('qodrat_admin_pass');
+            const studentShareUrl = `${window.location.origin}${window.location.pathname}?student=1`;
 
-            if (isAdminLoggedIn) {
-                body.innerHTML = `
-                    <div class="bg-emerald-50 border border-emerald-300 text-emerald-900 p-3 rounded-xl leading-relaxed">
-                        أنت الآن مسجّل الدخول بصلاحية <strong>المسؤول</strong>. تظهر لك لوحة نسخ وإضافة المصفوفات داخل كل قسم وكل علاقة، وتُحفظ الإضافات مباشرة في السحابة لجميع الطلاب.
+            body.innerHTML = `
+                <div class="bg-emerald-50 border border-emerald-300 text-emerald-900 p-3 rounded-xl leading-relaxed">
+                    هذا هو <strong>الرابط الأساسي الخاص بك</strong> بصلاحيات المسؤول الكاملة في أي متصفح أو جهاز دون طلب كلمة مرور. تظهر لك لوحة نسخ وإضافة المصفوفات داخل كل قسم وكل علاقة وتُحفظ مباشرة في السحابة.
+                </div>
+                <div class="bg-blue-50 border-2 border-blue-300 rounded-2xl p-3.5 space-y-2">
+                    <h4 class="text-xs font-black text-blue-950 flex items-center gap-1.5">
+                        <i class="fa-solid fa-link text-blue-600"></i>
+                        <span>رابط خاص بالطلاب فقط (بدون زر أو لوحة المسؤول):</span>
+                    </h4>
+                    <div class="flex gap-1.5" dir="ltr">
+                        <input id="generated-student-link" type="text" readonly value="${studentShareUrl}" class="flex-1 bg-white border border-blue-300 rounded-xl px-2.5 py-2 text-[11px] font-mono text-slate-800 focus:outline-none">
+                        <button type="button" onclick="generateAndCopyStudentLink()" class="bg-blue-600 hover:bg-blue-700 text-white font-black px-3.5 py-2 rounded-xl text-xs transition shadow whitespace-nowrap" dir="rtl">
+                            نسخ رابط الطلاب 📋
+                        </button>
                     </div>
-                    <div class="bg-blue-50 border-2 border-blue-300 rounded-2xl p-3.5 space-y-2">
-                        <h4 class="text-xs font-black text-blue-950 flex items-center gap-1.5">
-                            <i class="fa-solid fa-link text-blue-600"></i>
-                            <span>توليد رابط مباشر للطلاب (بدون أزرار المسؤول):</span>
-                        </h4>
-                        <div class="flex gap-1.5" dir="ltr">
-                            <input id="generated-student-link" type="text" readonly value="https://school1school2-stack.github.io/Qodrat/#student=1" class="flex-1 bg-white border border-blue-300 rounded-xl px-2.5 py-2 text-[11px] font-mono text-slate-800 focus:outline-none">
-                            <button type="button" onclick="generateAndCopyStudentLink()" class="bg-blue-600 hover:bg-blue-700 text-white font-black px-3.5 py-2 rounded-xl text-xs transition shadow whitespace-nowrap" dir="rtl">
-                                نسخ الرابط 📋
-                            </button>
-                        </div>
-                        <p id="copy-link-feedback" class="hidden text-[11px] font-black text-emerald-700 bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-lg">
-                            ✅ تم توليد الرابط ونسخه للحافظة! أرسله لطلابك مباشرة.
-                        </p>
-                    </div>
-                    <div class="space-y-2 pt-1">
-                        <label class="block text-slate-700">تغيير كلمة مرور المسؤول:</label>
-                        <div class="flex gap-2">
-                            <input id="new-admin-pass" type="password" placeholder="كلمة المرور الجديدة" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-xs">
-                            <button onclick="changeAdminPassword()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-black">حفظ</button>
-                        </div>
-                    </div>
-                    <div class="pt-3 border-t border-slate-200 flex flex-wrap justify-between gap-2">
-                        <button onclick="exportCleanStudentHTML()" class="bg-slate-800 hover:bg-slate-900 text-amber-300 px-3 py-2 rounded-xl font-black text-[11px]">تصدير index.html للطلاب 📥</button>
-                        <button onclick="logoutAdmin()" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 rounded-xl font-black text-[11px]">قفل وضع المسؤول 🔒</button>
-                    </div>`;
-            } else if (!savedPass) {
-                body.innerHTML = `
-                    <p class="text-slate-600 leading-relaxed">لم تقم بتعيين كلمة مرور للمسؤول على هذا المتصفح بعد. أنشئ كلمة مرور سرية خاصة بك الآن:</p>
-                    <input id="setup-admin-pass" type="password" placeholder="أدخل كلمة مرور جديدة..." class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 text-xs focus:border-blue-600 outline-none">
-                    <div id="admin-auth-msg" class="text-rose-600 hidden"></div>
-                    <button onclick="verifyAdminLogin(true)" class="w-full bg-slate-900 hover:bg-slate-800 text-amber-300 py-2.5 rounded-xl font-black text-xs transition">تعيين ودخول كمسؤول 🔓</button>`;
-            } else {
-                body.innerHTML = `
-                    <p class="text-slate-600">أدخل كلمة مرور المسؤول لتفعيل أدوات إدارة الأسئلة والمصفوفات:</p>
-                    <input id="login-admin-pass" type="password" placeholder="كلمة المرور..." class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 text-xs focus:border-blue-600 outline-none">
-                    <div id="admin-auth-msg" class="text-rose-600 hidden"></div>
-                    <button onclick="verifyAdminLogin(false)" class="w-full bg-slate-900 hover:bg-slate-800 text-amber-300 py-2.5 rounded-xl font-black text-xs transition">تسجيل الدخول 🔓</button>`;
-            }
+                    <p id="copy-link-feedback" class="hidden text-[11px] font-black text-emerald-700 bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-lg">
+                        ✅ تم نسخ رابط الطلاب الخاص! أي طالب يفتحه سيختبر فقط دون ظهور المسؤول.
+                    </p>
+                </div>
+                <div class="pt-3 border-t border-slate-200 flex flex-wrap justify-between gap-2">
+                    <button onclick="exportCleanStudentHTML()" class="bg-slate-800 hover:bg-slate-900 text-amber-300 px-3 py-2 rounded-xl font-black text-[11px]">تصدير index.html للطلاب 📥</button>
+                    <button onclick="closeModal('modal-admin-auth')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-2 rounded-xl font-black text-[11px]">إغلاق</button>
+                </div>`;
             openModal('modal-admin-auth');
         }
 
-        function verifyAdminLogin(isSetup) {
-            const msgEl = document.getElementById('admin-auth-msg');
-            if (isSetup) {
-                const val = (document.getElementById('setup-admin-pass').value || '').trim();
-                if (val.length < 3) {
-                    msgEl.innerText = "يرجى إدخال كلمة مرور لا تقل عن 3 أحرف أو أرقام.";
-                    msgEl.classList.remove('hidden');
-                    return;
-                }
-                localStorage.setItem('qodrat_admin_pass', val);
-                isAdminLoggedIn = true;
-                sessionStorage.setItem('qodrat_admin_auth', '1');
-                closeModal('modal-admin-auth');
-                updateAdminStatusUI();
-            } else {
-                const val = (document.getElementById('login-admin-pass').value || '').trim();
-                const savedPass = localStorage.getItem('qodrat_admin_pass');
-                if (val === savedPass) {
-                    isAdminLoggedIn = true;
-                    sessionStorage.setItem('qodrat_admin_auth', '1');
-                    closeModal('modal-admin-auth');
-                    updateAdminStatusUI();
-                } else {
-                    msgEl.innerText = "كلمة المرور غير صحيحة!";
-                    msgEl.classList.remove('hidden');
-                }
-            }
-        }
-
-        function changeAdminPassword() {
-            const val = (document.getElementById('new-admin-pass').value || '').trim();
-            if (val.length >= 3) {
-                localStorage.setItem('qodrat_admin_pass', val);
-                closeModal('modal-admin-auth');
-            }
-        }
-
-        function logoutAdmin() {
-            isAdminLoggedIn = false;
-            sessionStorage.removeItem('qodrat_admin_auth');
-            closeModal('modal-admin-auth');
-            updateAdminStatusUI();
-        }
-
         function generateAndCopyStudentLink() {
-            const baseStudentUrl = 'https://school1school2-stack.github.io/Qodrat/#student=1';
+            const baseStudentUrl = `${window.location.origin}${window.location.pathname}?student=1`;
             const inputEl = document.getElementById('generated-student-link');
             if (inputEl) {
                 inputEl.value = baseStudentUrl;
@@ -1872,10 +1815,9 @@ service cloud.firestore {
             } catch (e) { console.error(e); }
         }
 
-        // إخفاء زر المسؤول تلقائياً إذا فُتح الرابط بوضع الطالب (#student=1)
-        if (window.location.hash && window.location.hash.includes('student=1')) {
+        // إخفاء زر وأدوات المسؤول تلقائياً إذا فُتح الرابط الخاص بالطلاب (?student=1 أو #student=1)
+        if (isStudentView) {
             isAdminLoggedIn = false;
-            sessionStorage.removeItem('qodrat_admin_auth');
             const authBtn = document.getElementById('admin-auth-btn');
             if (authBtn) authBtn.classList.add('hidden');
         }
