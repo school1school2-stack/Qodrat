@@ -144,19 +144,19 @@
         }
     </script>
 
-    <!-- ==================== STUDENT GATE OVERLAY (بوابة دخول الطالب المعتمد) ==================== -->
-    <div id="student-login-gate" class="fixed inset-0 z-[200] hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <!-- ==================== STUDENT GATE OVERLAY (بوابة دخول الطالب المعتمد حصراً) ==================== -->
+    <div id="student-login-gate" class="fixed inset-0 z-[105] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-md w-full border-4 border-blue-600 shadow-2xl modal-animate p-6 sm:p-7 space-y-5">
             <div class="text-center space-y-2">
                 <div class="w-16 h-16 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl mx-auto shadow-lg border-2 border-blue-800">
-                    <i class="fa-solid fa-user-graduate"></i>
+                    <i class="fa-solid fa-user-shield"></i>
                 </div>
-                <span class="inline-block bg-amber-100 text-amber-900 border border-amber-400 px-3 py-0.5 rounded-full text-[11px] font-black">
-                    بوابة الطلاب المعتمدين • معيار 2026
+                <span class="inline-block bg-rose-100 text-rose-900 border border-rose-400 px-3 py-0.5 rounded-full text-[11px] font-black">
+                    دخول حصري للطلاب المعتمدين فقط • معيار 2026
                 </span>
-                <h2 class="text-xl font-black text-slate-900">تسجيل الدخول إلى كشكول القدرات</h2>
+                <h2 class="text-xl font-black text-slate-900">بوابة الدخول إلى كشكول القدرات</h2>
                 <p class="text-xs text-slate-600 font-bold leading-relaxed">
-                    أدخل <strong>اسمك الثلاثي</strong> و<strong>إيميلك المعتمد</strong> لدى الأستاذ، ثم اختر <strong>رقماً سرياً</strong> خاصاً بك (يُعتمد الرقم السري في أول دخول لك لكل مرة تدخل فيها).
+                    لا يُسمح بالدخول إلا للطلاب المدرجة إيميلاتهم في قائمة المعتمدين لدى الأستاذ. أدخل <strong>اسمك الثلاثي</strong> و<strong>إيميلك المعتمد</strong> ثم اختر <strong>رقماً سرياً</strong> خاصاً بك.
                 </p>
             </div>
 
@@ -191,9 +191,17 @@
                 <div id="stu-login-msg" class="hidden text-xs font-bold p-3 rounded-xl leading-relaxed"></div>
 
                 <button type="submit" id="stu-login-submit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black py-3 rounded-xl text-sm shadow-lg transition flex items-center justify-center gap-2">
-                    <span>دخول الكشكول وتحدي اليوم 🚀</span>
+                    <span>تحقق ودخول الكشكول 🚀</span>
                 </button>
             </form>
+
+            <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-[11px] font-bold text-slate-500">
+                <span>هل أنت مشرف الكشكول؟</span>
+                <button type="button" onclick="playSound('click'); openAdminAuthModal()" class="text-slate-800 hover:text-blue-700 font-black underline flex items-center gap-1">
+                    <i class="fa-solid fa-shield-halved text-amber-600"></i>
+                    <span>دخول المسؤول</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -586,7 +594,7 @@
                     </button>
                     <button type="button" onclick="generateAndCopyStudentLinkDirect()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-4 py-2.5 rounded-xl text-xs shadow transition flex items-center gap-1.5">
                         <i class="fa-solid fa-link"></i>
-                        <span>نسخ رابط دخول الطلاب 📋</span>
+                        <span>نسخ رابط الموقع للطلاب 📋</span>
                     </button>
                 </div>
             </div>
@@ -1802,10 +1810,11 @@
         function shuffleQuestionOptions(qObj) {
             if (!qObj || !Array.isArray(qObj.opts) || qObj.opts.length !== 4) return qObj;
 
+            // الخيارات التي تعتمد على الترتيب (مثل: جميع ما سبق / أ و ب كلاهما) تبقى في مكانها للحفاظ على دقة المعنى
             const hasPositionalRef = qObj.opts.some(o =>
-                /(جميع|كل|كلاهما|أ\s*و\s*ب|أ\s*و\s*ج|ب\s*و\s*ج|ما سبق|ما ذكر)/.test(o)
+                /(جميع|كل|كلاهما|أ\s*و\s*ب|أ\s*و\s*ج|ب\s*و\s*ج|ما سبق|ما ذكر|كل الخيارات|كل الإجابات|جميع الإجابات|جميع الخيارات)/.test(o)
             );
-            if (hasPositionalRef) return qObj;
+            if (hasPositionalRef) return { ...qObj, opts: [...qObj.opts] };
 
             const arabicPrefixes = ['أ)', 'ب)', 'ج)', 'د)'];
             const paired = qObj.opts.map((optText, idx) => {
@@ -1825,6 +1834,12 @@
                 opts: newOpts,
                 ans: newAns !== -1 ? newAns : qObj.ans
             };
+        }
+
+        // خلط مصفوفة أسئلة كاملة مع خلط خيارات كل سؤال بداخلها
+        function shuffleQuestionsAndOptionsList(list) {
+            if (!Array.isArray(list)) return [];
+            return shuffleArray(list).map(item => shuffleQuestionOptions(item));
         }
 
         // توليد مفتاح ثابت للسؤال يعتمد على نصه الأصلي
@@ -1849,46 +1864,75 @@
         let studentQuestionReports = [];
         let activeReportPayload = null;
         let activeEditPayload = null;
-
-        // متغيرات الطلاب المعتمدين وتحدي اليوم
         let approvedStudentsList = [];
-        let dailyChallengeDays = [];
         let currentStudentSession = null;
+        let dailyChallengeDays = [];
         let currentDailyAnswers = {};
         let dcCountdownTimer = null;
 
+        let currentScore = 0;
+        let totalQuestions = 400;
         let currentActiveRelId = null;
         let correctQuestionsSet = new Set();
         let mistakesMap = new Map();
-        let currentScore = 0;
-        let totalQuestions = 400;
 
         function recordMistake(mistakeObj) {
-            if (!mistakeObj || !mistakeObj.key) return;
-            mistakesMap.set(mistakeObj.key, {
-                ...mistakeObj,
-                resolved: false
-            });
+            if (!mistakesMap.has(mistakeObj.key)) {
+                mistakesMap.set(mistakeObj.key, {
+                    ...mistakeObj,
+                    resolved: false
+                });
+            } else {
+                const existing = mistakesMap.get(mistakeObj.key);
+                existing.resolved = false;
+                mistakesMap.set(mistakeObj.key, existing);
+            }
             updateMistakesUI();
             if (window.cloudStorage && window.cloudStorage.saveUserProgress) {
                 window.cloudStorage.saveUserProgress();
             }
         }
 
-        // خلط الأسئلة والخيارات لكل الأقسام عند كل دخول أو إعادة للكشكول
+        // خلط الأسئلة والخيارات لكل الأقسام عند كل دخول أو إعادة للكشكول أو فتح قسم
         function randomizeAllQuestionsAndOptions() {
             Object.keys(realRelationsData).forEach(rKey => {
                 if (realRelationsData[rKey] && Array.isArray(realRelationsData[rKey].questions)) {
-                    const shuffledQs = shuffleArray(realRelationsData[rKey].questions).map(q => shuffleQuestionOptions(q));
-                    realRelationsData[rKey].questions = shuffledQs;
+                    realRelationsData[rKey].questions = shuffleQuestionsAndOptionsList(realRelationsData[rKey].questions);
                 }
             });
 
-            completionData = shuffleArray(completionData).map(q => shuffleQuestionOptions(q));
-            contextData = shuffleArray(contextData).map(q => shuffleQuestionOptions(q));
-            readingData = shuffleArray(readingData).map(q => shuffleQuestionOptions(q));
-            oddData = shuffleArray(oddData).map(q => shuffleQuestionOptions(q));
-            relationTypeData = shuffleArray(relationTypeData).map(q => shuffleQuestionOptions(q));
+            completionData = shuffleQuestionsAndOptionsList(completionData);
+            contextData = shuffleQuestionsAndOptionsList(contextData);
+            readingData = shuffleQuestionsAndOptionsList(readingData);
+            oddData = shuffleQuestionsAndOptionsList(oddData);
+            relationTypeData = shuffleQuestionsAndOptionsList(relationTypeData);
+        }
+
+        // خلط أسئلة قسم محدد عند فتح نافذته مباشرة
+        function shuffleSectionOnOpen(modalId) {
+            if (modalId === 'modal-analogy') {
+                Object.keys(realRelationsData).forEach(rKey => {
+                    if (realRelationsData[rKey] && Array.isArray(realRelationsData[rKey].questions)) {
+                        realRelationsData[rKey].questions = shuffleQuestionsAndOptionsList(realRelationsData[rKey].questions);
+                    }
+                });
+                buildRelationsCards();
+            } else if (modalId === 'modal-completion') {
+                completionData = shuffleQuestionsAndOptionsList(completionData);
+                renderQuestions('completion-questions', completionData, 'إكمال الجمل', 'comp');
+            } else if (modalId === 'modal-context') {
+                contextData = shuffleQuestionsAndOptionsList(contextData);
+                renderQuestions('context-questions', contextData, 'الخطأ السياقي', 'ctx');
+            } else if (modalId === 'modal-reading') {
+                readingData = shuffleQuestionsAndOptionsList(readingData);
+                renderQuestions('reading-questions', readingData, 'استيعاب المقروء', 'read');
+            } else if (modalId === 'modal-odd') {
+                oddData = shuffleQuestionsAndOptionsList(oddData);
+                renderQuestions('odd-questions', oddData, 'المفردة الشاذة', 'odd');
+            } else if (modalId === 'modal-relation-type') {
+                relationTypeData = shuffleQuestionsAndOptionsList(relationTypeData);
+                renderQuestions('relation-type-questions', relationTypeData, 'الارتباط اللفظي', 'rt');
+            }
         }
 
         // دالة حساب وتحديث المجموع الكلي للأسئلة
@@ -2027,6 +2071,7 @@
 
             updateAdminReportsBadge();
             updateApprovedStudentsBadge();
+            checkAndEnforceStudentGate();
             updateDailyChallengeBannerStatus();
             recalculateTotalQuestions();
             renderAll();
@@ -2268,12 +2313,7 @@
             });
         }
 
-        // ==================== نظام الطلاب المعتمدين وبوابة الدخول ====================
-
-        function isStudentPortalMode() {
-            const params = new URLSearchParams(window.location.search);
-            return params.get('student') === '1';
-        }
+        // ==================== نظام الطلاب المعتمدين وبوابة الدخول الإلزامية ====================
 
         function checkAndEnforceStudentGate() {
             const gate = document.getElementById('student-login-gate');
@@ -2287,6 +2327,26 @@
                 }
             } catch (e) {}
 
+            // التحقق المستمر من أن إيميل الطالب ما زال ضمن قائمة الطلاب المعتمدين (بعد تحميل القائمة السحابية)
+            if (currentStudentSession && currentStudentSession.email && Array.isArray(approvedStudentsList) && approvedStudentsList.length > 0) {
+                const stillApproved = approvedStudentsList.some(
+                    s => String(s.email || '').trim().toLowerCase() === currentStudentSession.email.trim().toLowerCase()
+                );
+                if (!stillApproved && !isAdminLoggedIn()) {
+                    localStorage.removeItem('kashkool_student_session_v1');
+                    currentStudentSession = null;
+                }
+            }
+
+            if (isAdminLoggedIn()) {
+                if (gate) gate.classList.add('hidden');
+                if (pill) {
+                    pill.classList.add('hidden');
+                    pill.classList.remove('flex');
+                }
+                return;
+            }
+
             if (currentStudentSession && currentStudentSession.email) {
                 if (gate) gate.classList.add('hidden');
                 if (pill && nameText) {
@@ -2297,10 +2357,11 @@
                 return;
             }
 
-            if (isStudentPortalMode() && !isAdminLoggedIn()) {
-                if (gate) gate.classList.remove('hidden');
-            } else {
-                if (gate) gate.classList.add('hidden');
+            // إلزامي: إظهار بوابة الدخول لأي زائر غير مسجل كطالب معتمد أو مسؤول
+            if (gate) gate.classList.remove('hidden');
+            if (pill) {
+                pill.classList.add('hidden');
+                pill.classList.remove('flex');
             }
         }
 
@@ -2340,9 +2401,9 @@
 
             if (studentIdx === -1) {
                 btn.disabled = false;
-                btn.innerHTML = '<span>دخول الكشكول وتحدي اليوم 🚀</span>';
+                btn.innerHTML = '<span>تحقق ودخول الكشكول 🚀</span>';
                 msg.className = 'text-xs font-bold p-3 rounded-xl bg-rose-100 text-rose-950 border border-rose-300';
-                msg.innerText = 'عذراً! هذا البريد الإلكتروني غير مدرج في قائمة الطلاب المعتمدين لدى الأستاذ. تواصل مع الأستاذ لإضافة إيميلك.';
+                msg.innerText = 'عذراً! هذا البريد الإلكتروني غير مدرج في قائمة الطلاب المعتمدين لدى الأستاذ. لا يُسمح بالدخول إلا للإيميلات المعتمدة.';
                 msg.classList.remove('hidden');
                 playSound('wrong');
                 return;
@@ -2360,7 +2421,7 @@
                 }
             } else if (String(studentRecord.pin) !== pinInput) {
                 btn.disabled = false;
-                btn.innerHTML = '<span>دخول الكشكول وتحدي اليوم 🚀</span>';
+                btn.innerHTML = '<span>تحقق ودخول الكشكول 🚀</span>';
                 msg.className = 'text-xs font-bold p-3 rounded-xl bg-rose-100 text-rose-950 border border-rose-300';
                 msg.innerText = 'الرقم السري غير مطابق للرقم السري الذي اعتمدته في أول دخول لك! تأكد منه وحاول مرة أخرى.';
                 msg.classList.remove('hidden');
@@ -2387,7 +2448,7 @@
 
             setTimeout(() => {
                 btn.disabled = false;
-                btn.innerHTML = '<span>دخول الكشكول وتحدي اليوم 🚀</span>';
+                btn.innerHTML = '<span>تحقق ودخول الكشكول 🚀</span>';
                 checkAndEnforceStudentGate();
                 updateDailyChallengeBannerStatus();
             }, 700);
@@ -2551,14 +2612,13 @@ faisal.qahtani@example.com`;
 
         function generateAndCopyStudentLinkDirect() {
             const baseUrl = window.location.href.split('?')[0].split('#')[0];
-            const studentUrl = `${baseUrl}?student=1`;
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(studentUrl);
+                navigator.clipboard.writeText(baseUrl);
             }
             const msg = document.getElementById('bulk-students-msg');
             if (msg) {
                 msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300';
-                msg.innerHTML = `تم نسخ رابط دخول الطلاب المعتمدين: <code dir="ltr" class="underline">${studentUrl}</code> ✅`;
+                msg.innerHTML = `تم نسخ رابط الموقع للطلاب: <code dir="ltr" class="underline">${baseUrl}</code> ✅`;
                 msg.classList.remove('hidden');
             }
             playSound('correct');
@@ -2615,13 +2675,11 @@ faisal.qahtani@example.com`;
             completionData.forEach(q => pool.push({ q: `[إكمال جمل] ${q.text}`, opts: q.opts, ans: q.ans, exp: q.exp }));
             contextData.forEach(q => pool.push({ q: `[خطأ سياقي] ${q.text}`, opts: q.opts, ans: q.ans, exp: q.exp }));
             oddData.forEach(q => pool.push({ q: `[مفردة شاذة] ${q.text}`, opts: q.opts, ans: q.ans, exp: q.exp }));
+            relationTypeData.forEach(q => pool.push({ q: `[ارتباط لفظي] الكلمة: [${q.word}]`, opts: q.opts, ans: q.ans, exp: q.exp }));
 
-            const startIdx = ((dayNum - 1) * 25) % Math.max(1, pool.length);
-            const selected = [];
-            for (let i = 0; i < 25 && pool.length > 0; i++) {
-                selected.push(pool[(startIdx + i) % pool.length]);
-            }
-            return selected;
+            // خلط بنك التحدي عشوائياً ثم انتقاء 25 سؤالاً مع خلط خيارات كل سؤال
+            const randomizedPool = shuffleArray(pool);
+            return randomizedPool.slice(0, 25).map(q => shuffleQuestionOptions(q));
         }
 
         function getActiveChallengeDayForStudent() {
@@ -2635,7 +2693,7 @@ faisal.qahtani@example.com`;
                 return {
                     dayNumber: nextDayNum,
                     title: customDay.title || `تحدي اليوم رقم (${nextDayNum})`,
-                    questions: customDay.questions.slice(0, 25),
+                    questions: shuffleQuestionsAndOptionsList(customDay.questions.slice(0, 25)),
                     isCustom: true
                 };
             }
@@ -2693,7 +2751,7 @@ faisal.qahtani@example.com`;
         }
 
         function openDailyChallengeModal() {
-            if (isStudentPortalMode() && !currentStudentSession && !isAdminLoggedIn()) {
+            if (!currentStudentSession && !isAdminLoggedIn()) {
                 checkAndEnforceStudentGate();
                 return;
             }
@@ -2794,7 +2852,7 @@ faisal.qahtani@example.com`;
             }
 
             const activeDay = getActiveChallengeDayForStudent();
-            const qs = activeDay.questions.map(q => shuffleQuestionOptions(q));
+            const qs = shuffleQuestionsAndOptionsList(activeDay.questions);
 
             quizArea.innerHTML = `
                 <div class="bg-blue-50 border-2 border-blue-300 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-2">
@@ -3107,6 +3165,7 @@ faisal.qahtani@example.com`;
                 icon.className = "fa-solid fa-lock";
                 label.innerText = "المسؤول";
             }
+            checkAndEnforceStudentGate();
             updateAdminReportsBadge();
             updateApprovedStudentsBadge();
             renderAllAdminPanels();
@@ -3118,16 +3177,15 @@ faisal.qahtani@example.com`;
 
             if (isAdminLoggedIn()) {
                 const baseUrl = window.location.href.split('?')[0].split('#')[0];
-                const studentShareUrl = `${baseUrl}?student=1`;
                 body.innerHTML = `
                     <div class="bg-emerald-50 border-2 border-emerald-400 text-emerald-950 p-4 rounded-2xl space-y-2">
                         <p class="font-black text-sm flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i> تم تسجيل دخول المسؤول بنجاح</p>
                         <p class="text-xs leading-relaxed">البريد المعتمد: <span class="font-mono font-black">${ADMIN_EMAIL}</span></p>
                     </div>
                     <div class="bg-blue-50 border border-blue-300 p-3.5 rounded-2xl space-y-2">
-                        <p class="font-black text-blue-950 text-xs">رابط المشاركة الخاص بالطلاب (يفتح لهم بوابة الدخول):</p>
+                        <p class="font-black text-blue-950 text-xs">رابط المشاركة الخاص بالطلاب (يفتح لهم بوابة الدخول الإلزامية):</p>
                         <div class="flex items-center gap-2">
-                            <input type="text" readonly value="${studentShareUrl}" id="student-share-link-input" class="w-full bg-white border border-blue-300 rounded-xl px-2.5 py-1.5 text-[11px] font-mono text-slate-800" dir="ltr">
+                            <input type="text" readonly value="${baseUrl}" id="student-share-link-input" class="w-full bg-white border border-blue-300 rounded-xl px-2.5 py-1.5 text-[11px] font-mono text-slate-800" dir="ltr">
                             <button onclick="copyStudentShareLink()" class="bg-blue-600 hover:bg-blue-700 text-white font-black px-3 py-1.5 rounded-xl text-xs shrink-0">نسخ</button>
                         </div>
                         <p id="copy-link-feedback" class="hidden text-[11px] text-emerald-700 font-black">تم نسخ رابط الطلاب بنجاح! ✅</p>
@@ -3794,6 +3852,7 @@ ${jsonStr}
         }
 
         function openModal(id) {
+            shuffleSectionOnOpen(id);
             const el = document.getElementById(id);
             if (el) { el.classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
         }
@@ -3859,6 +3918,9 @@ ${jsonStr}
             currentActiveRelId = relId;
             const rel = realRelationsData[relId];
             if (!rel) return;
+
+            // خلط أسئلة العلاقة وإجاباتها عشوائياً عند كل فتح لها
+            rel.questions = shuffleQuestionsAndOptionsList(rel.questions);
 
             document.getElementById('rel-modal-title').innerText = rel.name;
             document.getElementById('rel-intro-desc').innerText = rel.desc;
