@@ -2498,6 +2498,20 @@ service cloud.firestore {
                             إعدادات وحفظ المصفوفات في المستودع ⚙️
                         </button>
                     </div>
+                    <div class="bg-amber-50 border border-amber-300 p-3.5 rounded-2xl space-y-2">
+                        <div class="font-black text-amber-950 flex items-center justify-between">
+                            <span><i class="fa-solid fa-code text-amber-600"></i> نسخ جميع مصفوفات الكشكول (نسخة احتياطية كاملة)</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="copyFullBackupMatrix(false)" class="bg-amber-600 hover:bg-amber-700 text-white font-black py-2 rounded-xl text-[11px] transition shadow">
+                                نسخ المصفوفات المضافة فقط 📋
+                            </button>
+                            <button type="button" onclick="copyFullBackupMatrix(true)" class="bg-slate-800 hover:bg-slate-900 text-amber-300 font-black py-2 rounded-xl text-[11px] transition shadow">
+                                نسخ بنك الأسئلة بالكامل 📦
+                            </button>
+                        </div>
+                        <div id="copy-backup-status" class="hidden text-[11px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl"></div>
+                    </div>
                     <div class="bg-slate-50 border border-slate-200 p-3.5 rounded-2xl space-y-2">
                         <div class="font-black text-slate-900 flex items-center gap-1.5">
                             <i class="fa-solid fa-share-nodes text-blue-600"></i>
@@ -2573,25 +2587,133 @@ service cloud.firestore {
             }
         }
 
+        // نسخ نص إلى الحافظة بطريقة متوافقة مع جميع المتصفحات والإطارات
+        function copyTextToClipboardSafe(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, 999999);
+            try {
+                document.execCommand('copy');
+            } catch (_) {
+                if (navigator.clipboard) navigator.clipboard.writeText(text);
+            }
+            document.body.removeChild(ta);
+        }
+
+        // نسخ النسخة الاحتياطية الكاملة أو المضافة للمصفوفات
+        function copyFullBackupMatrix(includeBase = false) {
+            if (!isAdminLoggedIn) return;
+            const payload = {
+                relations: {},
+                completion: includeBase ? completionData : completionData.slice(baseCompletionData.length),
+                context: includeBase ? contextData : contextData.slice(baseContextData.length),
+                reading: includeBase ? readingData : readingData.slice(baseReadingData.length),
+                odd: includeBase ? oddData : oddData.slice(baseOddData.length),
+                relationType: includeBase ? relationTypeData : relationTypeData.slice(baseRelationTypeData.length),
+                dailyChallenge: customDailyChallengeQuestions
+            };
+            Object.keys(realRelationsData).forEach(rKey => {
+                const baseLen = baseRelationsData[rKey]?.questions?.length || 10;
+                const list = includeBase ? realRelationsData[rKey].questions : realRelationsData[rKey].questions.slice(baseLen);
+                if (list.length > 0) payload.relations[rKey] = list;
+            });
+            copyTextToClipboardSafe(JSON.stringify(payload, null, 2));
+            playSound('correct');
+            const st = document.getElementById('copy-backup-status');
+            if (st) {
+                st.innerText = includeBase
+                    ? "✅ تم نسخ مصفوفة بنك الأسئلة بالكامل إلى الحافظة بنجاح!"
+                    : "✅ تم نسخ جميع المصفوفات الإضافية المضافة إلى الحافظة بنجاح!";
+                st.classList.remove('hidden');
+                setTimeout(() => st.classList.add('hidden'), 4000);
+            }
+        }
+
+        // نسخ مصفوفة قسم معين أو علاقة معينة بضغطة زر
+        function copySectionMatrixToClipboard(panelUid, sectionType, targetRelId) {
+            if (!isAdminLoggedIn) return;
+            let listToCopy = [];
+            if (sectionType === "dailyChallenge") {
+                listToCopy = customDailyChallengeQuestions.length > 0 ? customDailyChallengeQuestions : buildDaily25QuestionsPool();
+            } else if (sectionType === "relation" && targetRelId && realRelationsData[targetRelId]) {
+                listToCopy = realRelationsData[targetRelId].questions.map(({ q, opts, ans, exp }) => ({ q, opts, ans, exp }));
+            } else if (sectionType === "completion") {
+                listToCopy = completionData.map(({ text, opts, ans, exp }) => ({ text, opts, ans, exp }));
+            } else if (sectionType === "context") {
+                listToCopy = contextData.map(({ text, opts, ans, exp }) => ({ text, opts, ans, exp }));
+            } else if (sectionType === "reading") {
+                listToCopy = readingData.map(({ text, opts, ans, exp }) => ({ text, opts, ans, exp }));
+            } else if (sectionType === "odd") {
+                listToCopy = oddData.map(({ text, opts, ans, exp }) => ({ text, opts, ans, exp }));
+            } else if (sectionType === "relationType") {
+                listToCopy = relationTypeData.map(({ word, opts, ans, exp }) => ({ word, opts, ans, exp }));
+            }
+
+            const jsonStr = JSON.stringify(listToCopy, null, 2);
+            copyTextToClipboardSafe(jsonStr);
+            playSound('correct');
+
+            const ta = document.getElementById(`matrix-input-${panelUid}`);
+            const form = document.getElementById(`admin-form-${panelUid}`);
+            const msgEl = document.getElementById(`matrix-msg-${panelUid}`);
+            if (form) form.classList.remove('hidden');
+            if (ta) ta.value = jsonStr;
+            if (msgEl) {
+                msgEl.className = "text-xs font-bold p-2.5 rounded-xl bg-blue-950/90 text-blue-200 border border-blue-500";
+                msgEl.innerText = `📋 تم نسخ مصفوفة القسم بالكامل (${listToCopy.length} سؤالاً) إلى الحافظة وعرضها في المحرر لتتمكن من تعديلها أو لصقها في أي مكان!`;
+                msgEl.classList.remove('hidden');
+            }
+        }
+
+        // نسخ سؤال واحد بصيغة مصفوفة JSON جاهزة
+        function copySingleQuestionAsMatrix(sectionType, relId, qIndex) {
+            let itemObj = null;
+            if (sectionType === 'rel' && realRelationsData[relId]) {
+                const q = realRelationsData[relId].questions[qIndex];
+                if (q) itemObj = { q: q.q, opts: q.opts, ans: q.ans, exp: q.exp };
+            } else if (sectionType === 'comp') {
+                const q = completionData[qIndex];
+                if (q) itemObj = { text: q.text, opts: q.opts, ans: q.ans, exp: q.exp };
+            } else if (sectionType === 'ctx') {
+                const q = contextData[qIndex];
+                if (q) itemObj = { text: q.text, opts: q.opts, ans: q.ans, exp: q.exp };
+            } else if (sectionType === 'read') {
+                const q = readingData[qIndex];
+                if (q) itemObj = { text: q.text, opts: q.opts, ans: q.ans, exp: q.exp };
+            } else if (sectionType === 'odd') {
+                const q = oddData[qIndex];
+                if (q) itemObj = { text: q.text, opts: q.opts, ans: q.ans, exp: q.exp };
+            } else if (sectionType === 'rt') {
+                const q = relationTypeData[qIndex];
+                if (q) itemObj = { word: q.word, opts: q.opts, ans: q.ans, exp: q.exp };
+            }
+            if (!itemObj) return;
+            copyTextToClipboardSafe(JSON.stringify([itemObj], null, 2));
+            playSound('correct');
+        }
+
         async function verifyAdminLogin() {
             const inp = document.getElementById('admin-password-input');
-            const errEl = document.getElementById('admin-auth-error');
+            const err = document.getElementById('admin-auth-error');
             if (!inp) return;
+            const val = inp.value.trim();
+            if (!val) return;
 
-            const entered = inp.value.trim();
-            const hash = await sha256Hex(entered);
-            const fallbackCheck = btoa(unescape(encodeURIComponent(entered))) === "QXp0bGcxNTEy";
-
-            if (hash === ADMIN_PASSWORD_HASH || fallbackCheck) {
+            const hex = await sha256Hex(val);
+            if (hex === ADMIN_PASSWORD_HASH) {
                 isAdminLoggedIn = true;
                 sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
                 playSound('correct');
                 updateAdminHeaderUI();
                 renderAllAdminPanels();
-                openAdminAuthModal();
+                closeModal('modal-admin-auth');
             } else {
                 playSound('wrong');
-                if (errEl) errEl.classList.remove('hidden');
+                if (err) err.classList.remove('hidden');
                 inp.value = "";
                 inp.focus();
             }
@@ -2838,11 +2960,14 @@ service cloud.firestore {
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             ${clearDailyBtn}
+                            <button type="button" onclick="copySectionMatrixToClipboard('${panelUid}', '${sectionType}', '${targetRelId || ''}')" class="bg-blue-600 hover:bg-blue-500 text-white border border-blue-400 px-2.5 py-1 rounded-lg text-[11px] font-black transition shadow-sm">
+                                <i class="fa-solid fa-copy"></i> نسخ مصفوفة القسم 📋
+                            </button>
                             <button type="button" onclick="openGitHubRepoModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400 px-2.5 py-1 rounded-lg text-[11px] font-bold transition">
                                 <i class="fa-brands fa-github"></i> إعدادات المستودع
                             </button>
                             <button type="button" onclick="toggleAdminForm('${panelUid}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3 py-1 rounded-lg text-xs transition">
-                                فتح / إغلاق المحرر 📝
+                                إضافة / تعديل مصفوفة 📝
                             </button>
                         </div>
                     </div>
@@ -2850,9 +2975,14 @@ service cloud.firestore {
                     <div id="admin-form-${panelUid}" class="hidden space-y-3 pt-2 border-t border-slate-700">
                         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
                             <span>${isDaily ? 'ألصق مصفوفة أسئلة تحدي اليوم (حتى 25 سؤالاً بصيغة JSON) لحفظها في السحابة فوراً:' : 'ألصق مصفوفة الأسئلة بصيغة JSON وسيتم دمجها وحفظها في السحابة فوراً:'}</span>
-                            <button type="button" onclick="fillSampleMatrix('${panelUid}', '${sectionType}')" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600 px-2.5 py-1 rounded-lg font-bold transition">
-                                إدراج نموذج جاهز 📋
-                            </button>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="copySectionMatrixToClipboard('${panelUid}', '${sectionType}', '${targetRelId || ''}')" class="bg-blue-900 hover:bg-blue-800 text-blue-200 border border-blue-600 px-2.5 py-1 rounded-lg font-bold transition">
+                                    جلب ونسخ المصفوفة الحالية 📥
+                                </button>
+                                <button type="button" onclick="fillSampleMatrix('${panelUid}', '${sectionType}')" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600 px-2.5 py-1 rounded-lg font-bold transition">
+                                    إدراج نموذج جاهز 📋
+                                </button>
+                            </div>
                         </div>
                         <textarea id="matrix-input-${panelUid}" rows="6" dir="ltr" placeholder='${sampleFormat}' class="w-full bg-slate-950 text-emerald-300 font-mono text-xs p-3 rounded-xl border border-slate-700 focus:border-amber-400 outline-none"></textarea>
                         <div id="matrix-msg-${panelUid}" class="hidden text-xs font-bold p-2.5 rounded-xl"></div>
@@ -3485,7 +3615,8 @@ service cloud.firestore {
                         : (isCurrentlyWrong ? `<span class="text-[11px] font-black text-orange-800 bg-orange-100 px-2.5 py-0.5 rounded-full">مسجل في أخطائي 🔄</span>` : '');
 
                     const adminEditBtn = (isAdminLoggedIn && !isStudentView)
-                        ? `<button type="button" onclick="openAdminEditQuestionModal('rel', '${relId}', ${origIdx})" class="text-[11px] font-black bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 px-2.5 py-0.5 rounded-lg transition">تعديل السؤال ✏️</button>`
+                        ? `<button type="button" onclick="copySingleQuestionAsMatrix('rel', '${relId}', ${origIdx}); this.innerText='تم النسخ ✅'; setTimeout(()=>this.innerText='نسخ JSON 📋', 1500);" class="text-[11px] font-black bg-blue-100 hover:bg-blue-200 text-blue-950 border border-blue-400 px-2.5 py-0.5 rounded-lg transition">نسخ JSON 📋</button>
+                           <button type="button" onclick="openAdminEditQuestionModal('rel', '${relId}', ${origIdx})" class="text-[11px] font-black bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 px-2.5 py-0.5 rounded-lg transition">تعديل السؤال ✏️</button>`
                         : '';
                     const studentReportBtn = `<button type="button" onclick="openQuestionReportModal('rel', '${relId}', ${origIdx})" title="إبلاغ الأستاذ لمراجعة هذا السؤال" class="text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-lg transition">طلب مراجعة 🚩</button>`;
 
@@ -3620,7 +3751,8 @@ service cloud.firestore {
                     : (isCurrentlyWrong ? `<span class="text-[11px] font-black text-orange-800 bg-orange-100 px-2.5 py-0.5 rounded-full">مسجل في أخطائي 🔄</span>` : '');
 
                 const adminEditBtn = (isAdminLoggedIn && !isStudentView)
-                    ? `<button type="button" onclick="openAdminEditQuestionModal('${prefix}', '', ${origIdx})" class="text-[11px] font-black bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 px-2.5 py-0.5 rounded-lg transition">تعديل السؤال ✏️</button>`
+                    ? `<button type="button" onclick="copySingleQuestionAsMatrix('${prefix}', '', ${origIdx}); this.innerText='تم النسخ ✅'; setTimeout(()=>this.innerText='نسخ JSON 📋', 1500);" class="text-[11px] font-black bg-blue-100 hover:bg-blue-200 text-blue-950 border border-blue-400 px-2.5 py-0.5 rounded-lg transition">نسخ JSON 📋</button>
+                       <button type="button" onclick="openAdminEditQuestionModal('${prefix}', '', ${origIdx})" class="text-[11px] font-black bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 px-2.5 py-0.5 rounded-lg transition">تعديل السؤال ✏️</button>`
                     : '';
                 const studentReportBtn = `<button type="button" onclick="openQuestionReportModal('${prefix}', '', ${origIdx})" title="إبلاغ الأستاذ لمراجعة هذا السؤال" class="text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-lg transition">طلب مراجعة 🚩</button>`;
 
@@ -3753,7 +3885,8 @@ service cloud.firestore {
                     : (isCurrentlyWrong ? `<span class="text-[11px] font-black text-orange-800 bg-orange-100 px-2.5 py-0.5 rounded-full">مسجل في أخطائي 🔄</span>` : '');
 
                 const adminEditBtn = (isAdminLoggedIn && !isStudentView)
-                    ? `<button type="button" onclick="openAdminEditQuestionModal('rt', '', ${origIdx})" class="text-[11px] font-black bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 px-2.5 py-0.5 rounded-lg transition">تعديل السؤال ✏️</button>`
+                    ? `<button type="button" onclick="copySingleQuestionAsMatrix('rt', '', ${origIdx}); this.innerText='تم النسخ ✅'; setTimeout(()=>this.innerText='نسخ JSON 📋', 1500);" class="text-[11px] font-black bg-blue-100 hover:bg-blue-200 text-blue-950 border border-blue-400 px-2.5 py-0.5 rounded-lg transition">نسخ JSON 📋</button>
+                       <button type="button" onclick="openAdminEditQuestionModal('rt', '', ${origIdx})" class="text-[11px] font-black bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 px-2.5 py-0.5 rounded-lg transition">تعديل السؤال ✏️</button>`
                     : '';
                 const studentReportBtn = `<button type="button" onclick="openQuestionReportModal('rt', '', ${origIdx})" title="إبلاغ الأستاذ لمراجعة هذا السؤال" class="text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-lg transition">طلب مراجعة 🚩</button>`;
 
