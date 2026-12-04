@@ -103,9 +103,14 @@
 
     <!-- Web Audio Synthesizer -->
     <script>
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let audioCtx = null;
         function playSound(type) {
             try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (!audioCtx) return;
                 if (audioCtx.state === 'suspended') { audioCtx.resume(); }
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
@@ -845,19 +850,7 @@ service cloud.firestore {
                     { q: "حمار : نهيق", opts: ["أ) طير : تغريد", "ب) بومة : نعيق", "ج) نمر : خرير", "د) قطة : مواء"], ans: 3, exp: "النهيق صوت الحمار والمواء صوت القطة." },
                     { q: "غراب : نعيق", opts: ["أ) عصفور : زقزقة", "ب) بعير : رغاء", "ج) ضفدع : طنين", "د) أفعى : صهيل"], ans: 0, exp: "النعيق صوت الغراب والزقزقة صوت العصفور." },
                     { q: "نحلة : طنين", opts: ["أ) ذبابة : طنين", "ب) نسر : صهيل", "ج) جمل : ثغاء", "د) أسد : فحيح"], ans: 0, exp: "الطنين هو الصوت الصادر عن النحلة والذبابة." },
-                    { q: "حمام : هديل", opts: ["أ) ديك : صياح", "ب) نسر : زئير", "ج) شجر : خرير", "د) هواء : صهيل"], ans: 0, exp: "الهديل صوت الحمام والصياح صوت الديك." },
-                    {"q":"بقرة : خوار","opts":["أ) خروف : ثغاء","ب) صقر : نعيق","ج) جمل : زئير","د) قط : صهيل"],"ans":0,"exp":"الخوار صوت البقرة والثغاء صوت الخروف."},
-                    {"q":"قط : مواء","opts":["أ) كلب : نباح","ب) ماعز : صهيل","ج) نعامة : خوار","د) ثعلب : هديل"],"ans":0,"exp":"المواء صوت القط والنباح صوت الكلب."},
-                    {"q":"بومة : نعيق","opts":["أ) هدهد : هديل","ب) فيل : نهيق","ج) دجاجة : صهيل","د) تمساح : ثغاء"],"ans":0,"exp":"العلاقة بين الكائن الحي وصوته الخاص به، والهدهد يرتبط بصوته المعروف."},
-                    {"q":"فيل : نهيم","opts":["أ) ذئب : عواء","ب) عصفور : خوار","ج) حمار : زئير","د) بقرة : فحيح"],"ans":0,"exp":"النهيم صوت الفيل والعواء صوت الذئب."},
-                    {"q":"صقر : صفير","opts":["أ) حمامة : هديل","ب) جمل : نباح","ج) خروف : زئير","د) أفعى : خوار"],"ans":0,"exp":"الصفير من أصوات الطيور كالصقر والهديل صوت الحمامة."},
-                    {"q":"ثعلب : ضباح","opts":["أ) كلب : نباح","ب) حصان : ثغاء","ج) غراب : خوار","د) ضفدع : صهيل"],"ans":0,"exp":"الضباح صوت الثعلب والنباح صوت الكلب."},
-                    {"q":"دجاجة : قرقرة","opts":["أ) بطة : بطبطة","ب) أسد : نهيق","ج) ذئب : خوار","د) جمل : فحيح"],"ans":0,"exp":"القرقرة صوت الدجاجة والبطبطة صوت البطة."},
-                    {"q":"نمر : زئير","opts":["أ) حمار : نهيق","ب) بقرة : ثغاء","ج) أفعى : هديل","د) عصفور : خوار"],"ans":0,"exp":"الزئير صوت النمر والنهيق صوت الحمار."},
-                    {"q":"غزال : سُعار","opts":["أ) ماعز : ثغاء","ب) كلب : صهيل","ج) نسر : خوار","د) ضفدع : زئير"],"ans":0,"exp":"السُعار صوت الغزال والثغاء صوت الماعز."},
-                    {"q":"قرد : قهقهة","opts":["أ) ذئب : عواء","ب) حصان : خوار","ج) ديك : فحيح","د) أفعى : نهيق"],"ans":0,"exp":"القهقهة صوت القرد والعواء صوت الذئب."},
-                    {"q":"خفاش : صرير","opts":["أ) كلب : نباح","ب) بقرة : صهيل","ج) غراب : ثغاء","د) حمار : هديل"],"ans":0,"exp":"الصرير صوت الخفاش والنباح صوت الكلب."},
-                    {"q":"عجل : خوار","opts":["أ) جدي : ثغاء","ب) صقر : نهيق","ج) أفعى : زئير","د) حمام : صهيل"],"ans":0,"exp":"الخوار صوت العجل والثغاء صوت الجدي."}
+                    { q: "حمام : هديل", opts: ["أ) ديك : صياح", "ب) نسر : زئير", "ج) شجر : خرير", "د) هواء : صهيل"], ans: 0, exp: "الهديل صوت الحمام والصياح صوت الديك." }
                 ]
             },
             r2: {
@@ -914,37 +907,7 @@ service cloud.firestore {
                     { q: "خياط : إبرة", opts: ["أ) نجار : منشار", "ب) مزارع : محصول", "ج) كاتبة : ورقة", "د) قاضي : حُكم"], ans: 0, exp: "الإبرة أداة الخياط والمنشار أداة النجار." },
                     { q: "فلاح : منجل", opts: ["أ) جراح : مشرط", "ب) سائق : وقود", "ج) مهندس : بناء", "د) شرطي : قانون"], ans: 0, exp: "المنجل أداة الفلاح والمشرط أداة الجراح." },
                     { q: "حلاق : موس", opts: ["أ) طباخ : سكين", "ب) معلم : مدرسة", "ج) رسام : لوحة", "د) بنّاء : طابوق"], ans: 0, exp: "الموس أداة الحلاق والسكين أداة الطباخ." },
-                    { q: "كاتب : قلم", opts: ["أ) مزارع : محراث", "ب) قاضي : محكمة", "ج) طبيب : مستشفى", "د) مهندس : خريطة"], ans: 0, exp: "القلم أداة الكاتب والمحراث أداة المزارع." },
-                    {"q":"نجار : منشار","opts":["أ) خياط : إبرة","ب) طبيب : عيادة","ج) معلم : فصل","د) تاجر : ربح"],"ans":0,"exp":"المنشار أداة النجار والإبرة أداة الخياط."},
-                    {"q":"حداد : مطرقة","opts":["أ) رسام : فرشاة","ب) طيار : مطار","ج) مزارع : حقل","د) صيدلي : دواء"],"ans":0,"exp":"المطرقة أداة الحداد والفرشاة أداة الرسام."},
-                    {"q":"صياد : شبكة","opts":["أ) محارب : سيف","ب) سائق : طريق","ج) قاضٍ : عدالة","د) عالم : مختبر"],"ans":0,"exp":"الشبكة أداة الصياد والسيف أداة المحارب."},
-                    {"q":"طبيب : سماعة","opts":["أ) فلكي : منظار","ب) جندي : معسكر","ج) مهندس : مشروع","د) خطيب : منبر"],"ans":0,"exp":"السماعة أداة الطبيب والمنظار أداة الفلكي."},
-                    {"q":"خياط : مقص","opts":["أ) خطاط : ريشة","ب) عامل : مصنع","ج) مدير : مكتب","د) حارس : بوابة"],"ans":0,"exp":"المقص أداة الخياط والريشة أداة الخطاط."},
-                    {"q":"بنّاء : مسطرين","opts":["أ) حطّاب : فأس","ب) سبّاح : مسبح","ج) كاتب : رواية","د) بائع : متجر"],"ans":0,"exp":"المسطرين أداة البنّاء والفأس أداة الحطّاب."},
-                    {"q":"مصور : كاميرا","opts":["أ) لحام : موقد","ب) بحار : ميناء","ج) طالب : مدرسة","د) شاعر : قصيدة"],"ans":0,"exp":"الكاميرا أداة المصور والموقد أداة اللحام."},
-                    {"q":"جندي : بندقية","opts":["أ) غواص : أسطوانة","ب) قاضي : حكم","ج) مريض : مستشفى","د) مسافر : تذكرة"],"ans":0,"exp":"البندقية أداة الجندي والأسطوانة أداة الغواص."},
-                    {"q":"ميكانيكي : مفك","opts":["أ) خباز : فرن","ب) مؤلف : مكتبة","ج) لاعب : ملعب","د) ضيف : مجلس"],"ans":0,"exp":"المفك أداة الميكانيكي والفرن أداة الخباز."},
-                    {"q":"جزار : ساطور","opts":["أ) كناس : مكنسة","ب) راعٍ : مرعى","ج) إمام : مسجد","د) محامٍ : قضية"],"ans":0,"exp":"الساطور أداة الجزار والمكنسة أداة الكناس."},
-                    {"q":"صائغ : ملقاط","opts":["أ) مسّاح : ميزان","ب) تلميذ : فصل","ج) متسابق : جائزة","د) زائر : حديقة"],"ans":0,"exp":"الملقاط أداة الصائغ والميزان أداة المسّاح."},
-                    {"q":"طبيب أسنان : ملقط","opts":["أ) نحّات : إزميل","ب) قارئ : مكتبة","ج) فارس : سباق","د) مخترع : براءة"],"ans":0,"exp":"الملقط أداة طبيب الأسنان والإزميل أداة النحّات."},
-                    {"q":"قبطان : بوصلة","opts":["أ) مهندس : فرجار","ب) باحث : جامعة","ج) مزارع : محصول","د) شرطي : مخالفة"],"ans":0,"exp":"البوصلة أداة القبطان والفرجار أداة المهندس."},
-                    {"q":"سباك : مفتاح","opts":["أ) دهان : أسطوانة","ب) مضيف : طائرة","ج) مدرب : فريق","د) صحفي : خبر"],"ans":0,"exp":"المفتاح أداة السباك والأسطوانة أداة الدهان."},
-                    {"q":"إسكافي : مخرز","opts":["أ) حلّاق : مشط","ب) متعلم : شهادة","ج) موظف : راتب","د) سائح : فندق"],"ans":0,"exp":"المخرز أداة الإسكافي والمشط أداة الحلّاق."},
-                    {"q":"حداد : سندان","opts":["أ) فلاح : فأس","ب) طبيب : مستشفى","ج) شاعر : ديوان","د) معلم : تربية"],"ans":0,"exp":"السندان أداة أساسية للحداد والفأس أداة أساسية للفلاح."},
-                    {"q":"عالم : مجهر","opts":["أ) فلكي : تلسكوب","ب) جندي : معركة","ج) تاجر : بضاعة","د) قاضي : عدل"],"ans":0,"exp":"المجهر أداة العالم والتلسكوب أداة الفلكي."},
-                    {"q":"مصور : عدسة","opts":["أ) رسام : مرسمة","ب) سائق : مركبة","ج) كاتب : رواية","د) طيار : سماء"],"ans":0,"exp":"العدسة أداة المصور والمرسمة أداة الرسام."},
-                    {"q":"خياط : مكوك","opts":["أ) حائك : نول","ب) مزارع : حديقة","ج) مهندس : مبنى","د) خطيب : مسجد"],"ans":0,"exp":"المكوك أداة الخياط والنول أداة الحائك."},
-                    {"q":"جندي : درع","opts":["أ) لحّام : قناع","ب) بحار : شاطئ","ج) طالب : مقعد","د) بائع : سلعة"],"ans":0,"exp":"الدرع أداة حماية للجندي والقناع أداة حماية للحّام."},
-                    {"q":"مذيع : لاقط","opts":["أ) مطرب : عود","ب) لاعب : هدف","ج) ضيف : مجلس","د) قارئ : صفحة"],"ans":0,"exp":"اللاقط أداة المذيع والعود أداة المطرب."},
-                    {"q":"بستاني : مقص","opts":["أ) طاهٍ : مغرفة","ب) سبّاح : مسبح","ج) مسافر : حقيبة","د) حارس : بوابة"],"ans":0,"exp":"المقص أداة البستاني والمغرفة أداة الطاهي."},
-                    {"q":"نجار : مثقاب","opts":["أ) خراط : مخرطة","ب) مريض : علاج","ج) مدير : إدارة","د) مؤلف : كتاب"],"ans":0,"exp":"المثقاب أداة النجار والمخرطة أداة الخراط."},
-                    {"q":"صياد : سنارة","opts":["أ) قناص : منظار","ب) إمام : محراب","ج) عامل : ورشة","د) تلميذ : مدرسة"],"ans":0,"exp":"السنارة أداة الصياد والمنظار أداة القناص."},
-                    {"q":"طبيب : مقياس","opts":["أ) مسّاح : شريط","ب) فنان : مسرح","ج) سجين : زنزانة","د) زائر : متحف"],"ans":0,"exp":"المقياس أداة الطبيب والشريط أداة المسّاح."},
-                    {"q":"خباز : مرقاق","opts":["أ) نقّاش : إزميل","ب) متسابق : مضمار","ج) صحفي : جريدة","د) محامٍ : محكمة"],"ans":0,"exp":"المرقاق أداة الخباز والإزميل أداة النقّاش."},
-                    {"q":"ميكانيكي : رافعة","opts":["أ) بنّاء : ميزان","ب) شرطي : مرور","ج) صيدلي : وصفة","د) سائح : معلم"],"ans":0,"exp":"الرافعة أداة الميكانيكي والميزان أداة البنّاء."},
-                    {"q":"حطّاب : منشار","opts":["أ) حاصد : محش","ب) غواص : أعماق","ج) قبطان : سفينة","د) موظف : مكتب"],"ans":0,"exp":"المنشار أداة الحطّاب والمحش أداة الحاصد."},
-                    {"q":"خطاط : محبرة","opts":["أ) دهان : دلو","ب) فارس : جواد","ج) راعٍ : قطيع","د) مدرب : خطة"],"ans":0,"exp":"المحبرة أداة الخطاط والدلو أداة الدهان."},
-                    {"q":"ساعاتي : ملقط","opts":["أ) جواهري : مكبر","ب) مضيف : رحلة","ج) عالم : نظرية","د) قارئ : رواية"],"ans":0,"exp":"الملقط أداة الساعاتي والمكبر أداة الجواهري."}
+                    { q: "كاتب : قلم", opts: ["أ) مزارع : محراث", "ب) قاضي : محكمة", "ج) طبيب : مستشفى", "د) مهندس : خريطة"], ans: 0, exp: "القلم أداة الكاتب والمحراث أداة المزارع." }
                 ]
             },
             r5: {
@@ -1584,6 +1547,57 @@ service cloud.firestore {
             return String(str || '').replace(/[\u064B-\u065F\u0670]/g, '').replace(/\s+/g, ' ').trim();
         }
 
+        // خوارزمية فيشر-ييتس للخلط العشوائي المتوازن
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // خلط الخيارات مع إعادة ترقيم الحروف (أ، ب، ج، د) وتحديث مؤشر الإجابة الصحيحة ans
+        // مع استثناء الأسئلة التي تحتوي على "جميع ما سبق" أو "أ و ب" حتى لا يختل معناها
+        function shuffleQuestionOptions(qObj) {
+            if (!qObj || !Array.isArray(qObj.opts) || qObj.opts.length !== 4) return qObj;
+
+            const hasPositionalRef = qObj.opts.some(o =>
+                /(جميع|كل|كلاهما|أ\s*و\s*ب|أ\s*و\s*ج|ب\s*و\s*ج|ما سبق|ما ذكر)/.test(o)
+            );
+            if (hasPositionalRef) return qObj;
+
+            const arabicPrefixes = ['أ)', 'ب)', 'ج)', 'د)'];
+            const paired = qObj.opts.map((optText, idx) => {
+                const cleanBody = String(optText).replace(/^\s*[أبجدهـ]\s*[\)\-\.\:]\s*/, '').trim();
+                return {
+                    body: cleanBody,
+                    isCorrect: idx === qObj.ans
+                };
+            });
+
+            const shuffled = shuffleArray(paired);
+            const newAns = shuffled.findIndex(item => item.isCorrect);
+            const newOpts = shuffled.map((item, idx) => `${arabicPrefixes[idx]} ${item.body}`);
+
+            return {
+                ...qObj,
+                opts: newOpts,
+                ans: newAns !== -1 ? newAns : qObj.ans
+            };
+        }
+
+        // توليد مفتاح ثابت للسؤال يعتمد على نصه الأصلي حتى يظل التتبع دقيقاً رغم تغير الترتيب العشوائي
+        function getStableQuestionKey(prefix, qText) {
+            const norm = normalizeKeyText(qText);
+            let hash = 0;
+            for (let i = 0; i < norm.length; i++) {
+                hash = ((hash << 5) - hash) + norm.charCodeAt(i);
+                hash |= 0;
+            }
+            return `${prefix}_${Math.abs(hash).toString(36)}`;
+        }
+
         // متغيرات الحالة الديناميكية
         let realRelationsData = JSON.parse(JSON.stringify(baseRelationsData));
         let completionData = JSON.parse(JSON.stringify(baseCompletionData));
@@ -1597,6 +1611,22 @@ service cloud.firestore {
         let mistakesMap = new Map();
         let currentScore = 0;
         let totalQuestions = 400;
+
+        // خلط الأسئلة والخيارات لكل الأقسام عند كل دخول أو إعادة للكشكول
+        function randomizeAllQuestionsAndOptions() {
+            Object.keys(realRelationsData).forEach(rKey => {
+                if (realRelationsData[rKey] && Array.isArray(realRelationsData[rKey].questions)) {
+                    const shuffledQs = shuffleArray(realRelationsData[rKey].questions).map(q => shuffleQuestionOptions(q));
+                    realRelationsData[rKey].questions = shuffledQs;
+                }
+            });
+
+            completionData = shuffleArray(completionData).map(q => shuffleQuestionOptions(q));
+            contextData = shuffleArray(contextData).map(q => shuffleQuestionOptions(q));
+            readingData = shuffleArray(readingData).map(q => shuffleQuestionOptions(q));
+            oddData = shuffleArray(oddData).map(q => shuffleQuestionOptions(q));
+            relationTypeData = shuffleArray(relationTypeData).map(q => shuffleQuestionOptions(q));
+        }
 
         // دالة حساب وتحديث المجموع الكلي للأسئلة
         function recalculateTotalQuestions() {
@@ -1694,6 +1724,7 @@ service cloud.firestore {
                 }
             }
 
+            randomizeAllQuestionsAndOptions();
             recalculateTotalQuestions();
             loadModalContent();
             if (currentActiveRelId && !document.getElementById('relation-quiz-modal').classList.contains('hidden')) {
@@ -1795,7 +1826,9 @@ service cloud.firestore {
 
             if (chosenIdx === m.ans) {
                 playSound('correct');
-                confetti({ particleCount: 25, spread: 45, origin: { y: 0.6 } });
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 25, spread: 45, origin: { y: 0.6 } });
+                }
                 m.resolved = true;
                 mistakesMap.set(mistakeKey, m);
 
@@ -1907,7 +1940,6 @@ service cloud.firestore {
             playSound('correct');
         }
 
-        // استخراج العناصر الموجودة داخل مصفوفة في الكود المصدري لمنع أي تكرار على الإطلاق
         function extractExistingKeysFromSlice(sliceText, uniqueKeyName) {
             const existingSet = new Set();
             const keyRegex = new RegExp(`["']?${uniqueKeyName}["']?\\s*:\\s*["']([^"']+)["']`, 'g');
@@ -1918,7 +1950,6 @@ service cloud.firestore {
             return existingSet;
         }
 
-        // دالة حقن العناصر الجديدة في نهاية المصفوفة بدون أي تكرار
         function injectItemsIntoArrayInSource(src, markerText, startSearchPos, newItemsArray, uniqueKeyName) {
             if (!Array.isArray(newItemsArray) || newItemsArray.length === 0) return src;
             const markerPos = src.indexOf(markerText, startSearchPos);
@@ -1965,7 +1996,6 @@ service cloud.firestore {
             );
         }
 
-        // بناء نسخة HTML نظيفة ونحيفة 100% بدون أي <style> محقون من Tailwind أو عناصر ديناميكية
         function buildCleanUpdatedHTMLForRepo(cleanRepoHtml) {
             const embeddedExtra = (window.cloudStorage && typeof window.cloudStorage.getCurrentExtraData === 'function')
                 ? window.cloudStorage.getCurrentExtraData()
@@ -1974,13 +2004,11 @@ service cloud.firestore {
             let src = cleanRepoHtml;
             if (!src || !src.includes('<!DOCTYPE html>')) {
                 const cloneDoc = document.documentElement.cloneNode(true);
-                // حذف أي وسوم <style> أضافها Tailwind تلقائياً والإبقاء فقط على كشكول ستايل
                 cloneDoc.querySelectorAll('head style').forEach((st) => {
                     if (st.id !== 'kashkool-custom-styles') {
                         st.remove();
                     }
                 });
-                // تفريغ الحاويات الديناميكية لتبقى نظيفة كما في الكود الأصلي
                 ['relations-cards-grid', 'completion-questions', 'context-questions', 'reading-questions', 'odd-questions', 'relation-type-questions', 'mistakes-container', 'rel-modal-body'].forEach(id => {
                     const el = cloneDoc.getElementById(id);
                     if (el) el.innerHTML = '';
@@ -1992,7 +2020,6 @@ service cloud.firestore {
                 src = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
             }
 
-            // ضمان إغلاق جميع النوافذ المنبثقة
             const modalIdsToClose = [
                 'modal-mistakes', 'modal-admin-auth', 'modal-github-repo', 'modal-cloud-help',
                 'modal-pdf-library', 'modal-pdf-viewer', 'modal-student-guide', 'modal-analogy',
@@ -2007,7 +2034,6 @@ service cloud.firestore {
                 });
             });
 
-            // 1. دمج أسئلة العلاقات داخل baseRelationsData بدون تكرار
             if (embeddedExtra && embeddedExtra.relations && typeof embeddedExtra.relations === 'object') {
                 Object.keys(embeddedExtra.relations).forEach((relKey) => {
                     const relStart = src.indexOf(`${relKey}: {`);
@@ -2017,7 +2043,6 @@ service cloud.firestore {
                 });
             }
 
-            // 2. دمج أسئلة الأقسام الأخرى إن وجدت بدون تكرار
             if (Array.isArray(embeddedExtra.completion) && embeddedExtra.completion.length > 0) {
                 const withIds = embeddedExtra.completion.map((x, i) => ({ id: baseCompletionData.length + i + 1, ...x }));
                 src = injectItemsIntoArrayInSource(src, 'const baseCompletionData = [', 0, withIds, 'text');
@@ -2039,7 +2064,6 @@ service cloud.firestore {
                 src = injectItemsIntoArrayInSource(src, 'const baseRelationTypeData = [', 0, withIds, 'word');
             }
 
-            // إزالة أي رمز وصول شخصي من الكود قبل الرفع
             src = src.replace(/ghp_[A-Za-z0-9_]+/g, '');
             src = src.replace(/github_pat_[A-Za-z0-9_]+/g, '');
             return src;
@@ -2419,7 +2443,6 @@ service cloud.firestore {
                     throw new Error("يجب إدخال مصفوفة JSON غير فارغة تبدأ بـ [ وتنتهي بـ ].");
                 }
 
-                // تصفية الأسئلة الجديدة لاستبعاد أي سؤال موجود مسبقاً في نفس القسم قبل الإضافة
                 const existingArr = getSectionMatrixArray(targetType, relId);
                 const existingNormSet = new Set(
                     existingArr.map(item => normalizeKeyText(item.q || item.text || item.word))
@@ -2604,7 +2627,7 @@ service cloud.firestore {
             const buttons = card.querySelectorAll(`[class*="rel-opt-btn-${qIdx}"]`);
             const rel = realRelationsData[relId];
             const qObj = rel.questions[qIdx];
-            const uniqueKey = `${relId}-${qIdx}`;
+            const uniqueKey = getStableQuestionKey(relId, qObj.q);
 
             buttons.forEach((b, idx) => { 
                 b.disabled = true; 
@@ -2617,7 +2640,9 @@ service cloud.firestore {
 
             if (chosenIdx === correctIdx) {
                 playSound('correct');
-                confetti({ particleCount: 20, spread: 35, origin: { y: 0.6 } });
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 20, spread: 35, origin: { y: 0.6 } });
+                }
                 btnEl.classList.remove('opacity-70', 'border-slate-200', 'bg-white');
                 btnEl.classList.add('bg-emerald-200', 'border-emerald-600', 'text-emerald-950', 'opacity-100');
                 expDiv.className = "border border-emerald-300 bg-emerald-50/90 p-2.5 rounded-lg text-emerald-900 text-xs font-bold leading-relaxed";
@@ -2745,6 +2770,8 @@ service cloud.firestore {
             const item = findQuestionItemByContainerId(containerId);
             const expText = item ? item.exp : '';
             const qText = item ? (item.text || `الكلمة الرئيسية: [ ${item.word} ]`) : '';
+            const prefix = containerId.split('-')[0];
+            const stableKey = getStableQuestionKey(prefix, qText);
 
             buttons.forEach((b, idx) => { 
                 b.disabled = true; 
@@ -2757,15 +2784,17 @@ service cloud.firestore {
 
             if (chosenIdx === correctIdx) {
                 playSound('correct');
-                confetti({ particleCount: 20, spread: 35, origin: { y: 0.6 } });
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 20, spread: 35, origin: { y: 0.6 } });
+                }
                 btnEl.classList.remove('opacity-70', 'border-slate-200', 'bg-white');
                 btnEl.classList.add('bg-emerald-200', 'border-emerald-600', 'text-emerald-950', 'opacity-100');
                 expDiv.className = "border border-emerald-300 bg-emerald-50/90 p-2.5 rounded-lg text-emerald-900 text-xs font-bold leading-relaxed";
                 expDiv.innerHTML = `<strong>تغذية راجعة:</strong> إجابة صحيحة وممتازة! (${expText})`;
                 expDiv.classList.remove('hidden');
 
-                if (!correctQuestionsSet.has(containerId)) {
-                    correctQuestionsSet.add(containerId);
+                if (!correctQuestionsSet.has(stableKey)) {
+                    correctQuestionsSet.add(stableKey);
                     currentScore = correctQuestionsSet.size;
                     updateScoreDisplay();
                     if (window.cloudStorage && window.cloudStorage.saveUserProgress) window.cloudStorage.saveUserProgress();
@@ -2782,7 +2811,7 @@ service cloud.firestore {
 
                 if (item) {
                     recordMistake({
-                        key: containerId,
+                        key: stableKey,
                         sectionTitle: sectionTitle,
                         questionText: qText,
                         opts: item.opts,
@@ -2796,16 +2825,19 @@ service cloud.firestore {
 
         function openModal(modalId) {
             if (modalId === 'modal-mistakes') updateMistakesUI();
-            document.getElementById(modalId).classList.remove('hidden');
+            const el = document.getElementById(modalId);
+            if (el) el.classList.remove('hidden');
         }
         function closeModal(modalId) {
-            document.getElementById(modalId).classList.add('hidden');
+            const el = document.getElementById(modalId);
+            if (el) el.classList.add('hidden');
         }
 
         function resetQuiz() {
             currentScore = 0;
             correctQuestionsSet.clear();
             mistakesMap.clear();
+            randomizeAllQuestionsAndOptions();
             updateScoreDisplay();
             updateMistakesUI();
             loadModalContent();
@@ -2819,6 +2851,7 @@ service cloud.firestore {
             'modal-completion', 'modal-context', 'modal-reading', 'modal-odd',
             'modal-relation-type', 'relation-quiz-modal'
         ].forEach(id => closeModal(id));
+        randomizeAllQuestionsAndOptions();
         recalculateTotalQuestions();
         updateAdminStatusUI();
         updateMistakesUI();
