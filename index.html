@@ -506,7 +506,13 @@
                         <p id="dc-header-subtitle" class="text-xs text-slate-500 font-bold">قياس المستوى اليومي ومقارنة التقدم بين الأيام</p>
                     </div>
                 </div>
-                <button onclick="playSound('click'); closeModal('modal-daily-challenge')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="forceSyncFromCloudNow()" title="سحب أحدث مصفوفة وتحديثات من السحابة فوراً" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-cloud-arrow-down"></i>
+                        <span>تحديث من السحابة</span>
+                    </button>
+                    <button onclick="playSound('click'); closeModal('modal-daily-challenge')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+                </div>
             </div>
 
             <!-- لوحة إدارة تحدي اليوم (تظهر للمسؤول فقط للصق 25 سؤالاً لكل يوم) -->
@@ -1869,6 +1875,7 @@
         let approvedStudentsList = [];
         let currentStudentSession = null;
         let dailyChallengeDays = [];
+        let dailyChallengeCycleStartMs = 0;
         let currentDailyAnswers = {};
         let dcCountdownTimer = null;
 
@@ -1975,6 +1982,10 @@
                 studentQuestionReports = Array.isArray(cloudData.reports) ? cloudData.reports : [];
                 approvedStudentsList = Array.isArray(cloudData.approvedStudents) ? cloudData.approvedStudents : [];
                 dailyChallengeDays = Array.isArray(cloudData.dailyChallenges) ? cloudData.dailyChallenges : [];
+                if (cloudData.dailyChallengeCycleStartMs) {
+                    dailyChallengeCycleStartMs = Number(cloudData.dailyChallengeCycleStartMs) || 0;
+                    try { localStorage.setItem('kashkool_dc_cycle_start_v1', String(dailyChallengeCycleStartMs)); } catch (e) {}
+                }
 
                 if (cloudData.relations) {
                     Object.keys(cloudData.relations).forEach(rKey => {
@@ -2621,6 +2632,15 @@ faisal.qahtani@example.com`;
 
         // ==================== تحدي اليوم (25 سؤالاً كل 24 ساعة) ومقارنة المستوى ====================
 
+        async function forceSyncFromCloudNow() {
+            playSound('click');
+            if (window.cloudStorage && window.cloudStorage.refreshSharedBankFromCloud) {
+                await window.cloudStorage.refreshSharedBankFromCloud();
+            }
+            renderDailyChallengeModalContent();
+            updateDailyChallengeBannerStatus();
+        }
+
         function getStudentDailyStorageKey() {
             const idPart = (currentStudentSession && currentStudentSession.email)
                 ? currentStudentSession.email.toLowerCase().replace(/[^a-z0-9]/g, '_')
@@ -2681,12 +2701,12 @@ faisal.qahtani@example.com`;
             const nextDayNum = state.completedDays.length + 1;
 
             const customDay = (dailyChallengeDays || []).find(d => Number(d.dayNumber) === nextDayNum)
-                || (dailyChallengeDays || [])[nextDayNum - 1];
+                || (dailyChallengeDays || [])[0];
 
             if (customDay && Array.isArray(customDay.questions) && customDay.questions.length > 0) {
                 return {
-                    dayNumber: nextDayNum,
-                    title: customDay.title || `تحدي اليوم رقم (${nextDayNum})`,
+                    dayNumber: customDay.dayNumber || nextDayNum,
+                    title: customDay.title || `تحدي اليوم رقم (${customDay.dayNumber || nextDayNum})`,
                     questions: shuffleQuestionsAndOptionsList(customDay.questions.slice(0, 25)),
                     isCustom: true
                 };
@@ -2750,15 +2770,18 @@ faisal.qahtani@example.com`;
         function getDailyMatrix24hCycleInfo() {
             const twentyFourHoursMs = 24 * 60 * 60 * 1000;
             const alertThresholdMs = 3 * 60 * 60 * 1000;
-            let cycleStartMs = 0;
+            let cycleStartMs = Number(dailyChallengeCycleStartMs) || 0;
 
-            try {
-                const savedCycle = localStorage.getItem('kashkool_dc_cycle_start_v1');
-                if (savedCycle) cycleStartMs = Number(savedCycle) || 0;
-            } catch (e) {}
+            if (!cycleStartMs) {
+                try {
+                    const savedCycle = localStorage.getItem('kashkool_dc_cycle_start_v1');
+                    if (savedCycle) cycleStartMs = Number(savedCycle) || 0;
+                } catch (e) {}
+            }
 
             if (!cycleStartMs) {
                 cycleStartMs = Date.now() - (twentyFourHoursMs - (2 * 60 * 60 * 1000 + 25 * 60 * 1000));
+                dailyChallengeCycleStartMs = cycleStartMs;
                 try { localStorage.setItem('kashkool_dc_cycle_start_v1', String(cycleStartMs)); } catch (e) {}
             }
 
@@ -2776,9 +2799,13 @@ faisal.qahtani@example.com`;
             };
         }
 
-        function resetDailyMatrix24hCycle() {
+        async function resetDailyMatrix24hCycle() {
             const now = Date.now();
+            dailyChallengeCycleStartMs = now;
             try { localStorage.setItem('kashkool_dc_cycle_start_v1', String(now)); } catch (e) {}
+            if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
+                await window.cloudStorage.saveDailyChallenges(dailyChallengeDays, now);
+            }
             renderDailyChallengeModalContent();
             updateDailyChallengeBannerStatus();
             playSound('correct');
@@ -2890,6 +2917,13 @@ ${jsonText}
             currentDailyAnswers = {};
             renderDailyChallengeModalContent();
             openModal('modal-daily-challenge');
+            if (window.cloudStorage && window.cloudStorage.refreshSharedBankFromCloud) {
+                window.cloudStorage.refreshSharedBankFromCloud().then(() => {
+                    if (!document.getElementById('modal-daily-challenge').classList.contains('hidden')) {
+                        renderDailyChallengeModalContent();
+                    }
+                });
+            }
         }
 
         function renderDailyChallengeModalContent() {
@@ -2906,7 +2940,7 @@ ${jsonText}
                                     <span>لوحة الأستاذ: نسخ وتجديد مصفوفة تحدي اليوم (25 سؤالاً)</span>
                                 </h4>
                                 <span class="text-[11px] font-black bg-indigo-200 text-indigo-950 px-2.5 py-0.5 rounded-full">
-                                    الأيام المحفوظة: ${dailyChallengeDays.length} يوم
+                                    المصفوفة المعتمدة حالياً: ${dailyChallengeDays.length > 0 ? (dailyChallengeDays[0].questions || []).length + ' سؤالاً' : 'تلقائية (25 سؤالاً)'}
                                 </span>
                             </div>
 
@@ -3242,14 +3276,15 @@ ${jsonText}
             const msg = document.getElementById('dc-admin-save-msg');
 
             try {
-                const parsed = JSON.parse(rawJson);
+                const cleanedJson = rawJson.replace(/^\s*(const|let|var)\s+\w+\s*=\s*/, '').replace(/;\s*$/, '');
+                const parsed = JSON.parse(cleanedJson);
                 if (!Array.isArray(parsed) || parsed.length === 0) {
-                    throw new Error('يجب أن تكون المصفوفة قائمة JSON تحتوي على الأسئلة.');
+                    throw new Error('يجب أن تكون المصفوفة قائمة JSON تبدأ بـ [ وتنتهي بـ ].');
                 }
                 const validQs = parsed.map(item => ({
-                    q: String(item.q || item.text || '').trim(),
+                    q: String(item.q || item.text || item.word || '').trim(),
                     opts: Array.isArray(item.opts) ? item.opts.map(o => String(o).trim()) : [],
-                    ans: typeof item.ans === 'number' ? item.ans : 0,
+                    ans: typeof item.ans === 'number' ? item.ans : (parseInt(item.ans, 10) || 0),
                     exp: String(item.exp || '').trim()
                 })).filter(item => item.q && item.opts.length === 4);
 
@@ -3257,18 +3292,17 @@ ${jsonText}
                     throw new Error('لم يتم العثور على أسئلة صالحة بـ 4 خيارات.');
                 }
 
-                const existingIdx = dailyChallengeDays.findIndex(d => Number(d.dayNumber) === dayNum);
                 const dayObj = { dayNumber: dayNum, title, questions: validQs.slice(0, 25) };
-                if (existingIdx !== -1) {
-                    dailyChallengeDays[existingIdx] = dayObj;
-                } else {
-                    dailyChallengeDays.push(dayObj);
-                }
+                const newCycleStart = Date.now();
                 dailyChallengeDays = [dayObj];
-                try { localStorage.setItem('kashkool_dc_cycle_start_v1', String(Date.now())); } catch (e) {}
+                dailyChallengeCycleStartMs = newCycleStart;
+                try { localStorage.setItem('kashkool_dc_cycle_start_v1', String(newCycleStart)); } catch (e) {}
 
                 if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
-                    await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
+                    const cloudRes = await window.cloudStorage.saveDailyChallenges(dailyChallengeDays, newCycleStart);
+                    if (cloudRes && !cloudRes.ok) {
+                        throw new Error(`فشل الحفظ في السحابة: ${cloudRes.error}`);
+                    }
                 }
 
                 const ghCfg = getGitHubRepoConfig();
@@ -3278,15 +3312,21 @@ ${jsonText}
                     ghNote = ghRes && ghRes.ok ? " وتم التحديث في مستودع GitHub أيضاً 🐙✅" : "";
                 }
 
+                currentDailyAnswers = {};
                 playSound('correct');
-                msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300';
-                msg.innerText = `تم حفظ (${dayObj.questions.length}) سؤالاً لتحدي اليوم رقم (${dayNum}) في السحابة بنجاح ✅${ghNote}`;
-                msg.classList.remove('hidden');
+                if (msg) {
+                    msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300';
+                    msg.innerText = `تم استبدال المصفوفة وحفظ (${dayObj.questions.length}) سؤالاً لتحدي اليوم رقم (${dayNum}) في السحابة بنجاح ✅${ghNote}`;
+                    msg.classList.remove('hidden');
+                }
                 updateDailyChallengeBannerStatus();
+                renderDailyChallengeModalContent();
             } catch (err) {
-                msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-900 border border-rose-300';
-                msg.innerText = `خطأ في صيغة المصفوفة: ${err.message}`;
-                msg.classList.remove('hidden');
+                if (msg) {
+                    msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-900 border border-rose-300';
+                    msg.innerText = `خطأ في صيغة أو حفظ المصفوفة: ${err.message}`;
+                    msg.classList.remove('hidden');
+                }
             }
         }
 
@@ -3819,7 +3859,8 @@ ${jsonStr}
                 const cloudSnap = window.latestCloudDocSnapshot || {
                     relations: {}, completion: [], context: [], reading: [], odd: [], relationType: [],
                     approvedStudents: approvedStudentsList,
-                    dailyChallenges: dailyChallengeDays
+                    dailyChallenges: dailyChallengeDays,
+                    dailyChallengeCycleStartMs: dailyChallengeCycleStartMs
                 };
                 const snapJsonStr = JSON.stringify(cloudSnap);
                 const markerRegex = /\/\*__CLOUD_BAKED_SNAPSHOT_START__\*\/[\s\S]*?\/\*__CLOUD_BAKED_SNAPSHOT_END__\*\//;
@@ -4434,6 +4475,27 @@ ${jsonStr}
             }
         }
 
+        async function refreshSharedBankFromCloud() {
+            await ensureFirebaseAuth();
+            try {
+                const snap = await getDoc(SHARED_BANK_DOC_PATH);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    window.latestCloudDocSnapshot = data;
+                    localStorage.setItem('kashkool_cloud_bank_cache_v1', JSON.stringify(data));
+                    setCloudBadge('connected', 'متصل بالسحابة ☁️');
+                    if (window.applyCloudQuestionsSnapshot) {
+                        window.applyCloudQuestionsSnapshot(data);
+                    }
+                    renderAllAdminPanels();
+                    return data;
+                }
+            } catch (err) {
+                lastCloudError = `${err.code || 'read-error'}: ${err.message}`;
+            }
+            return null;
+        }
+
         function startRealtimeBankListener() {
             if (listenerStarted) return;
             listenerStarted = true;
@@ -4485,10 +4547,22 @@ ${jsonStr}
             }
         }
 
+        async function readLatestSharedBankDoc() {
+            let existing = window.latestCloudDocSnapshot || {};
+            try {
+                const snap = await getDoc(SHARED_BANK_DOC_PATH);
+                if (snap.exists()) {
+                    existing = snap.data();
+                    window.latestCloudDocSnapshot = existing;
+                }
+            } catch (e) {}
+            return existing;
+        }
+
         async function saveApprovedStudents(studentsArr) {
             await ensureFirebaseAuth();
             try {
-                const existing = window.latestCloudDocSnapshot || {};
+                const existing = await readLatestSharedBankDoc();
                 const nextData = {
                     relations: existing.relations || {},
                     completion: existing.completion || [],
@@ -4499,6 +4573,7 @@ ${jsonStr}
                     overrides: existing.overrides || {},
                     reports: existing.reports || [],
                     dailyChallenges: existing.dailyChallenges || [],
+                    dailyChallengeCycleStartMs: existing.dailyChallengeCycleStartMs || dailyChallengeCycleStartMs || 0,
                     approvedStudents: studentsArr,
                     updatedAt: Date.now()
                 };
@@ -4513,10 +4588,11 @@ ${jsonStr}
             }
         }
 
-        async function saveDailyChallenges(daysArr) {
+        async function saveDailyChallenges(daysArr, cycleStartOverride = null) {
             await ensureFirebaseAuth();
             try {
-                const existing = window.latestCloudDocSnapshot || {};
+                const existing = await readLatestSharedBankDoc();
+                const nextCycleMs = cycleStartOverride || existing.dailyChallengeCycleStartMs || dailyChallengeCycleStartMs || Date.now();
                 const nextData = {
                     relations: existing.relations || {},
                     completion: existing.completion || [],
@@ -4528,6 +4604,7 @@ ${jsonStr}
                     reports: existing.reports || [],
                     approvedStudents: existing.approvedStudents || [],
                     dailyChallenges: daysArr,
+                    dailyChallengeCycleStartMs: nextCycleMs,
                     updatedAt: Date.now()
                 };
                 window.latestCloudDocSnapshot = nextData;
@@ -4544,13 +4621,7 @@ ${jsonStr}
         async function appendMatrixToCloud(sectionKey, relId, newItems) {
             await ensureFirebaseAuth();
             try {
-                let existing = window.latestCloudDocSnapshot || {
-                    relations: {}, completion: [], context: [], reading: [], odd: [], relationType: [], overrides: {}, reports: [], approvedStudents: [], dailyChallenges: []
-                };
-                try {
-                    const snap = await getDoc(SHARED_BANK_DOC_PATH);
-                    if (snap.exists()) existing = snap.data();
-                } catch (readErr) {}
+                const existing = await readLatestSharedBankDoc();
 
                 const nextData = {
                     relations: existing.relations || {},
@@ -4563,6 +4634,7 @@ ${jsonStr}
                     reports: Array.isArray(existing.reports) ? existing.reports : [],
                     approvedStudents: Array.isArray(existing.approvedStudents) ? existing.approvedStudents : [],
                     dailyChallenges: Array.isArray(existing.dailyChallenges) ? existing.dailyChallenges : [],
+                    dailyChallengeCycleStartMs: existing.dailyChallengeCycleStartMs || dailyChallengeCycleStartMs || 0,
                     updatedAt: Date.now()
                 };
 
@@ -4649,9 +4721,7 @@ ${jsonStr}
         async function saveQuestionReports(reportsArr) {
             await ensureFirebaseAuth();
             try {
-                const existing = window.latestCloudDocSnapshot || {
-                    relations: {}, completion: [], context: [], reading: [], odd: [], relationType: [], overrides: {}, reports: []
-                };
+                const existing = await readLatestSharedBankDoc();
                 const nextData = {
                     relations: existing.relations || {},
                     completion: existing.completion || [],
@@ -4662,6 +4732,7 @@ ${jsonStr}
                     overrides: existing.overrides || {},
                     approvedStudents: existing.approvedStudents || [],
                     dailyChallenges: existing.dailyChallenges || [],
+                    dailyChallengeCycleStartMs: existing.dailyChallengeCycleStartMs || dailyChallengeCycleStartMs || 0,
                     reports: reportsArr,
                     updatedAt: Date.now()
                 };
@@ -4678,9 +4749,7 @@ ${jsonStr}
         async function saveOverridesAndReports(overridesObj, reportsArr) {
             await ensureFirebaseAuth();
             try {
-                const existing = window.latestCloudDocSnapshot || {
-                    relations: {}, completion: [], context: [], reading: [], odd: [], relationType: [], overrides: {}, reports: []
-                };
+                const existing = await readLatestSharedBankDoc();
                 const nextData = {
                     relations: existing.relations || {},
                     completion: existing.completion || [],
@@ -4690,6 +4759,7 @@ ${jsonStr}
                     relationType: existing.relationType || [],
                     approvedStudents: existing.approvedStudents || [],
                     dailyChallenges: existing.dailyChallenges || [],
+                    dailyChallengeCycleStartMs: existing.dailyChallengeCycleStartMs || dailyChallengeCycleStartMs || 0,
                     overrides: overridesObj,
                     reports: reportsArr,
                     updatedAt: Date.now()
@@ -4788,7 +4858,8 @@ ${jsonStr}
             saveOverridesAndReports,
             fetchLatestApprovedStudents,
             saveApprovedStudents,
-            saveDailyChallenges
+            saveDailyChallenges,
+            refreshSharedBankFromCloud
         };
 
         signInAnonymously(auth)
@@ -4796,11 +4867,13 @@ ${jsonStr}
                 currentUserId = cred.user.uid;
                 localStorage.setItem('kashkool_local_uid', currentUserId);
                 startRealtimeBankListener();
+                refreshSharedBankFromCloud();
                 loadUserProgress();
             })
             .catch((err) => {
                 lastCloudError = `Auth Note (${err.code || 'err'}): ${err.message}`;
                 startRealtimeBankListener();
+                refreshSharedBankFromCloud();
                 loadUserProgress();
             });
 
