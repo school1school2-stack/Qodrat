@@ -512,6 +512,9 @@
             <!-- لوحة إدارة تحدي اليوم (تظهر للمسؤول فقط للصق 25 سؤالاً لكل يوم) -->
             <div id="admin-daily-challenge-panel" class="hidden"></div>
 
+            <!-- تنبيه اقتراب انتهاء 24 ساعة على مصفوفة التحدي الحالية -->
+            <div id="dc-24h-expiry-alert" class="hidden rounded-2xl border-2 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition"></div>
+
             <!-- لوحة مستوى الطالب وتقدمه ومقارنة أيامه -->
             <div id="dc-progress-dashboard" class="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white rounded-2xl p-4 sm:p-5 border-2 border-amber-400 shadow-lg space-y-4">
                 <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-700 pb-3">
@@ -2737,16 +2740,155 @@ faisal.qahtani@example.com`;
 
             const state = getStudentDailyState();
             const remMs = getRemainingCooldownMs();
+            const cycleAlert = getDailyMatrix24hCycleInfo();
 
             if (remMs > 0) {
                 chip.className = 'text-[10px] bg-amber-600 text-white px-2.5 py-0.5 rounded-full';
                 chip.innerText = 'مكتمل اليوم ✓';
-                sub.innerText = `أنهيت تحدي اليوم (${state.completedDays.length})! يفتح التحدي الجديد بعد ${formatDurationArabic(remMs)}. اضغط لمشاهدة مستواك ومقارنة أيامك.`;
+                sub.innerText = `أنهيت تحدي اليوم (${state.completedDays.length})! يفتح التحدي الجديد بعد ${formatDurationArabic(remMs)}. (${cycleAlert.shortText})`;
             } else {
                 const nextDay = getActiveChallengeDayForStudent();
-                chip.className = 'text-[10px] bg-emerald-600 text-white px-2.5 py-0.5 rounded-full';
-                chip.innerText = `اليوم ${nextDay.dayNumber} متاح`;
-                sub.innerText = `تحدي اليوم رقم (${nextDay.dayNumber}) جاهز الآن بـ ${nextDay.questions.length} سؤالاً! اختبر نفسك وقارن مستواك اليومي.`;
+                chip.className = cycleAlert.isNearExpiry
+                    ? 'text-[10px] bg-rose-600 text-white px-2.5 py-0.5 rounded-full animate-pulse'
+                    : 'text-[10px] bg-emerald-600 text-white px-2.5 py-0.5 rounded-full';
+                chip.innerText = cycleAlert.isNearExpiry ? `ينتهي قريباً • اليوم ${nextDay.dayNumber}` : `اليوم ${nextDay.dayNumber} متاح`;
+                sub.innerText = `تحدي اليوم رقم (${nextDay.dayNumber}) جاهز الآن بـ ${nextDay.questions.length} سؤالاً! ${cycleAlert.shortText}`;
+            }
+        }
+
+        // تتبع دورة الـ 24 ساعة للمصفوفة الحالية وتنبيه قرب انتهائها لإدراج مصفوفة اليوم الجديد
+        function getDailyMatrix24hCycleInfo() {
+            const twentyFourHoursMs = 24 * 60 * 60 * 1000;
+            const alertThresholdMs = 3 * 60 * 60 * 1000; // تنبيه واضح قبل انتهاء الـ 24 ساعة بـ 3 ساعات أو أقل
+            let cycleStartMs = 0;
+
+            try {
+                const savedCycle = localStorage.getItem('kashkool_dc_cycle_start_v1');
+                if (savedCycle) cycleStartMs = Number(savedCycle) || 0;
+            } catch (e) {}
+
+            if (!cycleStartMs) {
+                cycleStartMs = Date.now() - (twentyFourHoursMs - (2 * 60 * 60 * 1000 + 25 * 60 * 1000));
+                try { localStorage.setItem('kashkool_dc_cycle_start_v1', String(cycleStartMs)); } catch (e) {}
+            }
+
+            const elapsed = Date.now() - cycleStartMs;
+            const remainingMs = Math.max(0, twentyFourHoursMs - (elapsed % twentyFourHoursMs));
+            const isNearExpiry = remainingMs <= alertThresholdMs;
+
+            return {
+                remainingMs,
+                isNearExpiry,
+                formattedRemaining: formatDurationArabic(remainingMs),
+                shortText: isNearExpiry
+                    ? `⚠️ يقترب انتهاء الـ 24 ساعة على المصفوفة (${formatDurationArabic(remainingMs)}) — جهّز مصفوفة اليوم الجديد!`
+                    : `مدة صلاحية المصفوفة الحالية: ${formatDurationArabic(remainingMs)} من 24 ساعة.`
+            };
+        }
+
+        function resetDailyMatrix24hCycle() {
+            const now = Date.now();
+            try { localStorage.setItem('kashkool_dc_cycle_start_v1', String(now)); } catch (e) {}
+            renderDailyChallengeModalContent();
+            updateDailyChallengeBannerStatus();
+            playSound('correct');
+        }
+
+        function renderDailyMatrix24hAlertBanner() {
+            const alertEl = document.getElementById('dc-24h-expiry-alert');
+            if (!alertEl) return;
+
+            const info = getDailyMatrix24hCycleInfo();
+            alertEl.classList.remove('hidden');
+
+            if (info.isNearExpiry) {
+                alertEl.className = 'rounded-2xl border-2 border-rose-500 bg-gradient-to-r from-rose-50 via-amber-50 to-orange-50 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md';
+                alertEl.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="inline-flex items-center gap-1.5 bg-rose-600 text-white text-[11px] font-black px-3 py-0.5 rounded-full animate-pulse">
+                            <i class="fa-solid fa-bell"></i>
+                            <span>تنبيه: اقترب انتهاء الـ 24 ساعة على المصفوفة الحالية!</span>
+                        </div>
+                        <p class="text-xs sm:text-sm font-black text-slate-900">
+                            المتبقي على انتهاء دورة الـ 24 ساعة: <span id="dc-cycle-countdown" class="font-mono text-rose-700 bg-white px-2 py-0.5 rounded border border-rose-300" dir="ltr">${info.formattedRemaining}</span> — حان وقت نسخ المصفوفة وتوليد مصفوفة اليوم الجديد ولصقها مكانها.
+                        </p>
+                    </div>
+                    ${isAdminLoggedIn() ? `
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="copyDailyMatrixAndPrompt()" class="bg-rose-600 hover:bg-rose-700 text-white font-black px-3.5 py-2 rounded-xl text-xs shadow transition">
+                                نسخ + طلب مصفوفة جديدة 📋
+                            </button>
+                            <button type="button" onclick="resetDailyMatrix24hCycle()" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-black px-3 py-2 rounded-xl text-xs transition">
+                                بدء دورة 24 ساعة جديدة 🔄
+                            </button>
+                        </div>
+                    ` : ''}
+                `;
+            } else {
+                alertEl.className = 'rounded-2xl border-2 border-amber-300 bg-amber-50/80 p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2';
+                alertEl.innerHTML = `
+                    <div class="text-xs font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-amber-600 text-base"></i>
+                        <span>مؤقت دورة الـ 24 ساعة للمصفوفة الحالية: <strong id="dc-cycle-countdown" class="font-mono text-amber-900" dir="ltr">${info.formattedRemaining}</strong> (سيظهر تنبيه عاجل قبل الانتهاء بـ 3 ساعات لإدراج مصفوفة اليوم الجديد).</span>
+                    </div>
+                    ${isAdminLoggedIn() ? `
+                        <button type="button" onclick="resetDailyMatrix24hCycle()" class="bg-white hover:bg-amber-100 text-amber-950 border border-amber-400 font-black px-3 py-1.5 rounded-xl text-[11px] shrink-0 transition">
+                            إعادة ضبط الـ 24 ساعة 🔄
+                        </button>
+                    ` : ''}
+                `;
+            }
+        }
+
+        function getCurrentDailyChallengeMatrixForAdmin() {
+            const nextDayNum = dailyChallengeDays.length + 1;
+            const activeDay = getActiveChallengeDayForStudent();
+            return {
+                dayNumber: nextDayNum,
+                title: `تحدي اليوم رقم (${nextDayNum}) - مصفوفة مجددة`,
+                questions: (activeDay && Array.isArray(activeDay.questions)) ? activeDay.questions : []
+            };
+        }
+
+        function copyCurrentDailyMatrixOnly() {
+            const current = getCurrentDailyChallengeMatrixForAdmin();
+            const jsonText = JSON.stringify(current.questions, null, 2);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(jsonText);
+            }
+            const ta = document.getElementById('dc-admin-matrix-input');
+            if (ta) ta.value = jsonText;
+            playSound('correct');
+            const msg = document.getElementById('dc-admin-save-msg');
+            if (msg) {
+                msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-blue-100 text-blue-950 border border-blue-300';
+                msg.innerText = `تم نسخ مصفوفة التحدي الحالية (${current.questions.length} سؤالاً) وعرضها في المربع! 📋✅`;
+                msg.classList.remove('hidden');
+            }
+        }
+
+        function copyDailyMatrixAndPrompt() {
+            const current = getCurrentDailyChallengeMatrixForAdmin();
+            const jsonText = JSON.stringify(current.questions, null, 2);
+            const promptForAi = `أنت خبير اختبارات القدرات اللفظية (معيار 2026).
+هذه مصفوفة أسئلة "تحدي اليوم" الحالية (${current.questions.length} سؤالاً):
+
+${jsonText}
+
+المطلوب:
+1. أنشئ لي مصفوفة جديدة بالكامل من 25 سؤالاً متنوعاً (تناظر لفظي، إكمال جمل، خطأ سياقي، استيعاب مقروء، مفردة شاذة، ارتباط لفظي) دون تكرار أسئلة المصفوفة السابقة.
+2. التزم بنفس المفاتيح تماماً: [{"q":"...","opts":["أ) ...","ب) ...","ج) ...","د) ..."],"ans":0,"exp":"..."}].
+3. أخرج النتيجة كمصفوفة JSON صافية جاهزة للصق الفوري مكان المصفوفة القديمة.`;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(promptForAi);
+            }
+            playSound('correct');
+            const msg = document.getElementById('dc-admin-save-msg');
+            if (msg) {
+                msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-amber-100 text-amber-950 border border-amber-400';
+                msg.innerText = 'تم نسخ المصفوفة الحالية مع أمر توليد 25 سؤالاً جديداً! الصقه لتوليد المصفوفة الجديدة ثم الصقها في المربع أدناه لاستبدال القديمة 🚀✨';
+                msg.classList.remove('hidden');
             }
         }
 
@@ -2764,39 +2906,53 @@ faisal.qahtani@example.com`;
             const adminPanel = document.getElementById('admin-daily-challenge-panel');
             if (adminPanel) {
                 if (isAdminLoggedIn()) {
+                    const nextDayNum = dailyChallengeDays.length + 1;
                     adminPanel.classList.remove('hidden');
                     adminPanel.innerHTML = `
                         <div class="bg-indigo-50 border-2 border-indigo-400 rounded-2xl p-4 space-y-3">
                             <div class="flex flex-wrap justify-between items-center gap-2">
                                 <h4 class="text-xs sm:text-sm font-black text-indigo-950 flex items-center gap-1.5">
                                     <i class="fa-solid fa-crown text-amber-500"></i>
-                                    <span>لوحة الأستاذ: لصق مصفوفة تحدي اليوم (25 سؤالاً لكل يوم)</span>
+                                    <span>لوحة الأستاذ: نسخ وتجديد مصفوفة تحدي اليوم (25 سؤالاً)</span>
                                 </h4>
                                 <span class="text-[11px] font-black bg-indigo-200 text-indigo-950 px-2.5 py-0.5 rounded-full">
-                                    الأيام المضافة حالياً: ${dailyChallengeDays.length} يوم
+                                    الأيام المحفوظة: ${dailyChallengeDays.length} يوم
                                 </span>
                             </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <button type="button" onclick="copyCurrentDailyMatrixOnly()" class="bg-blue-600 hover:bg-blue-700 text-white font-black py-2 px-3 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>نسخ المصفوفة الحالية</span>
+                                </button>
+                                <button type="button" onclick="copyDailyMatrixAndPrompt()" class="bg-amber-600 hover:bg-amber-700 text-white font-black py-2 px-3 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span>نسخ + طلب مصفوفة 25 سؤالاً</span>
+                                </button>
+                                <button type="button" onclick="resetCurrentStudentDailyCooldownForTest()" class="bg-slate-800 hover:bg-slate-900 text-amber-300 font-black py-2 px-3 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-rotate-right"></i>
+                                    <span>فتح التحدي للطلاب الآن</span>
+                                </button>
+                            </div>
+
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-bold">
                                 <div>
-                                    <label class="block text-[11px] font-black text-slate-800 mb-1">رقم اليوم في التحدي:</label>
-                                    <input id="dc-admin-day-num" type="number" min="1" value="${dailyChallengeDays.length + 1}" class="w-full bg-white border border-indigo-300 rounded-xl px-3 py-2 text-xs font-black text-slate-900">
+                                    <label class="block text-[11px] font-black text-slate-800 mb-1">رقم اليوم المراد اعتماده:</label>
+                                    <input id="dc-admin-day-num" type="number" min="1" value="${nextDayNum}" class="w-full bg-white border border-indigo-300 rounded-xl px-3 py-2 text-xs font-black text-slate-900">
                                 </div>
                                 <div class="sm:col-span-2">
-                                    <label class="block text-[11px] font-black text-slate-800 mb-1">عنوان تحدي اليوم:</label>
-                                    <input id="dc-admin-day-title" type="text" value="تحدي اليوم رقم (${dailyChallengeDays.length + 1}) - التجميعات الحديثة" class="w-full bg-white border border-indigo-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900">
+                                    <label class="block text-[11px] font-black text-slate-800 mb-1">عنوان تحدي اليوم الجديد:</label>
+                                    <input id="dc-admin-day-title" type="text" value="تحدي اليوم رقم (${nextDayNum}) - مصفوفة 2026 المحدثة" class="w-full bg-white border border-indigo-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900">
                                 </div>
                             </div>
                             <div>
-                                <label class="block text-[11px] font-black text-slate-800 mb-1">الصق مصفوفة الـ 25 سؤالاً بصيغة JSON (q, opts, ans, exp):</label>
+                                <label class="block text-[11px] font-black text-slate-800 mb-1">الصق مصفوفة الـ 25 سؤالاً الجديدة هنا لتحل محل المصفوفة السابقة:</label>
                                 <textarea id="dc-admin-matrix-input" rows="4" dir="ltr" placeholder='[ { "q": "أسد : عرين", "opts": ["أ) صقر : وكر", "ب) ماء : نار", "ج) قلم : ورق", "د) شمس : قمر"], "ans": 0, "exp": "كائن ومسكنه" } ]' class="w-full bg-white border border-indigo-300 rounded-xl p-2.5 text-[11px] font-mono text-slate-900"></textarea>
                             </div>
                             <div id="dc-admin-save-msg" class="hidden text-xs font-bold p-2.5 rounded-xl"></div>
-                            <div class="flex flex-wrap justify-between items-center gap-2">
-                                <button type="button" onclick="saveAdminDailyChallengeMatrix()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-4 py-2 rounded-xl text-xs shadow">
-                                    اعتماد وحفظ تحدي اليوم في السحابة والمستودع ☁️
-                                </button>
-                                <button type="button" onclick="resetCurrentStudentDailyCooldownForTest()" class="bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 px-3 py-1.5 rounded-xl text-[11px] font-black">
-                                    تصفير عداد الـ 24 ساعة للتجربة 🔄
+                            <div class="flex justify-end">
+                                <button type="button" onclick="saveAdminDailyChallengeMatrix()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-5 py-2.5 rounded-xl text-xs shadow">
+                                    استبدال المصفوفة وحفظها في السحابة والمستودع ☁️
                                 </button>
                             </div>
                         </div>
@@ -2806,6 +2962,7 @@ faisal.qahtani@example.com`;
                 }
             }
 
+            renderDailyMatrix24hAlertBanner();
             renderStudentLevelAndComparison();
 
             const quizArea = document.getElementById('dc-quiz-area');
@@ -2840,6 +2997,10 @@ faisal.qahtani@example.com`;
                 dcCountdownTimer = setInterval(() => {
                     const left = getRemainingCooldownMs();
                     const timerEl = document.getElementById('dc-live-timer');
+                    const cycleInfo = getDailyMatrix24hCycleInfo();
+                    const cycleEl = document.getElementById('dc-cycle-countdown');
+                    if (cycleEl) cycleEl.innerText = cycleInfo.formattedRemaining;
+
                     if (left <= 0) {
                         clearInterval(dcCountdownTimer);
                         renderDailyChallengeModalContent();
@@ -2848,6 +3009,38 @@ faisal.qahtani@example.com`;
                         timerEl.innerText = formatDurationArabic(left);
                     }
                 }, 1000);
+                return;
+            }
+
+            const activeDay = getActiveChallengeDayForStudent();
+            const qs = shuffleQuestionsAndOptionsList(activeDay.questions);
+
+            quizArea.innerHTML = `
+                <div class="bg-blue-50 border-2 border-blue-300 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-2">
+                    <div>
+                        <span class="text-xs font-black text-blue-950 block">${activeDay.title}</span>
+                        <span class="text-[11px] font-bold text-slate-600">أجب عن جميع الأسئلة الـ (${qs.length}) ثم اضغط على «اعتماد نتيجة تحدي اليوم» لحساب مستواك ومقارنته بأيامك السابقة.</span>
+                    </div>
+                    <span id="dc-live-answered-counter" class="bg-blue-600 text-white text-xs font-black px-3 py-1.5 rounded-xl">
+                        تم حل: 0 / ${qs.length}
+                    </span>
+                </div>
+                <div id="dc-questions-list" class="space-y-4"></div>
+                <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-3">
+                    <div class="text-xs font-bold text-emerald-950">
+                        انتهيت من حل أسئلة تحدي اليوم؟ اعتمد نتيجتك الآن لرصد مستواك وتفعيل مؤقت الـ 24 ساعة للتحدي القادم:
+                    </div>
+                    <button type="button" onclick="submitDailyChallengeAttempt(${activeDay.dayNumber}, ${qs.length})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-6 py-3 rounded-xl text-xs sm:text-sm shadow-lg transition flex items-center gap-2">
+                        <span>اعتماد نتيجة تحدي اليوم وحساب مستواي 🏆</span>
+                    </button>
+                </div>
+            `;
+
+            dcCountdownTimer = setInterval(() => {
+                const cycleInfo = getDailyMatrix24hCycleInfo();
+                const cycleEl = document.getElementById('dc-cycle-countdown');
+                if (cycleEl) cycleEl.innerText = cycleInfo.formattedRemaining;
+            }, 1000);
                 return;
             }
 
@@ -3107,6 +3300,9 @@ faisal.qahtani@example.com`;
                 } else {
                     dailyChallengeDays.push(dayObj);
                 }
+                // استبدال المصفوفة النشطة لليوم الجديد لكي يبدأ الطلاب فوراً بالمصفوفة المحدثة
+                dailyChallengeDays = [dayObj];
+                try { localStorage.setItem('kashkool_dc_cycle_start_v1', String(Date.now())); } catch (e) {}
 
                 if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
                     await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
