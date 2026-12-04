@@ -144,7 +144,7 @@
         }
     </script>
 
-    <!-- ==================== STUDENT GATE OVERLAY (بوابة دخول الطالب المعتمد حصراً) ==================== -->
+    <!-- ==================== STUDENT GATE OVERLAY ==================== -->
     <div id="student-login-gate" class="fixed inset-0 z-[105] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-md w-full border-4 border-blue-600 shadow-2xl modal-animate p-6 sm:p-7 space-y-5">
             <div class="text-center space-y-2">
@@ -216,46 +216,40 @@
                     <h1 class="text-lg sm:text-xl font-black text-slate-900 leading-tight">
                         كشكول المذاكرة التفاعلي • القدرات اللفظية <span class="text-xs font-extrabold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full border border-amber-400">معيار 2026 📝</span>
                     </h1>
-                    <p class="text-xs text-slate-500 font-bold">30 علاقة شاملة + نماذج متسلسلة لكل قسم + تحدي اليوم ☁️</p>
+                    <p class="text-xs text-slate-500 font-bold">30 علاقة شاملة + نماذج قابلة للتسمية والتعديل والحذف + تحدي اليوم ☁️</p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-amber-50/80 px-3 sm:px-4 py-1.5 rounded-2xl border-2 border-amber-300">
-                <!-- شارة الطالب المسجل -->
                 <div id="header-student-pill" class="hidden items-center gap-1.5 bg-blue-100 text-blue-950 border border-blue-400 px-2.5 py-1 rounded-xl text-xs font-black">
                     <i class="fa-solid fa-user-check text-blue-700"></i>
                     <span id="header-student-name-text">طالب</span>
                     <button onclick="studentLogout()" title="تسجيل الخروج" class="mr-1 text-rose-600 hover:text-rose-800 text-[11px] underline">خروج</button>
                 </div>
 
-                <!-- مؤشر المزامنة السحابية -->
                 <div id="cloud-sync-badge" onclick="playSound('click'); openCloudHelpModal()" title="اضغط لمعرفة حالة السحابة وإصلاحها" class="cursor-pointer flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-300 px-2.5 py-1.5 rounded-xl text-[11px] font-black text-slate-700 shadow-sm transition">
                     <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                     <span id="cloud-sync-text">جاري الاتصال...</span>
                 </div>
 
-                <!-- زر قسم أخطائي في الهيدر -->
                 <button onclick="playSound('click'); openModal('modal-mistakes')" class="bg-orange-100 hover:bg-orange-200 text-orange-900 border border-orange-400 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm">
                     <i class="fa-solid fa-rotate-left text-orange-600"></i>
                     <span>أخطائي</span>
                     <span id="header-mistakes-badge" class="bg-orange-600 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
                 </button>
 
-                <!-- زر إدارة الطلاب المعتمدين -->
                 <button id="admin-students-btn" onclick="playSound('click'); openApprovedStudentsModal()" title="إضافة وإدارة إيميلات وأسماء الطلاب المعتمدين" class="hidden bg-blue-100 hover:bg-blue-200 text-blue-950 border border-blue-400 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm">
                     <i class="fa-solid fa-users text-blue-700"></i>
                     <span class="hidden md:inline">الطلاب المعتمدون</span>
                     <span id="admin-students-badge" class="bg-blue-700 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
                 </button>
 
-                <!-- زر تنبيهات وبلاغات الطلاب -->
                 <button id="admin-reports-btn" onclick="playSound('click'); openModal('modal-admin-reports')" title="طلبات مراجعة الأسئلة من الطلاب" class="hidden bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-400 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm">
                     <i class="fa-solid fa-bell text-rose-600"></i>
                     <span class="hidden md:inline">تنبيهات</span>
                     <span id="admin-reports-badge" class="bg-rose-600 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
                 </button>
 
-                <!-- زر دخول المسؤول -->
                 <button id="admin-auth-btn" onclick="playSound('click'); openAdminAuthModal()" title="دخول المسؤول لإدارة الأسئلة" class="bg-slate-800 hover:bg-slate-900 text-amber-300 border border-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm">
                     <i id="admin-auth-icon" class="fa-solid fa-lock"></i>
                     <span id="admin-auth-label" class="hidden md:inline">المسؤول</span>
@@ -307,14 +301,13 @@
                         <span>دليل الطالب المتميز (الدليل الشامل للمنظومة) 🧭</span>
                     </a>
                     <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-2">
-                        اختر القسم المطلوب وتنقل بين النماذج المتسلسلة (نموذج 1، 2، 3...) أو ادخل «تحدي اليوم»! ✏️
+                        اختر القسم المطلوب وتنقل بين النماذج المتسلسلة أو ادخل «تحدي اليوم»! ✏️
                     </h2>
                     <p class="text-slate-600 text-xs sm:text-sm font-bold leading-relaxed">
-                        كل قسم وعلاقة يحتوي على <strong>نموذج 1</strong> الأساسي، وعند إضافة مصفوفة جديدة تُحفظ كـ <strong>نموذج 2</strong> ثم <strong>نموذج 3</strong> وهكذا بتسلسل منظم!
+                        كل قسم وعلاقة مقسم إلى نماذج منظمة، ويمكن للمسؤول تسمية أي نموذج وإضافة أسئلة جديدة له أو حذف أسئلة منه بكل سهولة!
                     </p>
                 </div>
                 
-                <!-- زر تحدي اليوم التفاعلي -->
                 <div class="relative pt-3 w-full lg:w-auto">
                     <div class="absolute -top-2 right-4 z-10 bounce-badge">
                         <span id="daily-challenge-pill-tag" class="bg-gradient-to-r from-rose-600 to-amber-600 text-white text-[10px] font-black px-3 py-1 rounded-full shadow-lg border-2 border-white flex items-center gap-1">
@@ -518,7 +511,6 @@
             <div id="admin-daily-challenge-panel" class="hidden"></div>
             <div id="dc-24h-expiry-alert" class="hidden rounded-2xl border-2 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition"></div>
 
-            <!-- لوحة مستوى الطالب وتقدمه ومقارنة أيامه -->
             <div id="dc-progress-dashboard" class="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white rounded-2xl p-4 sm:p-5 border-2 border-amber-400 shadow-lg space-y-4">
                 <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-700 pb-3">
                     <div>
@@ -767,7 +759,7 @@
             </div>
             <div class="space-y-3 text-xs font-bold text-slate-700">
                 <div class="bg-indigo-50 border border-indigo-200 text-indigo-950 p-3 rounded-xl leading-relaxed">
-                    يمكنك حفظ كل مصفوفة ونموذج تضيفه في <strong>السحابة فوراً</strong>، وأيضاً رفعه وحفظه مباشرة داخل ملف <code>index.html</code> في مستودعك لتظهر جميع النماذج المتسلسلة للطلاب.
+                    يمكنك حفظ كل مصفوفة ونموذج تضيفه في <strong>السحابة فوراً</strong>، وأيضاً رفعه وحفظه مباشرة داخل ملف <code>index.html</code> في مستودعك لتظهر جميع النماذج للطلاب.
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <div>
@@ -789,7 +781,7 @@
                 </div>
                 <label class="flex items-center gap-2 bg-amber-50 border border-amber-300 p-2.5 rounded-xl cursor-pointer select-none">
                     <input id="gh-auto-save-toggle" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded">
-                    <span class="text-xs font-black text-amber-950">حفظ تلقائي في المستودع مع السحابة كلما أضفت نموذجاً</span>
+                    <span class="text-xs font-black text-amber-950">حفظ تلقائي في المستودع مع السحابة كلما أضفت أو عدلت نموذجاً</span>
                 </label>
                 <div id="gh-repo-status-msg" class="hidden text-xs font-bold p-2.5 rounded-xl"></div>
                 <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-200">
@@ -960,7 +952,7 @@
                         3. أسرار وفخاخ القدرات (حذار من السقوط فيها!)
                     </h4>
                     <ul class="list-disc list-inside space-y-1.5 text-slate-700">
-                        <li><strong>نظام النماذج المتسلسلة:</strong> كل قسم وعلاقة مقسم إلى نماذج مرقمة (نموذج 1، نموذج 2، نموذج 3...) ليسهل عليك إتقان كل نموذج على حدة!</li>
+                        <li><strong>نظام النماذج المتسلسلة:</strong> كل قسم وعلاقة مقسم إلى نماذج مسماة ومنظمة ليسهل عليك إتقان كل نموذج على حدة!</li>
                         <li><strong>فخ العكس في التناظر:</strong> إذا بدأت العلاقة بـ (منجل : حصاد) كـ [أداة : وظيفة]، لا تقتنص (قطع : سكين) بل اختر (معول : هدم) لتطابق الترتيب!</li>
                         <li><strong>ميزة قسم «أخطائي»:</strong> كل سؤال تخطئ فيه يُحفظ تلقائياً في قسم أخطائي لتراجعه وتعدّل إجابتك.</li>
                     </ul>
@@ -984,7 +976,7 @@
                     <button onclick="playSound('click'); closeModal('modal-analogy')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">✕</button>
                 </div>
             </div>
-            <p class="text-xs text-slate-600 font-bold mb-4">اختر أي علاقة أدناه لفتح بطاقتها واختبار نماذجها المتسلسلة (نموذج 1، نموذج 2، نموذج 3...):</p>
+            <p class="text-xs text-slate-600 font-bold mb-4">اختر أي علاقة أدناه لفتح بطاقتها واختبار نماذجها المتسلسلة:</p>
             <div id="relations-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
         </div>
     </div>
@@ -1122,9 +1114,7 @@
                 </div>
             </div>
 
-            <!-- لوحة إدارة مصفوفة العلاقة -->
             <div id="admin-box-relation" class="mb-4"></div>
-            <!-- شريط النماذج المتسلسلة للعلاقة (نموذج 1، نموذج 2، نموذج 3...) -->
             <div id="models-tabs-relation" class="mb-4"></div>
             <div id="rel-modal-body" class="hidden space-y-4"></div>
         </div>
@@ -1139,7 +1129,6 @@
 
     <!-- ==================== CORE DATA & APPLICATION LOGIC ==================== -->
     <script>
-        // البيانات الأساسية للعلاقات (30 علاقة × 10 أسئلة = 300 سؤالاً)
         const baseRelationsData = {
             r1: {
                 idNum: 1, icon: "fa-solid fa-paw", themeClass: "notebook-card", titleColor: "text-blue-900",
@@ -1683,7 +1672,6 @@
             }
         };
 
-        // البيانات الأساسية للأقسام الأخرى (20 سؤالاً لكل قسم)
         const baseCompletionData = [
             { id: 1, text: "من الحكمة أن تكون ........... في مواقف الغضب، لأن القرارات العاطفية غالباً ما تكون ...........", opts: ["أ) متسرعاً - صائبة", "ب) هادئاً - خاطئة", "ج) حازماً - نادرة", "د) صامتاً - دقيقة"], ans: 1, exp: "من الحكمة الهدوء في الغضب، لأن قرارات الانفعال تكون خاطئة." },
             { id: 2, text: "يجب عليك أن ........... من أخطاء غيرك، فالحياة أقصر من أن تجعلها ........... للتجارب الشخصية فقط.", opts: ["أ) تتعلم - حقلًا", "ب) تحذر - مصدرًا", "ج) تتجاهل - ملتقى", "د) تخاف - دليلًا"], ans: 0, exp: "تتعلم من أخطاء الآخرين بدلاً من جعل حياتك حقل تجارب." },
@@ -1799,12 +1787,10 @@
             { id: 20, word: "مطر", opts: ["أ) سحاب", "ب) نار", "ج) تراب", "د) حديد"], ans: 0, exp: "السحاب هو مصدر نزول المطر." }
         ];
 
-        // دالة توحيد النصوص للمقارنة الدقيقة ومنع التكرار
         function normalizeKeyText(str) {
             return String(str || '').replace(/[\u064B-\u065F\u0670]/g, '').replace(/\s+/g, ' ').trim();
         }
 
-        // خوارزمية فيشر-ييتس للخلط العشوائي المتوازن
         function shuffleArray(arr) {
             const copy = [...arr];
             for (let i = copy.length - 1; i > 0; i--) {
@@ -1814,7 +1800,6 @@
             return copy;
         }
 
-        // خلط الخيارات مع إعادة ترقيم الحروف (أ، ب، ج، د) وتحديث مؤشر الإجابة الصحيحة ans
         function shuffleQuestionOptions(qObj) {
             if (!qObj || !Array.isArray(qObj.opts) || qObj.opts.length !== 4) return qObj;
 
@@ -1858,7 +1843,7 @@
             return `${prefix}_${Math.abs(hash).toString(36)}`;
         }
 
-        // متغيرات الحالة الديناميكية والنماذج المتسلسلة (نموذج 1، نموذج 2، نموذج 3...)
+        // متغيرات الحالة الديناميكية والنماذج المتسلسلة
         let realRelationsData = JSON.parse(JSON.stringify(baseRelationsData));
         let completionData = JSON.parse(JSON.stringify(baseCompletionData));
         let contextData = JSON.parse(JSON.stringify(baseContextData));
@@ -1866,8 +1851,6 @@
         let oddData = JSON.parse(JSON.stringify(baseOddData));
         let relationTypeData = JSON.parse(JSON.stringify(baseRelationTypeData));
 
-        // تخزين النماذج المتسلسلة لكل قسم ولكل علاقة:
-        // مثال: sectionModelsMap['completion'] = [ { modelNum: 1, title: 'نموذج 1 (الأساسي)', questions: [...] }, { modelNum: 2, title: 'نموذج 2', questions: [...] } ]
         let sectionModelsMap = {
             completion: [],
             context: [],
@@ -1875,9 +1858,8 @@
             odd: [],
             relationType: []
         };
-        let relationModelsMap = {}; // r1: [ { modelNum: 1, ... }, { modelNum: 2, ... } ]
+        let relationModelsMap = {};
 
-        // تتبع رقم النموذج النشط حالياً لكل قسم ولكل علاقة
         let activeModelIndexMap = {
             completion: 0,
             context: 0,
@@ -1885,7 +1867,7 @@
             odd: 0,
             relationType: 0
         };
-        let activeRelationModelIndex = {}; // r1: 0, r2: 0...
+        let activeRelationModelIndex = {};
 
         let cloudQuestionOverrides = {};
         let studentQuestionReports = [];
@@ -1919,23 +1901,32 @@
             return cloudQuestionOverrides[k] ? { ...item, ...cloudQuestionOverrides[k] } : item;
         }
 
-        // بناء هيكل النماذج المتسلسلة (نموذج 1 + نموذج 2 + نموذج 3...) من البيانات السحابية والأساسية
+        // بناء هيكل النماذج المتسلسلة مع دعم تسمية النموذج الأساسي والنماذج الإضافية وحذف الأسئلة منه
         function rebuildModelsHierarchyFromCloud(cloudData) {
+            const baseModelNames = (cloudData && cloudData.baseModelNames && typeof cloudData.baseModelNames === 'object')
+                ? cloudData.baseModelNames
+                : {};
+            const hiddenBaseKeys = new Set(
+                (cloudData && Array.isArray(cloudData.hiddenBaseKeys)) ? cloudData.hiddenBaseKeys : []
+            );
+
             // 1. بناء نماذج العلاقات (r1 .. r30)
             relationModelsMap = {};
             Object.keys(baseRelationsData).forEach(rKey => {
-                const baseQs = (baseRelationsData[rKey].questions || []).map(q =>
-                    shuffleQuestionOptions(applyOverridesToQuestionItem(`rel_${rKey}`, q))
-                );
+                const baseQs = (baseRelationsData[rKey].questions || [])
+                    .filter(q => !hiddenBaseKeys.has(getStableQuestionKey(`rel_${rKey}`, q.q)))
+                    .map(q => shuffleQuestionOptions(applyOverridesToQuestionItem(`rel_${rKey}`, q)));
+
+                const baseTitle = baseModelNames[`rel_${rKey}`] || "نموذج 1 (الأساسي)";
                 const modelsList = [
                     {
                         modelNum: 1,
-                        title: "نموذج 1 (الأساسي)",
+                        cloudModelIndex: -1, // -1 يعني النموذج الأساسي
+                        title: baseTitle,
                         questions: shuffleArray(baseQs)
                     }
                 ];
 
-                // قراءة النماذج المتسلسلة الجديدة إن وجدت
                 const cloudRelModels = (cloudData && cloudData.relationModels && Array.isArray(cloudData.relationModels[rKey]))
                     ? cloudData.relationModels[rKey]
                     : [];
@@ -1945,21 +1936,20 @@
                         const qs = (Array.isArray(mObj.questions) ? mObj.questions : []).map(q =>
                             shuffleQuestionOptions(applyOverridesToQuestionItem(`rel_${rKey}`, q))
                         );
-                        if (qs.length > 0) {
-                            modelsList.push({
-                                modelNum: idx + 2,
-                                title: mObj.title || `نموذج ${idx + 2}`,
-                                questions: shuffleArray(qs)
-                            });
-                        }
+                        modelsList.push({
+                            modelNum: idx + 2,
+                            cloudModelIndex: idx,
+                            title: mObj.title || `نموذج ${idx + 2}`,
+                            questions: shuffleArray(qs)
+                        });
                     });
                 } else if (cloudData && cloudData.relations && Array.isArray(cloudData.relations[rKey]) && cloudData.relations[rKey].length > 0) {
-                    // توافق مع أي بيانات قديمة مضافة سابقاً: تُعرض كنموذج 2 تلقائياً
                     const legacyQs = cloudData.relations[rKey].map(q =>
                         shuffleQuestionOptions(applyOverridesToQuestionItem(`rel_${rKey}`, q))
                     );
                     modelsList.push({
                         modelNum: 2,
+                        cloudModelIndex: 0,
                         title: "نموذج 2",
                         questions: shuffleArray(legacyQs)
                     });
@@ -1969,11 +1959,10 @@
                 if (activeRelationModelIndex[rKey] === undefined || activeRelationModelIndex[rKey] >= modelsList.length) {
                     activeRelationModelIndex[rKey] = 0;
                 }
-                // تحديث المصفوفة المجمعة للعلاقة لحساب الإجماليات وتحدي اليوم
                 realRelationsData[rKey].questions = modelsList.flatMap(m => m.questions);
             });
 
-            // 2. بناء نماذج الأقسام الخمسة (completion, context, reading, odd, relationType)
+            // 2. بناء نماذج الأقسام الخمسة
             const sectionConfigs = [
                 { key: 'completion', prefix: 'comp', baseArr: baseCompletionData },
                 { key: 'context', prefix: 'ctx', baseArr: baseContextData },
@@ -1983,13 +1972,20 @@
             ];
 
             sectionConfigs.forEach(cfg => {
-                const baseQs = cfg.baseArr.map(item =>
-                    shuffleQuestionOptions(applyOverridesToQuestionItem(cfg.prefix, item))
-                );
+                const baseQs = cfg.baseArr
+                    .filter(item => {
+                        const rawMain = item.text || item.word || '';
+                        const hashBase = (cfg.prefix === 'odd' || cfg.prefix === 'rt') ? (rawMain + JSON.stringify(item.opts)) : rawMain;
+                        return !hiddenBaseKeys.has(getStableQuestionKey(cfg.prefix, hashBase));
+                    })
+                    .map(item => shuffleQuestionOptions(applyOverridesToQuestionItem(cfg.prefix, item)));
+
+                const baseTitle = baseModelNames[`sec_${cfg.key}`] || "نموذج 1 (الأساسي)";
                 const modelsList = [
                     {
                         modelNum: 1,
-                        title: "نموذج 1 (الأساسي)",
+                        cloudModelIndex: -1,
+                        title: baseTitle,
                         questions: shuffleArray(baseQs)
                     }
                 ];
@@ -2003,21 +1999,20 @@
                         const qs = (Array.isArray(mObj.questions) ? mObj.questions : []).map(item =>
                             shuffleQuestionOptions(applyOverridesToQuestionItem(cfg.prefix, item))
                         );
-                        if (qs.length > 0) {
-                            modelsList.push({
-                                modelNum: idx + 2,
-                                title: mObj.title || `نموذج ${idx + 2}`,
-                                questions: shuffleArray(qs)
-                            });
-                        }
+                        modelsList.push({
+                            modelNum: idx + 2,
+                            cloudModelIndex: idx,
+                            title: mObj.title || `نموذج ${idx + 2}`,
+                            questions: shuffleArray(qs)
+                        });
                     });
                 } else if (cloudData && Array.isArray(cloudData[cfg.key]) && cloudData[cfg.key].length > 0) {
-                    // توافق مع البيانات السابقة: وضعها في نموذج 2 مستقل
                     const legacyQs = cloudData[cfg.key].map(item =>
                         shuffleQuestionOptions(applyOverridesToQuestionItem(cfg.prefix, item))
                     );
                     modelsList.push({
                         modelNum: 2,
+                        cloudModelIndex: 0,
                         title: "نموذج 2",
                         questions: shuffleArray(legacyQs)
                     });
@@ -2036,8 +2031,8 @@
             relationTypeData = sectionModelsMap.relationType.flatMap(m => m.questions);
         }
 
-        // رسم شريط التنقل بين النماذج المتسلسلة (نموذج 1 | نموذج 2 | نموذج 3...)
-        function renderModelsSelectorBar(containerId, modelsList, activeIdx, onSelectCallbackName, extraArg = '') {
+        // رسم شريط التنقل بين النماذج المتسلسلة + أزرار التحكم للمسؤول (تغيير اسم النموذج / إضافة أسئلة له / حذف النموذج)
+        function renderModelsSelectorBar(containerId, modelsList, activeIdx, onSelectCallbackName, sectionKeyForAdmin) {
             const container = document.getElementById(containerId);
             if (!container) return;
 
@@ -2059,31 +2054,64 @@
                     : 'bg-slate-100 text-slate-700';
 
                 return `
-                    <button type="button" onclick="playSound('click'); ${onSelectCallbackName}(${idx}${extraArg ? `, '${extraArg}'` : ''})"
+                    <button type="button" onclick="playSound('click'); ${onSelectCallbackName}(${idx}, '${sectionKeyForAdmin}')"
                         class="px-3.5 py-2 rounded-xl border-2 text-xs font-black transition flex items-center gap-2 shrink-0 ${activeCls}">
                         <i class="fa-solid ${isActive ? 'fa-folder-open' : 'fa-folder'}"></i>
-                        <span>نموذج ${m.modelNum}</span>
+                        <span>${m.title}</span>
                         <span class="text-[10px] px-2 py-0.5 rounded-full font-black ${badgeCls}">${m.questions.length} سؤالاً</span>
                     </button>
                 `;
             }).join('');
+
+            const isRel = sectionKeyForAdmin.startsWith('r') && sectionKeyForAdmin !== 'reading' && sectionKeyForAdmin !== 'relationType';
+            const adminTargetType = isRel ? 'relation' : sectionKeyForAdmin;
+            const adminRelIdArg = isRel ? sectionKeyForAdmin : '';
+
+            const adminControlsHtml = isAdminLoggedIn() ? `
+                <div class="pt-2.5 border-t border-blue-200/80 flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[11px] font-black text-indigo-950 flex items-center gap-1">
+                        <i class="fa-solid fa-sliders text-indigo-600"></i>
+                        <span>إدارة النموذج المحدد (${currentModel.title}):</span>
+                    </span>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="promptRenameActiveModel('${adminTargetType}', '${adminRelIdArg}', ${activeIdx})"
+                            class="bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 px-2.5 py-1 rounded-lg text-[11px] font-black transition flex items-center gap-1">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            <span>تغيير اسم النموذج</span>
+                        </button>
+                        <button type="button" onclick="focusAddQuestionsToActiveModel('${adminTargetType}', '${adminRelIdArg}', ${activeIdx})"
+                            class="bg-emerald-100 hover:bg-emerald-200 text-emerald-950 border border-emerald-400 px-2.5 py-1 rounded-lg text-[11px] font-black transition flex items-center gap-1">
+                            <i class="fa-solid fa-plus-circle"></i>
+                            <span>إضافة أسئلة لهذا النموذج</span>
+                        </button>
+                        ${activeIdx > 0 ? `
+                            <button type="button" onclick="confirmDeleteActiveModel('${adminTargetType}', '${adminRelIdArg}', ${activeIdx})"
+                                class="bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-400 px-2.5 py-1 rounded-lg text-[11px] font-black transition flex items-center gap-1">
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span>حذف النموذج</span>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            ` : '';
 
             container.innerHTML = `
                 <div class="bg-gradient-to-l from-blue-50 via-slate-50 to-amber-50/70 border-2 border-blue-300 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <span class="bg-blue-600 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full">
-                                النماذج المتسلسلة (${totalModels})
+                                النماذج (${totalModels})
                             </span>
                             <span class="text-xs font-black text-slate-800">
                                 المعروض حالياً: <span class="text-blue-700">${currentModel.title}</span> (${currentModel.questions.length} سؤالاً)
                             </span>
                         </div>
-                        <span class="text-[11px] font-bold text-slate-500">اختر النموذج للتدرب على أسئلته المستقلة</span>
+                        <span class="text-[11px] font-bold text-slate-500">اختر النموذج للتدرب على أسئلته</span>
                     </div>
                     <div class="flex items-center gap-2 overflow-x-auto pb-1">
                         ${tabsHtml}
                     </div>
+                    ${adminControlsHtml}
                 </div>
             `;
         }
@@ -2096,6 +2124,7 @@
                 modelObj.questions = shuffleQuestionsAndOptionsList(modelObj.questions);
             }
             renderSingleSectionWithModels(sectionKey);
+            renderAllAdminPanels();
         }
 
         function switchRelationModel(modelIdx, relId) {
@@ -2107,6 +2136,7 @@
                 modelObj.questions = shuffleQuestionsAndOptionsList(modelObj.questions);
             }
             renderActiveRelationQuestions();
+            renderAllAdminPanels();
         }
 
         function renderSingleSectionWithModels(sectionKey) {
@@ -2124,7 +2154,124 @@
             const currentModel = models[activeIdx] || { modelNum: 1, title: 'نموذج 1', questions: [] };
 
             renderModelsSelectorBar(meta.tabsId, models, activeIdx, 'switchSectionModel', sectionKey);
-            renderQuestions(meta.listId, currentModel.questions, `${meta.label} - نموذج ${currentModel.modelNum}`, meta.prefix);
+            renderQuestions(meta.listId, currentModel.questions, `${meta.label} - ${currentModel.title}`, meta.prefix, {
+                sectionKey,
+                relId: '',
+                modelIdx: activeIdx
+            });
+        }
+
+        // ==================== دوال المسؤول لإدارة النماذج (تسمية، إضافة لنموذج محدد، حذف نموذج، حذف سؤال) ====================
+
+        async function promptRenameActiveModel(sectionKey, relId, modelIdx) {
+            if (!isAdminLoggedIn()) return;
+            const targetRel = relId || currentActiveRelId;
+            const models = (sectionKey === 'relation' && targetRel)
+                ? (relationModelsMap[targetRel] || [])
+                : (sectionModelsMap[sectionKey] || []);
+            const currentModel = models[modelIdx];
+            if (!currentModel) return;
+
+            const newTitle = prompt("أدخل الاسم الجديد للنموذج:", currentModel.title);
+            if (newTitle === null) return;
+            const trimmed = newTitle.trim();
+            if (!trimmed) return;
+
+            if (window.cloudStorage && window.cloudStorage.renameModelInCloud) {
+                const res = await window.cloudStorage.renameModelInCloud(sectionKey, targetRel, modelIdx, trimmed);
+                if (res && res.ok) {
+                    playSound('correct');
+                    renderAllAdminPanels();
+                    const ghCfg = getGitHubRepoConfig();
+                    if (ghCfg.autoSave && ghCfg.token) {
+                        await pushSnapshotToGitHubRepo(true);
+                    }
+                } else {
+                    playSound('wrong');
+                    alert("تعذر تغيير اسم النموذج: " + (res ? res.error : ''));
+                }
+            }
+        }
+
+        function focusAddQuestionsToActiveModel(sectionKey, relId, modelIdx) {
+            if (!isAdminLoggedIn()) return;
+            const modeSel = document.getElementById(`matrix-target-mode-${sectionKey}`);
+            if (modeSel) {
+                modeSel.value = "append_current";
+            }
+            const ta = document.getElementById(`matrix-input-${sectionKey}`);
+            const msgBox = document.getElementById(`matrix-msg-${sectionKey}`);
+            if (ta) {
+                ta.focus();
+                ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            if (msgBox) {
+                msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-950/90 text-emerald-200 border border-emerald-500 block";
+                msgBox.innerText = "وضع الإضافة داخل النموذج الحالي مفعل ✅ الصق مصفوفة الأسئلة في المربع واضغط زر الاعتماد.";
+            }
+            playSound('click');
+        }
+
+        async function confirmDeleteActiveModel(sectionKey, relId, modelIdx) {
+            if (!isAdminLoggedIn() || modelIdx <= 0) return;
+            const targetRel = relId || currentActiveRelId;
+            const models = (sectionKey === 'relation' && targetRel)
+                ? (relationModelsMap[targetRel] || [])
+                : (sectionModelsMap[sectionKey] || []);
+            const currentModel = models[modelIdx];
+            if (!currentModel) return;
+
+            const okConfirm = confirm(`هل أنت متأكد من حذف «${currentModel.title}» وجميع أسئلته (${currentModel.questions.length} سؤالاً) نهائياً؟`);
+            if (!okConfirm) return;
+
+            if (window.cloudStorage && window.cloudStorage.deleteModelFromCloud) {
+                const res = await window.cloudStorage.deleteModelFromCloud(sectionKey, targetRel, modelIdx);
+                if (res && res.ok) {
+                    if (sectionKey === 'relation' && targetRel) {
+                        activeRelationModelIndex[targetRel] = 0;
+                        renderActiveRelationQuestions();
+                    } else {
+                        activeModelIndexMap[sectionKey] = 0;
+                        renderSingleSectionWithModels(sectionKey);
+                    }
+                    renderAllAdminPanels();
+                    playSound('correct');
+                    const ghCfg = getGitHubRepoConfig();
+                    if (ghCfg.autoSave && ghCfg.token) {
+                        await pushSnapshotToGitHubRepo(true);
+                    }
+                } else {
+                    playSound('wrong');
+                    alert("تعذر حذف النموذج: " + (res ? res.error : ''));
+                }
+            }
+        }
+
+        async function confirmDeleteSingleQuestion(qKey, sectionKey, relId, modelIdx, questionItem) {
+            if (!isAdminLoggedIn()) return;
+            const qPreview = (questionItem.q || questionItem.text || questionItem.word || '').slice(0, 80);
+            const okConfirm = confirm(`هل تريد حذف هذا السؤال من النموذج نهائياً؟\n\n«${qPreview}»`);
+            if (!okConfirm) return;
+
+            if (window.cloudStorage && window.cloudStorage.deleteQuestionFromModelInCloud) {
+                const res = await window.cloudStorage.deleteQuestionFromModelInCloud(
+                    sectionKey,
+                    relId || currentActiveRelId,
+                    modelIdx,
+                    qKey,
+                    questionItem
+                );
+                if (res && res.ok) {
+                    playSound('correct');
+                    const ghCfg = getGitHubRepoConfig();
+                    if (ghCfg.autoSave && ghCfg.token) {
+                        await pushSnapshotToGitHubRepo(true);
+                    }
+                } else {
+                    playSound('wrong');
+                    alert("تعذر حذف السؤال: " + (res ? res.error : ''));
+                }
+            }
         }
 
         function recordMistake(mistakeObj) {
@@ -2238,7 +2385,6 @@
                 try { localStorage.setItem('kashkool_dc_cycle_start_v1', String(dailyChallengeCycleStartMs)); } catch (e) {}
             }
 
-            // بناء النماذج المتسلسلة (نموذج 1، نموذج 2، نموذج 3...)
             rebuildModelsHierarchyFromCloud(cloudData || {});
 
             updateAdminReportsBadge();
@@ -3532,6 +3678,7 @@ ${jsonText}
             checkAndEnforceStudentGate();
             updateAdminReportsBadge();
             updateApprovedStudentsBadge();
+            renderAll();
             renderAllAdminPanels();
         }
 
@@ -3637,15 +3784,18 @@ ${jsonText}
             if (fb) fb.classList.remove('hidden');
         }
 
-        function getActiveModelQuestionsForAdmin(sectionKey) {
+        function getActiveModelObjForAdmin(sectionKey) {
             if (sectionKey === 'relation' && currentActiveRelId && relationModelsMap[currentActiveRelId]) {
                 const idx = activeRelationModelIndex[currentActiveRelId] || 0;
-                const m = relationModelsMap[currentActiveRelId][idx] || relationModelsMap[currentActiveRelId][0];
-                return m ? m.questions : [];
+                return relationModelsMap[currentActiveRelId][idx] || relationModelsMap[currentActiveRelId][0];
             }
             const models = sectionModelsMap[sectionKey] || [];
             const idx = activeModelIndexMap[sectionKey] || 0;
-            const m = models[idx] || models[0];
+            return models[idx] || models[0];
+        }
+
+        function getActiveModelQuestionsForAdmin(sectionKey) {
+            const m = getActiveModelObjForAdmin(sectionKey);
             return m ? m.questions : [];
         }
 
@@ -3729,6 +3879,9 @@ ${jsonStr}
             if (!isAdminLoggedIn()) return '';
             const allArr = getSectionArrayData(sectionKey);
             const nextModelNum = getNextModelNumberForSection(sectionKey);
+            const activeModelObj = getActiveModelObjForAdmin(sectionKey);
+            const activeModelTitle = activeModelObj ? activeModelObj.title : 'نموذج 1';
+
             const sampleFormats = {
                 relation: `[ { "q": "أسد : عرين", "opts": ["أ) صقر : وكر", "ب) ماء : نار", "ج) قلم : ورق", "د) شمس : قمر"], "ans": 0, "exp": "كائن ومسكنه" } ]`,
                 completion: `[ { "text": "العلم نور والجهل ...........", "opts": ["أ) ظلام", "ب) ضياء", "ج) فرح", "د) أمل"], "ans": 0, "exp": "تضاد معنوي" } ]`,
@@ -3753,7 +3906,7 @@ ${jsonStr}
                             </button>
                         </div>
                         <div class="flex items-center gap-1.5 text-amber-300 font-black text-xs sm:text-sm">
-                            <span>إضافة «نموذج ${nextModelNum}» مستقل ومتسلسل ☁️</span>
+                            <span>إدارة النماذج وإضافة الأسئلة ☁️</span>
                             <i class="fa-solid fa-crown text-amber-400"></i>
                         </div>
                     </div>
@@ -3777,9 +3930,19 @@ ${jsonStr}
                         </button>
                     </div>
 
-                    <p class="text-[11px] text-slate-300 font-bold leading-relaxed">
-                        عند لصق مصفوفة جديدة هنا، سيتم حفظها تلقائياً كـ <strong class="text-amber-300">«نموذج ${nextModelNum}»</strong> مستقل دون خلطها مع «نموذج 1»، مع فحص ومنع أي تكرار:
-                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-900/90 border border-slate-700 p-3 rounded-xl">
+                        <div>
+                            <label class="block text-[11px] font-black text-amber-300 mb-1">وجهة الحفظ للمصفوفة الملصقة:</label>
+                            <select id="matrix-target-mode-${sectionKey}" onchange="toggleCustomModelNameInput('${sectionKey}')" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-2.5 py-2 text-xs font-black text-white outline-none">
+                                <option value="new_model">إنشاء نموذج جديد مستقل (نموذج ${nextModelNum})</option>
+                                <option value="append_current">إضافة الأسئلة داخل النموذج المحدد (${activeModelTitle})</option>
+                            </select>
+                        </div>
+                        <div id="matrix-new-title-wrap-${sectionKey}">
+                            <label class="block text-[11px] font-black text-cyan-300 mb-1">اسم النموذج الجديد (اختياري):</label>
+                            <input id="matrix-new-title-${sectionKey}" type="text" placeholder="مثال: نموذج ${nextModelNum} - تجميعات 2026" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-2.5 py-2 text-xs font-bold text-white outline-none">
+                        </div>
+                    </div>
 
                     <textarea id="matrix-input-${sectionKey}" rows="4" dir="ltr" placeholder='${sampleStr}' class="w-full bg-[#020617] border border-slate-700 focus:border-amber-400 rounded-xl p-3 text-xs font-mono text-emerald-300 outline-none leading-relaxed"></textarea>
 
@@ -3788,11 +3951,22 @@ ${jsonStr}
                     <div class="flex justify-end">
                         <button type="button" onclick="submitMatrixForSection('${sectionKey}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-5 py-2.5 rounded-xl text-xs transition shadow-lg flex items-center gap-2">
                             <i class="fa-solid fa-cloud-arrow-up"></i>
-                            <span>اعتماد وحفظ كـ «نموذج ${nextModelNum}» ☁️</span>
+                            <span>اعتماد وحفظ المصفوفة في السحابة ☁️</span>
                         </button>
                     </div>
                 </div>
             `;
+        }
+
+        function toggleCustomModelNameInput(sectionKey) {
+            const sel = document.getElementById(`matrix-target-mode-${sectionKey}`);
+            const wrap = document.getElementById(`matrix-new-title-wrap-${sectionKey}`);
+            if (!sel || !wrap) return;
+            if (sel.value === 'append_current') {
+                wrap.classList.add('opacity-40', 'pointer-events-none');
+            } else {
+                wrap.classList.remove('opacity-40', 'pointer-events-none');
+            }
         }
 
         function fillSampleMatrix(sectionKey) {
@@ -3834,6 +4008,8 @@ ${jsonStr}
             if (!isAdminLoggedIn()) return;
             const ta = document.getElementById(`matrix-input-${sectionKey}`);
             const msgBox = document.getElementById(`matrix-msg-${sectionKey}`);
+            const modeSel = document.getElementById(`matrix-target-mode-${sectionKey}`);
+            const titleInp = document.getElementById(`matrix-new-title-${sectionKey}`);
             if (!ta || !msgBox) return;
 
             const rawText = ta.value.trim();
@@ -3883,21 +4059,33 @@ ${jsonStr}
                 return;
             }
 
-            msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-blue-950/90 text-blue-200 border border-blue-500 block";
-            msgBox.innerText = "جاري الفحص لمنع التكرار وإنشاء النموذج المتسلسل الجديد وحفظه...";
+            const targetMode = modeSel ? modeSel.value : 'new_model';
+            const customTitle = titleInp ? titleInp.value.trim() : '';
+            const activeModelIdx = (sectionKey === 'relation' && currentActiveRelId)
+                ? (activeRelationModelIndex[currentActiveRelId] || 0)
+                : (activeModelIndexMap[sectionKey] || 0);
 
-            const res = await window.cloudStorage.appendMatrixToCloud(sectionKey, currentActiveRelId, validItems);
+            msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-blue-950/90 text-blue-200 border border-blue-500 block";
+            msgBox.innerText = "جاري الفحص لمنع التكرار وحفظ الأسئلة في السحابة...";
+
+            const res = await window.cloudStorage.appendMatrixToCloud(
+                sectionKey,
+                currentActiveRelId,
+                validItems,
+                { targetMode, customTitle, activeModelIdx }
+            );
+
             if (res && res.ok) {
                 playSound('correct');
                 ta.value = "";
+                if (titleInp) titleInp.value = "";
 
-                // التبديل تلقائياً إلى النموذج الجديد المضاف لعرضه فوراً
-                if (res.createdModelNumber) {
+                if (res.targetModelIdx !== undefined && res.targetModelIdx !== null) {
                     if (sectionKey === 'relation' && currentActiveRelId && relationModelsMap[currentActiveRelId]) {
-                        activeRelationModelIndex[currentActiveRelId] = relationModelsMap[currentActiveRelId].length - 1;
+                        activeRelationModelIndex[currentActiveRelId] = res.targetModelIdx;
                         renderActiveRelationQuestions();
                     } else if (sectionModelsMap[sectionKey]) {
-                        activeModelIndexMap[sectionKey] = sectionModelsMap[sectionKey].length - 1;
+                        activeModelIndexMap[sectionKey] = res.targetModelIdx;
                         renderSingleSectionWithModels(sectionKey);
                     }
                 }
@@ -3909,7 +4097,7 @@ ${jsonStr}
                     const updatedMsgBox = document.getElementById(`matrix-msg-${sectionKey}`);
                     if (updatedMsgBox) {
                         updatedMsgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-blue-950/90 text-blue-200 border border-blue-500 block";
-                        updatedMsgBox.innerText = `تم الحفظ في السحابة كـ «نموذج ${res.createdModelNumber || ''}» وجاري الرفع المباشر إلى مستودع GitHub...`;
+                        updatedMsgBox.innerText = `تم الحفظ في السحابة وجاري الرفع المباشر إلى مستودع GitHub...`;
                     }
                     const ghRes = await pushSnapshotToGitHubRepo(true);
                     ghStatusNote = ghRes && ghRes.ok
@@ -3921,8 +4109,8 @@ ${jsonStr}
                 if (finalMsgBox) {
                     finalMsgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-950/90 text-emerald-200 border border-emerald-500 block";
                     finalMsgBox.innerText = res.addedCount > 0
-                        ? `تم اعتماد وحفظ «نموذج ${res.createdModelNumber}» المستقل بنجاح! ✅ أُضيف (${res.addedCount}) سؤالاً جديداً، وتم تجاهل (${res.duplicateCount}) مكرراً.${ghStatusNote}`
-                        : `تنبيه: جميع الأسئلة الملصقة (${res.duplicateCount}) موجودة مسبقاً في النماذج السابقة، لذا لم يتم إنشاء نموذج مكرر.`;
+                        ? `تم الحفظ بنجاح في «${res.modelTitle || 'النموذج'}»! ✅ أُضيف (${res.addedCount}) سؤالاً جديداً، وتم تجاهل (${res.duplicateCount}) مكرراً.${ghStatusNote}`
+                        : `تنبيه: جميع الأسئلة الملصقة (${res.duplicateCount}) موجودة مسبقاً في هذا القسم، لذا لم يتم تكرارها.`;
                 }
             } else {
                 playSound('wrong');
@@ -4057,7 +4245,7 @@ ${jsonStr}
                 const cloudSnap = window.latestCloudDocSnapshot || {
                     relations: {}, relationModels: {},
                     completion: [], context: [], reading: [], odd: [], relationType: [],
-                    sectionModels: {},
+                    sectionModels: {}, baseModelNames: {}, hiddenBaseKeys: [],
                     approvedStudents: approvedStudentsList,
                     dailyChallenges: dailyChallengeDays,
                     dailyChallengeCycleStartMs: dailyChallengeCycleStartMs
@@ -4336,7 +4524,7 @@ ${jsonStr}
             const tabsBox = document.getElementById('models-tabs-relation');
             introCard.classList.remove('hidden');
             body.classList.add('hidden');
-            if (tabsBox) tabsBox.classList.add('hidden');
+            if (tabsBox) tabsBox.classList.remove('hidden');
 
             if (adminBox) {
                 if (isAdminLoggedIn()) {
@@ -4376,29 +4564,39 @@ ${jsonStr}
                             <button type="button" class="report-q-btn text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 px-2 py-1 rounded-lg font-black transition flex items-center gap-1" title="إرسال تنبيه للأستاذ لمراجعة السؤال">
                                 <i class="fa-solid fa-flag"></i><span>مراجعة</span>
                             </button>
-                            ${isAdminLoggedIn() ? `<button type="button" class="edit-q-btn text-[11px] bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-400 px-2 py-1 rounded-lg font-black transition flex items-center gap-1"><i class="fa-solid fa-pen"></i><span>تعديل</span></button>` : ''}
+                            ${isAdminLoggedIn() ? `
+                                <button type="button" class="edit-q-btn text-[11px] bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-400 px-2 py-1 rounded-lg font-black transition flex items-center gap-1">
+                                    <i class="fa-solid fa-pen"></i><span>تعديل</span>
+                                </button>
+                                <button type="button" class="delete-q-btn text-[11px] bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-400 px-2 py-1 rounded-lg font-black transition flex items-center gap-1" title="حذف هذا السؤال">
+                                    <i class="fa-solid fa-trash"></i><span>حذف</span>
+                                </button>
+                            ` : ''}
                         </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 opts-box"></div>
                     <div class="hidden exp-box p-3 rounded-lg text-xs font-bold leading-relaxed"></div>
                 `;
-                qCard.querySelector('.report-q-btn').onclick = () => openReportQuestionModal(qKey, `التناظر اللفظي (${rel.name} - نموذج ${currentModel.modelNum})`, item);
+                qCard.querySelector('.report-q-btn').onclick = () => openReportQuestionModal(qKey, `التناظر اللفظي (${rel.name} - ${currentModel.title})`, item);
                 const editBtn = qCard.querySelector('.edit-q-btn');
-                if (editBtn) editBtn.onclick = () => openEditQuestionModal(qKey, `التناظر اللفظي (${rel.name} - نموذج ${currentModel.modelNum})`, item);
+                if (editBtn) editBtn.onclick = () => openEditQuestionModal(qKey, `التناظر اللفظي (${rel.name} - ${currentModel.title})`, item);
+                const delBtn = qCard.querySelector('.delete-q-btn');
+                if (delBtn) delBtn.onclick = () => confirmDeleteSingleQuestion(qKey, 'relation', currentActiveRelId, activeIdx, item);
 
                 const optsBox = qCard.querySelector('.opts-box');
                 const expBox = qCard.querySelector('.exp-box');
 
                 item.opts.forEach((opt, oIdx) => {
                     const btn = document.createElement('button');
-                    if (correctQuestionsSet.has(qKey) && oIdx === item.ans) {
-                        btn.className = 'text-right p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-black text-xs flex items-center justify-between';
-                        btn.innerHTML = `<span>${opt}</span><span class="icon"><i class="fa-solid fa-circle-check text-emerald-600"></i></span>`;
-                        optsBox.classList.add('answered');
-                    } else {
-                        btn.className = 'text-right p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 hover:border-blue-400 font-bold text-xs transition flex items-center justify-between';
-                        btn.innerHTML = `<span>${opt}</span><span class="icon"></span>`;
-                    }
+        function openModal(id) {
+            if (!relationModelsMap || Object.keys(relationModelsMap).length === 0) {
+                rebuildModelsHierarchyFromCloud(window.latestCloudDocSnapshot || {});
+            }
+            shuffleSectionOnOpen(id);
+            renderAllAdminPanels();
+            const el = document.getElementById(id);
+            if (el) { el.classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
+        }
 
                     btn.onclick = () => {
                         if (optsBox.classList.contains('answered')) return;
@@ -4444,7 +4642,7 @@ ${jsonStr}
 
                             recordMistake({
                                 key: qKey,
-                                section: `التناظر اللفظي (${rel.name} - نموذج ${currentModel.modelNum})`,
+                                section: `التناظر اللفظي (${rel.name} - ${currentModel.title})`,
                                 qText: item.q,
                                 opts: [...item.opts],
                                 ans: item.ans,
@@ -4474,7 +4672,7 @@ ${jsonStr}
             document.getElementById('relation-quiz-modal').classList.add('hidden');
         }
 
-        function renderQuestions(containerId, dataList, sectionLabel, prefix) {
+        function renderQuestions(containerId, dataList, sectionLabel, prefix, modelMeta = null) {
             const container = document.getElementById(containerId);
             if (!container) return;
             container.innerHTML = '';
@@ -4493,13 +4691,22 @@ ${jsonStr}
                             <button type="button" class="report-q-btn text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 px-2 py-1 rounded-lg font-black transition flex items-center gap-1" title="إرسال تنبيه للأستاذ لمراجعة السؤال">
                                 <i class="fa-solid fa-flag"></i><span>مراجعة</span>
                             </button>
-                            ${isAdminLoggedIn() ? `<button type="button" class="edit-q-btn text-[11px] bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-400 px-2 py-1 rounded-lg font-black transition flex items-center gap-1"><i class="fa-solid fa-pen"></i><span>تعديل</span></button>` : ''}
+                            ${isAdminLoggedIn() ? `
+                                <button type="button" class="edit-q-btn text-[11px] bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-400 px-2 py-1 rounded-lg font-black transition flex items-center gap-1">
+                                    <i class="fa-solid fa-pen"></i><span>تعديل</span>
+                                </button>
+                                ${modelMeta ? `
+                                    <button type="button" class="delete-q-btn text-[11px] bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-400 px-2 py-1 rounded-lg font-black transition flex items-center gap-1" title="حذف هذا السؤال">
+                                        <i class="fa-solid fa-trash"></i><span>حذف</span>
+                                    </button>
+                                ` : ''}
+                            ` : ''}
                         </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 opts-box"></div>
                     <div class="hidden exp-box p-3 rounded-lg text-xs font-bold leading-relaxed"></div>
                 `;
-                qCardReportBind(card, qKey, sectionLabel, item);
+                qCardReportBind(card, qKey, sectionLabel, item, modelMeta);
                 const optsBox = card.querySelector('.opts-box');
                 const expBox = card.querySelector('.exp-box');
 
@@ -4572,11 +4779,15 @@ ${jsonStr}
             });
         }
 
-        function qCardReportBind(card, qKey, sectionLabel, item) {
+        function qCardReportBind(card, qKey, sectionLabel, item, modelMeta = null) {
             const repBtn = card.querySelector('.report-q-btn');
             if (repBtn) repBtn.onclick = () => openReportQuestionModal(qKey, sectionLabel, item);
             const editBtn = card.querySelector('.edit-q-btn');
             if (editBtn) editBtn.onclick = () => openEditQuestionModal(qKey, sectionLabel, item);
+            const delBtn = card.querySelector('.delete-q-btn');
+            if (delBtn && modelMeta) {
+                delBtn.onclick = () => confirmDeleteSingleQuestion(qKey, modelMeta.sectionKey, modelMeta.relId, modelMeta.modelIdx, item);
+            }
         }
 
         function renderAll() {
@@ -4610,9 +4821,16 @@ ${jsonStr}
                 sessionStorage.setItem('kashkool_admin_auth', '1');
                 localStorage.setItem(OWNER_DEVICE_FLAG_KEY, '1');
             }
-            if (window.BAKED_CLOUD_SNAPSHOT && window.applyCloudQuestionsSnapshot) {
-                window.latestCloudDocSnapshot = window.BAKED_CLOUD_SNAPSHOT;
-                window.applyCloudQuestionsSnapshot(window.BAKED_CLOUD_SNAPSHOT);
+            let initialSnap = window.BAKED_CLOUD_SNAPSHOT || null;
+            if (!initialSnap) {
+                try {
+                    const cachedBank = localStorage.getItem('kashkool_cloud_bank_cache_v1');
+                    if (cachedBank) initialSnap = JSON.parse(cachedBank);
+                } catch (e) {}
+            }
+            if (initialSnap && window.applyCloudQuestionsSnapshot) {
+                window.latestCloudDocSnapshot = initialSnap;
+                window.applyCloudQuestionsSnapshot(initialSnap);
             } else {
                 rebuildModelsHierarchyFromCloud({});
                 recalculateTotalQuestions();
@@ -4624,7 +4842,7 @@ ${jsonStr}
         });
     </script>
 
-    <!-- ==================== FIREBASE CLOUD SYNC MODULE (Matched to Project qodrat1 & Security Rules) ==================== -->
+    <!-- ==================== FIREBASE CLOUD SYNC MODULE ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -4778,30 +4996,44 @@ ${jsonStr}
             return existing;
         }
 
+        function buildNormalizedBankDoc(existing) {
+            return {
+                relations: existing.relations || {},
+                relationModels: (existing.relationModels && typeof existing.relationModels === 'object') ? existing.relationModels : {},
+                completion: Array.isArray(existing.completion) ? existing.completion : [],
+                context: Array.isArray(existing.context) ? existing.context : [],
+                reading: Array.isArray(existing.reading) ? existing.reading : [],
+                odd: Array.isArray(existing.odd) ? existing.odd : [],
+                relationType: Array.isArray(existing.relationType) ? existing.relationType : [],
+                sectionModels: (existing.sectionModels && typeof existing.sectionModels === 'object') ? existing.sectionModels : {},
+                baseModelNames: (existing.baseModelNames && typeof existing.baseModelNames === 'object') ? existing.baseModelNames : {},
+                hiddenBaseKeys: Array.isArray(existing.hiddenBaseKeys) ? existing.hiddenBaseKeys : [],
+                overrides: (existing.overrides && typeof existing.overrides === 'object') ? existing.overrides : {},
+                reports: Array.isArray(existing.reports) ? existing.reports : [],
+                approvedStudents: Array.isArray(existing.approvedStudents) ? existing.approvedStudents : [],
+                dailyChallenges: Array.isArray(existing.dailyChallenges) ? existing.dailyChallenges : [],
+                dailyChallengeCycleStartMs: existing.dailyChallengeCycleStartMs || dailyChallengeCycleStartMs || 0,
+                updatedAt: Date.now()
+            };
+        }
+
+        async function commitBankDocToCloud(nextData) {
+            window.latestCloudDocSnapshot = nextData;
+            localStorage.setItem('kashkool_cloud_bank_cache_v1', JSON.stringify(nextData));
+            if (window.applyCloudQuestionsSnapshot) {
+                window.applyCloudQuestionsSnapshot(nextData);
+            }
+            await setDoc(SHARED_BANK_DOC_PATH, nextData);
+            setCloudBadge('connected', 'متصل بالسحابة ☁️');
+        }
+
         async function saveApprovedStudents(studentsArr) {
             await ensureFirebaseAuth();
             try {
                 const existing = await readLatestSharedBankDoc();
-                const nextData = {
-                    relations: existing.relations || {},
-                    relationModels: existing.relationModels || {},
-                    completion: existing.completion || [],
-                    context: existing.context || [],
-                    reading: existing.reading || [],
-                    odd: existing.odd || [],
-                    relationType: existing.relationType || [],
-                    sectionModels: existing.sectionModels || {},
-                    overrides: existing.overrides || {},
-                    reports: existing.reports || [],
-                    dailyChallenges: existing.dailyChallenges || [],
-                    dailyChallengeCycleStartMs: existing.dailyChallengeCycleStartMs || dailyChallengeCycleStartMs || 0,
-                    approvedStudents: studentsArr,
-                    updatedAt: Date.now()
-                };
-                window.latestCloudDocSnapshot = nextData;
-                localStorage.setItem('kashkool_cloud_bank_cache_v1', JSON.stringify(nextData));
-                await setDoc(SHARED_BANK_DOC_PATH, nextData);
-                setCloudBadge('connected', 'متصل بالسحابة ☁️');
+                const nextData = buildNormalizedBankDoc(existing);
+                nextData.approvedStudents = studentsArr;
+                await commitBankDocToCloud(nextData);
                 return { ok: true };
             } catch (err) {
                 lastCloudError = `${err.code || 'write-error'}: ${err.message}`;
@@ -4813,27 +5045,10 @@ ${jsonStr}
             await ensureFirebaseAuth();
             try {
                 const existing = await readLatestSharedBankDoc();
-                const nextCycleMs = cycleStartOverride || existing.dailyChallengeCycleStartMs || dailyChallengeCycleStartMs || Date.now();
-                const nextData = {
-                    relations: existing.relations || {},
-                    relationModels: existing.relationModels || {},
-                    completion: existing.completion || [],
-                    context: existing.context || [],
-                    reading: existing.reading || [],
-                    odd: existing.odd || [],
-                    relationType: existing.relationType || [],
-                    sectionModels: existing.sectionModels || {},
-                    overrides: existing.overrides || {},
-                    reports: existing.reports || [],
-                    approvedStudents: existing.approvedStudents || [],
-                    dailyChallenges: daysArr,
-                    dailyChallengeCycleStartMs: nextCycleMs,
-                    updatedAt: Date.now()
-                };
-                window.latestCloudDocSnapshot = nextData;
-                localStorage.setItem('kashkool_cloud_bank_cache_v1', JSON.stringify(nextData));
-                await setDoc(SHARED_BANK_DOC_PATH, nextData);
-                setCloudBadge('connected', 'متصل بالسحابة ☁️');
+                const nextData = buildNormalizedBankDoc(existing);
+                nextData.dailyChallenges = daysArr;
+                nextData.dailyChallengeCycleStartMs = cycleStartOverride || existing.dailyChallengeCycleStartMs || dailyChallengeCycleStartMs || Date.now();
+                await commitBankDocToCloud(nextData);
                 return { ok: true };
             } catch (err) {
                 lastCloudError = `${err.code || 'write-error'}: ${err.message}`;
@@ -4841,37 +5056,126 @@ ${jsonStr}
             }
         }
 
-        // حفظ كل مصفوفة مضافة كنموذج متسلسل مستقل (نموذج 2، نموذج 3، نموذج 4...)
-        async function appendMatrixToCloud(sectionKey, relId, newItems) {
+        // 1. تغيير اسم أي نموذج (نموذج 1 الأساسي أو النماذج الإضافية)
+        async function renameModelInCloud(sectionKey, relId, modelIdx, newTitle) {
             await ensureFirebaseAuth();
             try {
                 const existing = await readLatestSharedBankDoc();
+                const nextData = buildNormalizedBankDoc(existing);
 
-                const nextData = {
-                    relations: existing.relations || {},
-                    relationModels: (existing.relationModels && typeof existing.relationModels === 'object') ? existing.relationModels : {},
-                    completion: Array.isArray(existing.completion) ? existing.completion : [],
-                    context: Array.isArray(existing.context) ? existing.context : [],
-                    reading: Array.isArray(existing.reading) ? existing.reading : [],
-                    odd: Array.isArray(existing.odd) ? existing.odd : [],
-                    relationType: Array.isArray(existing.relationType) ? existing.relationType : [],
-                    sectionModels: (existing.sectionModels && typeof existing.sectionModels === 'object') ? existing.sectionModels : {},
-                    overrides: (existing.overrides && typeof existing.overrides === 'object') ? existing.overrides : {},
-                    reports: Array.isArray(existing.reports) ? existing.reports : [],
-                    approvedStudents: Array.isArray(existing.approvedStudents) ? existing.approvedStudents : [],
-                    dailyChallenges: Array.isArray(existing.dailyChallenges) ? existing.dailyChallenges : [],
-                    dailyChallengeCycleStartMs: existing.dailyChallengeCycleStartMs || dailyChallengeCycleStartMs || 0,
-                    updatedAt: Date.now()
-                };
+                if (modelIdx === 0) {
+                    const keyName = (sectionKey === 'relation' && relId) ? `rel_${relId}` : `sec_${sectionKey}`;
+                    nextData.baseModelNames[keyName] = newTitle;
+                } else {
+                    const cloudIdx = modelIdx - 1;
+                    if (sectionKey === 'relation' && relId) {
+                        if (!Array.isArray(nextData.relationModels[relId])) nextData.relationModels[relId] = [];
+                        if (nextData.relationModels[relId][cloudIdx]) {
+                            nextData.relationModels[relId][cloudIdx].title = newTitle;
+                        }
+                    } else {
+                        if (!Array.isArray(nextData.sectionModels[sectionKey])) nextData.sectionModels[sectionKey] = [];
+                        if (nextData.sectionModels[sectionKey][cloudIdx]) {
+                            nextData.sectionModels[sectionKey][cloudIdx].title = newTitle;
+                        }
+                    }
+                }
+
+                await commitBankDocToCloud(nextData);
+                return { ok: true };
+            } catch (err) {
+                lastCloudError = `${err.code || 'write-error'}: ${err.message}`;
+                return { ok: false, error: `${err.code || ''} ${err.message}` };
+            }
+        }
+
+        // 2. حذف نموذج إضافي بالكامل
+        async function deleteModelFromCloud(sectionKey, relId, modelIdx) {
+            await ensureFirebaseAuth();
+            try {
+                if (modelIdx <= 0) return { ok: false, error: "لا يمكن حذف النموذج الأساسي بالكامل" };
+                const existing = await readLatestSharedBankDoc();
+                const nextData = buildNormalizedBankDoc(existing);
+                const cloudIdx = modelIdx - 1;
+
+                if (sectionKey === 'relation' && relId) {
+                    if (Array.isArray(nextData.relationModels[relId])) {
+                        nextData.relationModels[relId].splice(cloudIdx, 1);
+                    }
+                } else {
+                    if (Array.isArray(nextData.sectionModels[sectionKey])) {
+                        nextData.sectionModels[sectionKey].splice(cloudIdx, 1);
+                    }
+                }
+
+                await commitBankDocToCloud(nextData);
+                return { ok: true };
+            } catch (err) {
+                lastCloudError = `${err.code || 'write-error'}: ${err.message}`;
+                return { ok: false, error: `${err.code || ''} ${err.message}` };
+            }
+        }
+
+        // 3. حذف سؤال واحد من النموذج الأساسي أو من أي نموذج إضافي
+        async function deleteQuestionFromModelInCloud(sectionKey, relId, modelIdx, qKey, questionItem) {
+            await ensureFirebaseAuth();
+            try {
+                const existing = await readLatestSharedBankDoc();
+                const nextData = buildNormalizedBankDoc(existing);
+
+                if (modelIdx === 0) {
+                    if (!nextData.hiddenBaseKeys.includes(qKey)) {
+                        nextData.hiddenBaseKeys.push(qKey);
+                    }
+                } else {
+                    const cloudIdx = modelIdx - 1;
+                    if (sectionKey === 'relation' && relId) {
+                        const m = (nextData.relationModels[relId] || [])[cloudIdx];
+                        if (m && Array.isArray(m.questions)) {
+                            const targetNorm = normalizeKeyText(questionItem.q || '');
+                            m.questions = m.questions.filter(q => normalizeKeyText(q.q || '') !== targetNorm);
+                        }
+                    } else {
+                        const m = (nextData.sectionModels[sectionKey] || [])[cloudIdx];
+                        if (m && Array.isArray(m.questions)) {
+                            if (sectionKey === 'relationType') {
+                                const targetW = normalizeKeyText(questionItem.word || '');
+                                m.questions = m.questions.filter(q => normalizeKeyText(q.word || '') !== targetW);
+                            } else {
+                                const targetT = normalizeKeyText(questionItem.text || '');
+                                m.questions = m.questions.filter(q => normalizeKeyText(q.text || '') !== targetT);
+                            }
+                        }
+                    }
+                }
+
+                await commitBankDocToCloud(nextData);
+                return { ok: true };
+            } catch (err) {
+                lastCloudError = `${err.code || 'write-error'}: ${err.message}`;
+                return { ok: false, error: `${err.code || ''} ${err.message}` };
+            }
+        }
+
+        // 4. إضافة مصفوفة أسئلة إما كنموذج جديد أو داخل النموذج المحدد حالياً
+        async function appendMatrixToCloud(sectionKey, relId, newItems, options = {}) {
+            await ensureFirebaseAuth();
+            try {
+                const existing = await readLatestSharedBankDoc();
+                const nextData = buildNormalizedBankDoc(existing);
+
+                const targetMode = options.targetMode || 'new_model';
+                const customTitle = (options.customTitle || '').trim();
+                const activeModelIdx = typeof options.activeModelIdx === 'number' ? options.activeModelIdx : 0;
 
                 let addedCount = 0;
                 let duplicateCount = 0;
-                let createdModelNumber = null;
+                let targetModelIdx = 0;
+                let modelTitle = '';
 
                 if (sectionKey === 'relation' && relId) {
                     if (!Array.isArray(nextData.relationModels[relId])) {
                         nextData.relationModels[relId] = [];
-                        // ترحيل أي أسئلة قديمة غير مصنفة إلى نموذج 2 قبل إضافة النموذج الجديد
                         if (Array.isArray(nextData.relations[relId]) && nextData.relations[relId].length > 0) {
                             nextData.relationModels[relId].push({
                                 title: "نموذج 2",
@@ -4900,12 +5204,39 @@ ${jsonStr}
                     });
 
                     if (filteredNewQs.length > 0) {
-                        createdModelNumber = nextData.relationModels[relId].length + 2;
-                        nextData.relationModels[relId].push({
-                            title: `نموذج ${createdModelNumber}`,
-                            questions: filteredNewQs,
-                            createdAt: Date.now()
-                        });
+                        if (targetMode === 'append_current' && activeModelIdx > 0 && nextData.relationModels[relId][activeModelIdx - 1]) {
+                            const targetM = nextData.relationModels[relId][activeModelIdx - 1];
+                            targetM.questions.push(...filteredNewQs);
+                            targetModelIdx = activeModelIdx;
+                            modelTitle = targetM.title;
+                        } else if (targetMode === 'append_current' && activeModelIdx === 0) {
+                            // إذا كان النموذج الأساسي محدداً وطلب الإضافة له، نضيفها في نموذج مخصص مرتبط أو ننشئ نموذجاً
+                            if (nextData.relationModels[relId].length === 0) {
+                                const titleToUse = customTitle || "نموذج 2 (إضافي)";
+                                nextData.relationModels[relId].push({
+                                    title: titleToUse,
+                                    questions: filteredNewQs,
+                                    createdAt: Date.now()
+                                });
+                                targetModelIdx = 1;
+                                modelTitle = titleToUse;
+                            } else {
+                                const firstExtra = nextData.relationModels[relId][0];
+                                firstExtra.questions.push(...filteredNewQs);
+                                targetModelIdx = 1;
+                                modelTitle = firstExtra.title;
+                            }
+                        } else {
+                            const nextNum = nextData.relationModels[relId].length + 2;
+                            const titleToUse = customTitle || `نموذج ${nextNum}`;
+                            nextData.relationModels[relId].push({
+                                title: titleToUse,
+                                questions: filteredNewQs,
+                                createdAt: Date.now()
+                            });
+                            targetModelIdx = nextData.relationModels[relId].length;
+                            modelTitle = titleToUse;
+                        }
                     }
                 } else {
                     const baseMap = {
@@ -4972,24 +5303,43 @@ ${jsonStr}
                     });
 
                     if (filteredNewQs.length > 0) {
-                        createdModelNumber = nextData.sectionModels[sectionKey].length + 2;
-                        nextData.sectionModels[sectionKey].push({
-                            title: `نموذج ${createdModelNumber}`,
-                            questions: filteredNewQs,
-                            createdAt: Date.now()
-                        });
+                        if (targetMode === 'append_current' && activeModelIdx > 0 && nextData.sectionModels[sectionKey][activeModelIdx - 1]) {
+                            const targetM = nextData.sectionModels[sectionKey][activeModelIdx - 1];
+                            targetM.questions.push(...filteredNewQs);
+                            targetModelIdx = activeModelIdx;
+                            modelTitle = targetM.title;
+                        } else if (targetMode === 'append_current' && activeModelIdx === 0) {
+                            if (nextData.sectionModels[sectionKey].length === 0) {
+                                const titleToUse = customTitle || "نموذج 2 (إضافي)";
+                                nextData.sectionModels[sectionKey].push({
+                                    title: titleToUse,
+                                    questions: filteredNewQs,
+                                    createdAt: Date.now()
+                                });
+                                targetModelIdx = 1;
+                                modelTitle = titleToUse;
+                            } else {
+                                const firstExtra = nextData.sectionModels[sectionKey][0];
+                                firstExtra.questions.push(...filteredNewQs);
+                                targetModelIdx = 1;
+                                modelTitle = firstExtra.title;
+                            }
+                        } else {
+                            const nextNum = nextData.sectionModels[sectionKey].length + 2;
+                            const titleToUse = customTitle || `نموذج ${nextNum}`;
+                            nextData.sectionModels[sectionKey].push({
+                                title: titleToUse,
+                                questions: filteredNewQs,
+                                createdAt: Date.now()
+                            });
+                            targetModelIdx = nextData.sectionModels[sectionKey].length;
+                            modelTitle = titleToUse;
+                        }
                     }
                 }
 
-                window.latestCloudDocSnapshot = nextData;
-                localStorage.setItem('kashkool_cloud_bank_cache_v1', JSON.stringify(nextData));
-                if (window.applyCloudQuestionsSnapshot) {
-                    window.applyCloudQuestionsSnapshot(nextData);
-                }
-
-                await setDoc(SHARED_BANK_DOC_PATH, nextData);
-                setCloudBadge('connected', 'متصل بالسحابة ☁️');
-                return { ok: true, addedCount, duplicateCount, createdModelNumber };
+                await commitBankDocToCloud(nextData);
+                return { ok: true, addedCount, duplicateCount, targetModelIdx, modelTitle };
             } catch (err) {
                 lastCloudError = `${err.code || 'write-error'}: ${err.message}`;
                 return { ok: false, error: `${err.code || ''} ${err.message}` };
@@ -5000,25 +5350,9 @@ ${jsonStr}
             await ensureFirebaseAuth();
             try {
                 const existing = await readLatestSharedBankDoc();
-                const nextData = {
-                    relations: existing.relations || {},
-                    relationModels: existing.relationModels || {},
-                    completion: existing.completion || [],
-                    context: existing.context || [],
-                    reading: existing.reading || [],
-                    odd: existing.odd || [],
-                    relationType: existing.relationType || [],
-                    sectionModels: existing.sectionModels || {},
-                    overrides: existing.overrides || {},
-                    approvedStudents: existing.approvedStudents || [],
-                    dailyChallenges: existing.dailyChallenges || [],
-                    dailyChallengeCycleStartMs: existing.dailyChallengeCycleStartMs || dailyChallengeCycleStartMs || 0,
-                    reports: reportsArr,
-                    updatedAt: Date.now()
-                };
-                window.latestCloudDocSnapshot = nextData;
-                localStorage.setItem('kashkool_cloud_bank_cache_v1', JSON.stringify(nextData));
-                await setDoc(SHARED_BANK_DOC_PATH, nextData);
+                const nextData = buildNormalizedBankDoc(existing);
+                nextData.reports = reportsArr;
+                await commitBankDocToCloud(nextData);
                 return { ok: true };
             } catch (err) {
                 lastCloudError = `${err.code || 'write-error'}: ${err.message}`;
@@ -5030,25 +5364,10 @@ ${jsonStr}
             await ensureFirebaseAuth();
             try {
                 const existing = await readLatestSharedBankDoc();
-                const nextData = {
-                    relations: existing.relations || {},
-                    relationModels: existing.relationModels || {},
-                    completion: existing.completion || [],
-                    context: existing.context || [],
-                    reading: existing.reading || [],
-                    odd: existing.odd || [],
-                    relationType: existing.relationType || [],
-                    sectionModels: existing.sectionModels || {},
-                    approvedStudents: existing.approvedStudents || [],
-                    dailyChallenges: existing.dailyChallenges || [],
-                    dailyChallengeCycleStartMs: existing.dailyChallengeCycleStartMs || dailyChallengeCycleStartMs || 0,
-                    overrides: overridesObj,
-                    reports: reportsArr,
-                    updatedAt: Date.now()
-                };
-                window.latestCloudDocSnapshot = nextData;
-                localStorage.setItem('kashkool_cloud_bank_cache_v1', JSON.stringify(nextData));
-                await setDoc(SHARED_BANK_DOC_PATH, nextData);
+                const nextData = buildNormalizedBankDoc(existing);
+                nextData.overrides = overridesObj;
+                nextData.reports = reportsArr;
+                await commitBankDocToCloud(nextData);
                 return { ok: true };
             } catch (err) {
                 lastCloudError = `${err.code || 'write-error'}: ${err.message}`;
@@ -5134,6 +5453,9 @@ ${jsonStr}
 
         window.cloudStorage = {
             appendMatrixToCloud,
+            renameModelInCloud,
+            deleteModelFromCloud,
+            deleteQuestionFromModelInCloud,
             saveUserProgress,
             loadUserProgress,
             saveQuestionReports,
