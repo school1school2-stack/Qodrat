@@ -173,6 +173,13 @@
                     <span id="header-mistakes-badge" class="bg-orange-600 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
                 </button>
 
+                <!-- زر تنبيهات وبلاغات الطلاب (يظهر للمسؤول فقط) -->
+                <button id="admin-reports-btn" onclick="playSound('click'); openModal('modal-admin-reports')" title="طلبات مراجعة الأسئلة من الطلاب" class="hidden bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-400 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-bell text-rose-600"></i>
+                    <span class="hidden md:inline">تنبيهات</span>
+                    <span id="admin-reports-badge" class="bg-rose-600 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
+                </button>
+
                 <!-- زر دخول المسؤول -->
                 <button id="admin-auth-btn" onclick="playSound('click'); openAdminAuthModal()" title="دخول المسؤول لإدارة الأسئلة" class="bg-slate-800 hover:bg-slate-900 text-amber-300 border border-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm">
                     <i id="admin-auth-icon" class="fa-solid fa-lock"></i>
@@ -405,6 +412,112 @@
     </main>
 
     <!-- ==================== MODALS ==================== -->
+
+    <!-- MODAL REPORT QUESTION (نافذة الطالب لطلب مراجعة سؤال) -->
+    <div id="modal-report-question" class="fixed inset-0 z-[125] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full border-4 border-rose-500 shadow-2xl modal-animate p-5 sm:p-6 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+                <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-flag text-rose-600"></i>
+                    <span>طلب مراجعة وتصحيح هذا السؤال 🚩</span>
+                </h3>
+                <button onclick="closeModal('modal-report-question')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+            <div class="space-y-3 text-xs font-bold text-slate-700">
+                <div id="report-q-preview" class="bg-slate-50 border border-slate-200 p-3 rounded-xl text-slate-900 font-extrabold whitespace-pre-line"></div>
+                <div>
+                    <label class="block text-xs font-black text-slate-800 mb-1">اسمك (اختياري):</label>
+                    <input id="report-student-name" type="text" placeholder="مثال: أحمد محمد" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900">
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-slate-800 mb-1">ما الملاحظة أو الخطأ الذي لاحظته؟ *</label>
+                    <textarea id="report-student-note" rows="3" placeholder="مثال: أعتقد أن الإجابة الصحيحة هي (ب) لأن العلاقة..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-bold text-slate-900 focus:border-rose-500 outline-none"></textarea>
+                </div>
+                <div id="report-status-msg" class="hidden text-xs font-bold p-2.5 rounded-xl"></div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-report-question')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2 rounded-xl text-xs">إلغاء</button>
+                    <button type="button" onclick="submitStudentQuestionReport()" class="bg-rose-600 hover:bg-rose-700 text-white font-black px-5 py-2 rounded-xl text-xs shadow">إرسال التنبيه للأستاذ 🚀</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL EDIT QUESTION (نافذة المسؤول لتعديل أي سؤال مباشرة) -->
+    <div id="modal-edit-question" class="fixed inset-0 z-[130] hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-xl w-full border-4 border-amber-500 shadow-2xl modal-animate p-5 sm:p-6 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+                <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-amber-600"></i>
+                    <span>تعديل بيانات السؤال مباشرة ✏️</span>
+                </h3>
+                <button onclick="closeModal('modal-edit-question')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+            <div class="space-y-3 text-xs font-bold text-slate-700">
+                <div id="edit-q-section-label" class="inline-block bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1 rounded-full text-[11px] font-black"></div>
+                <div>
+                    <label class="block text-xs font-black text-slate-800 mb-1">نص السؤال / العلاقة / الكلمة الرئيسية:</label>
+                    <textarea id="edit-q-text" rows="3" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-extrabold text-slate-900"></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-700 mb-1">الخيار الأول (0):</label>
+                        <input id="edit-q-opt0" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-900">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-700 mb-1">الخيار الثاني (1):</label>
+                        <input id="edit-q-opt1" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-900">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-700 mb-1">الخيار الثالث (2):</label>
+                        <input id="edit-q-opt2" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-900">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-700 mb-1">الخيار الرابع (3):</label>
+                        <input id="edit-q-opt3" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-900">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-black text-slate-800 mb-1">الإجابة الصحيحة:</label>
+                        <select id="edit-q-ans" class="w-full bg-emerald-50 border border-emerald-400 rounded-xl px-3 py-2 text-xs font-black text-emerald-950">
+                            <option value="0">الخيار الأول (أ)</option>
+                            <option value="1">الخيار الثاني (ب)</option>
+                            <option value="2">الخيار الثالث (ج)</option>
+                            <option value="3">الخيار الرابع (د)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black text-slate-800 mb-1">التغذية الراجعة (الشرح):</label>
+                        <input id="edit-q-exp" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900">
+                    </div>
+                </div>
+                <div id="edit-q-status-msg" class="hidden text-xs font-bold p-2.5 rounded-xl"></div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+                    <button type="button" onclick="closeModal('modal-edit-question')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2 rounded-xl text-xs">إغلاق</button>
+                    <button type="button" onclick="saveEditedQuestion()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-5 py-2 rounded-xl text-xs shadow">حفظ التعديل واعتماده ✅</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ADMIN REPORTS (صندوق تنبيهات وطلبات مراجعة الطلاب) -->
+    <div id="modal-admin-reports" class="fixed inset-0 z-[120] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto border-4 border-rose-600 shadow-2xl modal-animate p-5 sm:p-6 space-y-4">
+            <div class="sticky top-0 bg-white/95 backdrop-blur-md pb-3 border-b border-slate-200 flex justify-between items-center z-10">
+                <div class="flex items-center gap-2">
+                    <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 font-black flex items-center justify-center border-2 border-rose-400">
+                        <i class="fa-solid fa-bell"></i>
+                    </span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-slate-900">تنبيهات وبلاغات الطلاب لمراجعة الأسئلة 🔔</h3>
+                        <p class="text-xs text-slate-500 font-bold">اضغط على «تعديل السؤال» لتصحيحه فوراً أو «تمت المراجعة» لإغلاق التنبيه</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-admin-reports')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+            <div id="admin-reports-list" class="space-y-3"></div>
+        </div>
+    </div>
 
     <!-- MODAL MISTAKES (قسم أخطائي) -->
     <div id="modal-mistakes" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
@@ -850,19 +963,7 @@ service cloud.firestore {
                     { q: "حمار : نهيق", opts: ["أ) طير : تغريد", "ب) بومة : نعيق", "ج) نمر : خرير", "د) قطة : مواء"], ans: 3, exp: "النهيق صوت الحمار والمواء صوت القطة." },
                     { q: "غراب : نعيق", opts: ["أ) عصفور : زقزقة", "ب) بعير : رغاء", "ج) ضفدع : طنين", "د) أفعى : صهيل"], ans: 0, exp: "النعيق صوت الغراب والزقزقة صوت العصفور." },
                     { q: "نحلة : طنين", opts: ["أ) ذبابة : طنين", "ب) نسر : صهيل", "ج) جمل : ثغاء", "د) أسد : فحيح"], ans: 0, exp: "الطنين هو الصوت الصادر عن النحلة والذبابة." },
-                    { q: "حمام : هديل", opts: ["أ) ديك : صياح", "ب) نسر : زئير", "ج) شجر : خرير", "د) هواء : صهيل"], ans: 0, exp: "الهديل صوت الحمام والصياح صوت الديك." },
-                    {"exp":"الخوار صوت البقرة والثغاء صوت الخروف.","q":"بقرة : خوار","ans":0,"opts":["أ) خروف : ثغاء","ب) صقر : نعيق","ج) جمل : زئير","د) قط : صهيل"]},
-                    {"opts":["أ) كلب : نباح","ب) ماعز : صهيل","ج) نعامة : خوار","د) ثعلب : هديل"],"q":"قط : مواء","ans":0,"exp":"المواء صوت القط والنباح صوت الكلب."},
-                    {"q":"بومة : نعيق","exp":"العلاقة بين الكائن الحي وصوته الخاص به، والهدهد يرتبط بصوته المعروف.","ans":0,"opts":["أ) هدهد : هديل","ب) فيل : نهيق","ج) دجاجة : صهيل","د) تمساح : ثغاء"]},
-                    {"ans":0,"opts":["أ) ذئب : عواء","ب) عصفور : خوار","ج) حمار : زئير","د) بقرة : فحيح"],"exp":"النهيم صوت الفيل والعواء صوت الذئب.","q":"فيل : نهيم"},
-                    {"q":"صقر : صفير","exp":"الصفير من أصوات الطيور كالصقر والهديل صوت الحمامة.","opts":["أ) حمامة : هديل","ب) جمل : نباح","ج) خروف : زئير","د) أفعى : خوار"],"ans":0},
-                    {"exp":"الضباح صوت الثعلب والنباح صوت الكلب.","opts":["أ) كلب : نباح","ب) حصان : ثغاء","ج) غراب : خوار","د) ضفدع : صهيل"],"ans":0,"q":"ثعلب : ضباح"},
-                    {"opts":["أ) بطة : بطبطة","ب) أسد : نهيق","ج) ذئب : خوار","د) جمل : فحيح"],"q":"دجاجة : قرقرة","ans":0,"exp":"القرقرة صوت الدجاجة والبطبطة صوت البطة."},
-                    {"ans":0,"q":"نمر : زئير","opts":["أ) حمار : نهيق","ب) بقرة : ثغاء","ج) أفعى : هديل","د) عصفور : خوار"],"exp":"الزئير صوت النمر والنهيق صوت الحمار."},
-                    {"q":"غزال : سُعار","ans":0,"opts":["أ) ماعز : ثغاء","ب) كلب : صهيل","ج) نسر : خوار","د) ضفدع : زئير"],"exp":"السُعار صوت الغزال والثغاء صوت الماعز."},
-                    {"exp":"القهقهة صوت القرد والعواء صوت الذئب.","opts":["أ) ذئب : عواء","ب) حصان : خوار","ج) ديك : فحيح","د) أفعى : نهيق"],"ans":0,"q":"قرد : قهقهة"},
-                    {"exp":"الصرير صوت الخفاش والنباح صوت الكلب.","q":"خفاش : صرير","opts":["أ) كلب : نباح","ب) بقرة : صهيل","ج) غراب : ثغاء","د) حمار : هديل"],"ans":0},
-                    {"exp":"الخوار صوت العجل والثغاء صوت الجدي.","q":"عجل : خوار","ans":0,"opts":["أ) جدي : ثغاء","ب) صقر : نهيق","ج) أفعى : زئير","د) حمام : صهيل"]}
+                    { q: "حمام : هديل", opts: ["أ) ديك : صياح", "ب) نسر : زئير", "ج) شجر : خرير", "د) هواء : صهيل"], ans: 0, exp: "الهديل صوت الحمام والصياح صوت الديك." }
                 ]
             },
             r2: {
@@ -881,22 +982,7 @@ service cloud.firestore {
                     { q: "نار : حسيس", opts: ["أ) ريح : حفيف", "ب) رعد : قصف", "ج) جرس : رنين", "د) ثوب : حفيف"], ans: 1, exp: "الحسيس صوت اشتعال النار والقصف صوت الرعد." },
                     { q: "شجر : حفيف", opts: ["أ) ماء : خرير", "ب) سيف : صرير", "ج) باب : زئير", "د) هواء : نقيق"], ans: 0, exp: "الحفيف صوت أوراق الشجر والخرير صوت جريان الماء." },
                     { q: "رعد : قصف", opts: ["أ) مدفع : دوي", "ب) ثوب : فحيح", "ج) ريح : رغاء", "د) جرس : هديل"], ans: 0, exp: "القصف صوت الرعد والدوي صوت المدفع." },
-                    { q: "باب : صرير", opts: ["أ) قلم : صرير", "ب) خيل : خرير", "ج) جبل : جعجعة", "د) صحراء : طنين"], ans: 0, exp: "الصرير هو الصوت الصادر عن احتكاك الباب أو القلم." },
-                    {"q":"ريح : عواء","opts":["أ) بحر : هدر","ب) نار : نهيق","ج) قلم : خوار","د) حجر : صهيل"],"ans":0,"exp":"العواء صوت الريح القوية والهدر صوت البحر المتلاطم."},
-                    {"q":"نار : فرقع","opts":["أ) ورق : حفيف","ب) سحاب : ثغاء","ج) جدار : مواء","د) سيف : نباح"],"ans":0,"exp":"الفرقع صوت اشتعال النار والحفيف صوت احتكاك الورق."},
-                    {"q":"سيل : هدير","opts":["أ) نهر : خرير","ب) جبل : رغاء","ج) سماء : فحيح","د) غصن : زئير"],"ans":0,"exp":"الهدير صوت السيل الجارف والخرير صوت جريان النهر."},
-                    {"q":"قلم : صريف","opts":["أ) باب : قعقعة","ب) رعد : هديل","ج) شلال : صهيل","د) غيمة : طنين"],"ans":0,"exp":"الصريف صوت احتكاك القلم والقعقعة صوت اصطدام الأجسام الصلبة كالباب."},
-                    {"q":"سلاح : قعقعة","opts":["أ) درع : صلصلة","ب) ماء : نعيق","ج) هواء : نقيق","د) رمل : زئير"],"ans":0,"exp":"القعقعة صوت اصطكاك السلاح والصلصلة صوت رنين المعدن كالدرع."},
-                    {"q":"مطر : وقع","opts":["أ) أمواج : تلاطم","ب) جبال : ثغاء","ج) صخور : مواء","د) رياح : صهيل"],"ans":0,"exp":"الوقع صوت تساقط المطر والتلاطم صوت اصطدام الأمواج."},
-                    {"q":"جرس : رنين","opts":["أ) سلسلة : قعقعة","ب) شجر : رغاء","ج) سحاب : فحيح","د) نار : نهيق"],"ans":0,"exp":"الرنين صوت الجرس والقعقعة صوت حركة السلسلة."},
-                    {"q":"ثوب : حفيف","opts":["أ) جدول : خرير","ب) برق : زئير","ج) تراب : نباح","د) حديد : هديل"],"ans":0,"exp":"الحفيف صوت حركة الثوب والخرير صوت جريان الجدول."},
-                    {"q":"سفينة : صفير","opts":["أ) ريح : صفير","ب) بحر : خوار","ج) صخر : ثغاء","د) غصن : مواء"],"ans":0,"exp":"الصفير صوت من أصوات السفينة والريح."},
-                    {"q":"قوس : إنباض","opts":["أ) وتر : اهتزاز","ب) رعد : نعيق","ج) ماء : صهيل","د) جبل : نقيق"],"ans":0,"exp":"الإنباض صوت وتر القوس عند إرساله والاهتزاز حركة الوتر وصوته."},
-                    {"q":"شلال : هدر","opts":["أ) عاصفة : زمجرة","ب) ورق : رغاء","ج) سيف : فحيح","د) نار : نهيق"],"ans":0,"exp":"الهدر صوت سقوط الشلال والزمجرة صوت العاصفة الشديدة."},
-                    {"q":"رحى : دوي","opts":["أ) طاحونة : هدير","ب) شجر : نباح","ج) هواء : خوار","د) ثوب : صهيل"],"ans":0,"exp":"الدوي صوت دوران الرحى والهدير صوت الطاحونة."},
-                    {"q":"عاصفة : هبوب","opts":["أ) سيل : تدفق","ب) صخر : ثغاء","ج) جرس : مواء","د) قلم : هديل"],"ans":0,"exp":"الهبوب حركة العاصفة وصوتها والتدفق حركة السيل وجريانه."},
-                    {"q":"نهر : هدير","opts":["أ) بحيرة : تموج","ب) رعد : نعيق","ج) سيف : رغاء","د) باب : فحيح"],"ans":0,"exp":"الهدير صوت النهر الجاري والتموج حركة سطح البحيرة."},
-                    {"q":"صخر : ارتطام","opts":["أ) قطار : قعقعة","ب) ورق : صهيل","ج) ريح : نقيق","د) نار : خوار"],"ans":0,"exp":"الارتطام صوت اصطدام الصخر والقعقعة صوت حركة القطار على القضبان."}
+                    { q: "باب : صرير", opts: ["أ) قلم : صرير", "ب) خيل : خرير", "ج) جبل : جعجعة", "د) صحراء : طنين"], ans: 0, exp: "الصرير هو الصوت الصادر عن احتكاك الباب أو القلم." }
                 ]
             },
             r3: {
@@ -915,21 +1001,7 @@ service cloud.firestore {
                     { q: "صقر : وكر", opts: ["أ) حمامة : برج", "ب) حوت : شاطئ", "ج) كلب : وجار", "د) أسد : حظيرة"], ans: 0, exp: "الوكر مسكن الصقر والبرج مسكن الحمام." },
                     { q: "نمل : قرية", opts: ["أ) نحل : خلية", "ب) ضب : عرين", "ج) خيل : عش", "د) ثعلب : مبرك"], ans: 0, exp: "قرية النمل مأواه وخلية النحل مأواه." },
                     { q: "جمل : مبرك", opts: ["أ) ثور : حظيرة", "ب) إنسان : غابة", "ج) سمك : عش", "د) أرنب : عرين"], ans: 0, exp: "المبرك مكان إناخة الجمل والحظيرة للثور." },
-                    { q: "كلب : وجار", opts: ["أ) أسد : عرين", "ب) عصفور : مبرك", "ج) حصان : وكر", "د) نحل : جحر"], ans: 0, exp: "الوجار مسكن الكلب والعرين مسكن الأسد." },
-                    {"q":"طائر : عش","opts":["أ) أسد : جحر","ب) ذئب : وجار","ج) سمك : حظيرة","د) بعير : عرين"],"ans":1,"exp":"العش مسكن الطائر والوجار مسكن الذئب."},
-                    {"q":"أرنب : كناس","opts":["أ) نحل : زريبة","ب) حصان : وكر","ج) ضب : جحر","د) بقرة : عش"],"ans":2,"exp":"الكناس مأوى الأرنب والجحر مأوى الضب."},
-                    {"q":"خروف : حظيرة","opts":["أ) صقر : عرين","ب) فيل : وجار","ج) أفعى : جحر","د) دجاجة : مبرك"],"ans":2,"exp":"الحظيرة مأوى الخروف والجحر مأوى الأفعى."},
-                    {"q":"نمر : عرين","opts":["أ) دجاجة : قن","ب) سمك : زريبة","ج) ثعلب : عش","د) جمل : جحر"],"ans":0,"exp":"العرين مسكن النمر والقن مسكن الدجاجة."},
-                    {"q":"ثعلب : مكاء","opts":["أ) نحل : زريبة","ب) نسر : وكر","ج) خروف : عش","د) بقرة : جحر"],"ans":1,"exp":"المكاء جحر الثعلب والوكر مسكن النسر."},
-                    {"q":"ضبع : وجار","opts":["أ) سمك : حظيرة","ب) حمام : عش","ج) أفعى : إسطبل","د) جمل : قن"],"ans":1,"exp":"الوجار مسكن الضبع والعش مسكن الحمام."},
-                    {"q":"فأر : جحر","opts":["أ) حصان : عش","ب) ماعز : زريبة","ج) أسد : قن","د) طائر : مبرك"],"ans":1,"exp":"الجحر مسكن الفأر والزريبة مأوى الماعز."},
-                    {"q":"بومة : وكر","opts":["أ) ثور : عش","ب) صقر : برج","ج) أرنب : إسطبل","د) ذئب : قن"],"ans":1,"exp":"الوكر مسكن البومة والبرج مأوى الصقر."},
-                    {"q":"نعامة : أدحي","opts":["أ) بقرة : وكر","ب) دجاجة : خم","ج) ذئب : حظيرة","د) سمك : جحر"],"ans":1,"exp":"الأدحي موضع بيض النعامة ومأواها والخم مأوى الدجاجة."},
-                    {"q":"ماعز : صيرة","opts":["أ) نسر : جحر","ب) حصان : مربط","ج) أفعى : عش","د) أسد : زريبة"],"ans":1,"exp":"الصيرة حظيرة الماعز والمربط مأوى الحصان."},
-                    {"q":"دب : غار","opts":["أ) عصفور : جحر","ب) ثعلب : وجار","ج) خروف : وكر","د) جمل : حظيرة"],"ans":1,"exp":"الغار مأوى الدب والوجار مأوى الثعلب."},
-                    {"q":"حوت : محيط","opts":["أ) أرنب : بحر","ب) جمل : صحراء","ج) دجاجة : غابة","د) أسد : سماء"],"ans":1,"exp":"المحيط بيئة الحوت وموطنه والصحراء موطن الجمل."},
-                    {"q":"قنفذ : جحر","opts":["أ) حصان : وكر","ب) بومة : عشة","ج) بقرة : عش","د) ذئب : حظيرة"],"ans":1,"exp":"الجحر مأوى القنفذ والعشة مأوى البومة."},
-                    {"q":"عصفور : أيكة","opts":["أ) سمك : صحراء","ب) سنجاب : غابة","ج) ناقة : محيط","د) أفعى : سماء"],"ans":1,"exp":"الأيكة الشجر الملتف مأوى العصفور والغابة موطن السنجاب."}
+                    { q: "كلب : وجار", opts: ["أ) أسد : عرين", "ب) عصفور : مبرك", "ج) حصان : وكر", "د) نحل : جحر"], ans: 0, exp: "الوجار مسكن الكلب والعرين مسكن الأسد." }
                 ]
             },
             r4: {
@@ -948,37 +1020,7 @@ service cloud.firestore {
                     { q: "خياط : إبرة", opts: ["أ) نجار : منشار", "ب) مزارع : محصول", "ج) كاتبة : ورقة", "د) قاضي : حُكم"], ans: 0, exp: "الإبرة أداة الخياط والمنشار أداة النجار." },
                     { q: "فلاح : منجل", opts: ["أ) جراح : مشرط", "ب) سائق : وقود", "ج) مهندس : بناء", "د) شرطي : قانون"], ans: 0, exp: "المنجل أداة الفلاح والمشرط أداة الجراح." },
                     { q: "حلاق : موس", opts: ["أ) طباخ : سكين", "ب) معلم : مدرسة", "ج) رسام : لوحة", "د) بنّاء : طابوق"], ans: 0, exp: "الموس أداة الحلاق والسكين أداة الطباخ." },
-                    { q: "كاتب : قلم", opts: ["أ) مزارع : محراث", "ب) قاضي : محكمة", "ج) طبيب : مستشفى", "د) مهندس : خريطة"], ans: 0, exp: "القلم أداة الكاتب والمحراث أداة المزارع." },
-                    {"q":"نجار : منشار","exp":"المنشار أداة النجار والإبرة أداة الخياط.","opts":["أ) خياط : إبرة","ب) طبيب : عيادة","ج) معلم : فصل","د) تاجر : ربح"],"ans":0},
-                    {"ans":0,"opts":["أ) رسام : فرشاة","ب) طيار : مطار","ج) مزارع : حقل","د) صيدلي : دواء"],"q":"حداد : مطرقة","exp":"المطرقة أداة الحداد والفرشاة أداة الرسام."},
-                    {"opts":["أ) محارب : سيف","ب) سائق : طريق","ج) قاضٍ : عدالة","د) عالم : مختبر"],"q":"صياد : شبكة","ans":0,"exp":"الشبكة أداة الصياد والسيف أداة المحارب."},
-                    {"q":"طبيب : سماعة","exp":"السماعة أداة الطبيب والمنظار أداة الفلكي.","opts":["أ) فلكي : منظار","ب) جندي : معسكر","ج) مهندس : مشروع","د) خطيب : منبر"],"ans":0},
-                    {"exp":"المقص أداة الخياط والريشة أداة الخطاط.","q":"خياط : مقص","ans":0,"opts":["أ) خطاط : ريشة","ب) عامل : مصنع","ج) مدير : مكتب","د) حارس : بوابة"]},
-                    {"ans":0,"opts":["أ) حطّاب : فأس","ب) سبّاح : مسبح","ج) كاتب : رواية","د) بائع : متجر"],"q":"بنّاء : مسطرين","exp":"المسطرين أداة البنّاء والفأس أداة الحطّاب."},
-                    {"ans":0,"q":"مصور : كاميرا","opts":["أ) لحام : موقد","ب) بحار : ميناء","ج) طالب : مدرسة","د) شاعر : قصيدة"],"exp":"الكاميرا أداة المصور والموقد أداة اللحام."},
-                    {"q":"جندي : بندقية","exp":"البندقية أداة الجندي والأسطوانة أداة الغواص.","opts":["أ) غواص : أسطوانة","ب) قاضي : حكم","ج) مريض : مستشفى","د) مسافر : تذكرة"],"ans":0},
-                    {"exp":"المفك أداة الميكانيكي والفرن أداة الخباز.","opts":["أ) خباز : فرن","ب) مؤلف : مكتبة","ج) لاعب : ملعب","د) ضيف : مجلس"],"q":"ميكانيكي : مفك","ans":0},
-                    {"opts":["أ) كناس : مكنسة","ب) راعٍ : مرعى","ج) إمام : مسجد","د) محامٍ : قضية"],"ans":0,"q":"جزار : ساطور","exp":"الساطور أداة الجزار والمكنسة أداة الكناس."},
-                    {"opts":["أ) مسّاح : ميزان","ب) تلميذ : فصل","ج) متسابق : جائزة","د) زائر : حديقة"],"ans":0,"q":"صائغ : ملقاط","exp":"الملقاط أداة الصائغ والميزان أداة المسّاح."},
-                    {"exp":"الملقط أداة طبيب الأسنان والإزميل أداة النحّات.","opts":["أ) نحّات : إزميل","ب) قارئ : مكتبة","ج) فارس : سباق","د) مخترع : براءة"],"q":"طبيب أسنان : ملقط","ans":0},
-                    {"exp":"البوصلة أداة القبطان والفرجار أداة المهندس.","q":"قبطان : بوصلة","ans":0,"opts":["أ) مهندس : فرجار","ب) باحث : جامعة","ج) مزارع : محصول","د) شرطي : مخالفة"]},
-                    {"opts":["أ) دهان : أسطوانة","ب) مضيف : طائرة","ج) مدرب : فريق","د) صحفي : خبر"],"exp":"المفتاح أداة السباك والأسطوانة أداة الدهان.","ans":0,"q":"سباك : مفتاح"},
-                    {"ans":0,"q":"إسكافي : مخرز","exp":"المخرز أداة الإسكافي والمشط أداة الحلّاق.","opts":["أ) حلّاق : مشط","ب) متعلم : شهادة","ج) موظف : راتب","د) سائح : فندق"]},
-                    {"q":"حداد : سندان","ans":0,"exp":"السندان أداة أساسية للحداد والفأس أداة أساسية للفلاح.","opts":["أ) فلاح : فأس","ب) طبيب : مستشفى","ج) شاعر : ديوان","د) معلم : تربية"]},
-                    {"opts":["أ) فلكي : تلسكوب","ب) جندي : معركة","ج) تاجر : بضاعة","د) قاضي : عدل"],"ans":0,"exp":"المجهر أداة العالم والتلسكوب أداة الفلكي.","q":"عالم : مجهر"},
-                    {"ans":0,"opts":["أ) رسام : مرسمة","ب) سائق : مركبة","ج) كاتب : رواية","د) طيار : سماء"],"q":"مصور : عدسة","exp":"العدسة أداة المصور والمرسمة أداة الرسام."},
-                    {"ans":0,"q":"خياط : مكوك","opts":["أ) حائك : نول","ب) مزارع : حديقة","ج) مهندس : مبنى","د) خطيب : مسجد"],"exp":"المكوك أداة الخياط والنول أداة الحائك."},
-                    {"q":"جندي : درع","exp":"الدرع أداة حماية للجندي والقناع أداة حماية للحّام.","ans":0,"opts":["أ) لحّام : قناع","ب) بحار : شاطئ","ج) طالب : مقعد","د) بائع : سلعة"]},
-                    {"opts":["أ) مطرب : عود","ب) لاعب : هدف","ج) ضيف : مجلس","د) قارئ : صفحة"],"ans":0,"exp":"اللاقط أداة المذيع والعود أداة المطرب.","q":"مذيع : لاقط"},
-                    {"ans":0,"opts":["أ) طاهٍ : مغرفة","ب) سبّاح : مسبح","ج) مسافر : حقيبة","د) حارس : بوابة"],"q":"بستاني : مقص","exp":"المقص أداة البستاني والمغرفة أداة الطاهي."},
-                    {"ans":0,"q":"نجار : مثقاب","exp":"المثقاب أداة النجار والمخرطة أداة الخراط.","opts":["أ) خراط : مخرطة","ب) مريض : علاج","ج) مدير : إدارة","د) مؤلف : كتاب"]},
-                    {"q":"صياد : سنارة","exp":"السنارة أداة الصياد والمنظار أداة القناص.","opts":["أ) قناص : منظار","ب) إمام : محراب","ج) عامل : ورشة","د) تلميذ : مدرسة"],"ans":0},
-                    {"exp":"المقياس أداة الطبيب والشريط أداة المسّاح.","opts":["أ) مسّاح : شريط","ب) فنان : مسرح","ج) سجين : زنزانة","د) زائر : متحف"],"ans":0,"q":"طبيب : مقياس"},
-                    {"q":"خباز : مرقاق","exp":"المرقاق أداة الخباز والإزميل أداة النقّاش.","opts":["أ) نقّاش : إزميل","ب) متسابق : مضمار","ج) صحفي : جريدة","د) محامٍ : محكمة"],"ans":0},
-                    {"exp":"الرافعة أداة الميكانيكي والميزان أداة البنّاء.","q":"ميكانيكي : رافعة","opts":["أ) بنّاء : ميزان","ب) شرطي : مرور","ج) صيدلي : وصفة","د) سائح : معلم"],"ans":0},
-                    {"ans":0,"opts":["أ) حاصد : محش","ب) غواص : أعماق","ج) قبطان : سفينة","د) موظف : مكتب"],"q":"حطّاب : منشار","exp":"المنشار أداة الحطّاب والمحش أداة الحاصد."},
-                    {"ans":0,"opts":["أ) دهان : دلو","ب) فارس : جواد","ج) راعٍ : قطيع","د) مدرب : خطة"],"q":"خطاط : محبرة","exp":"المحبرة أداة الخطاط والدلو أداة الدهان."},
-                    {"q":"ساعاتي : ملقط","exp":"الملقط أداة الساعاتي والمكبر أداة الجواهري.","opts":["أ) جواهري : مكبر","ب) مضيف : رحلة","ج) عالم : نظرية","د) قارئ : رواية"],"ans":0}
+                    { q: "كاتب : قلم", opts: ["أ) مزارع : محراث", "ب) قاضي : محكمة", "ج) طبيب : مستشفى", "د) مهندس : خريطة"], ans: 0, exp: "القلم أداة الكاتب والمحراث أداة المزارع." }
                 ]
             },
             r5: {
@@ -1676,6 +1718,10 @@ service cloud.firestore {
         let readingData = JSON.parse(JSON.stringify(baseReadingData));
         let oddData = JSON.parse(JSON.stringify(baseOddData));
         let relationTypeData = JSON.parse(JSON.stringify(baseRelationTypeData));
+        let cloudQuestionOverrides = {};
+        let studentQuestionReports = [];
+        let activeReportPayload = null;
+        let activeEditPayload = null;
 
         let currentActiveRelId = null;
         let correctQuestionsSet = new Set();
@@ -1737,6 +1783,9 @@ service cloud.firestore {
             relationTypeData = JSON.parse(JSON.stringify(baseRelationTypeData));
 
             if (cloudData) {
+                cloudQuestionOverrides = (cloudData.overrides && typeof cloudData.overrides === 'object') ? cloudData.overrides : {};
+                studentQuestionReports = Array.isArray(cloudData.reports) ? cloudData.reports : [];
+
                 if (cloudData.relations) {
                     Object.keys(cloudData.relations).forEach(rKey => {
                         if (realRelationsData[rKey] && Array.isArray(cloudData.relations[rKey])) {
@@ -1793,26 +1842,283 @@ service cloud.firestore {
                         }
                     });
                 }
+
+                // تطبيق التعديلات المحفوظة من المسؤول على الأسئلة
+                applyOverridesToAllData();
             }
 
             randomizeAllQuestionsAndOptions();
             recalculateTotalQuestions();
+            updateAdminReportsUI();
             loadModalContent();
             if (currentActiveRelId && !document.getElementById('relation-quiz-modal').classList.contains('hidden')) {
                 renderRelationQuestionsList(currentActiveRelId);
             }
         };
 
-        // ==================== نظام قسم «أخطائي» ====================
-        function recordMistake(mistakeObj) {
-            mistakesMap.set(mistakeObj.key, {
-                ...mistakeObj,
-                resolved: false,
-                timestamp: Date.now()
+        function applyOverridesToAllData() {
+            if (!cloudQuestionOverrides || typeof cloudQuestionOverrides !== 'object') return;
+            Object.keys(realRelationsData).forEach(rKey => {
+                realRelationsData[rKey].questions = realRelationsData[rKey].questions.map(qObj => {
+                    const key = getStableQuestionKey(rKey, qObj.q);
+                    if (cloudQuestionOverrides[key]) {
+                        return { ...qObj, ...cloudQuestionOverrides[key], q: cloudQuestionOverrides[key].text || qObj.q };
+                    }
+                    return qObj;
+                });
             });
-            updateMistakesUI();
-            if (window.cloudStorage && window.cloudStorage.saveUserProgress) {
-                window.cloudStorage.saveUserProgress();
+            completionData = completionData.map(item => {
+                const key = getStableQuestionKey('comp', item.text);
+                return cloudQuestionOverrides[key] ? { ...item, ...cloudQuestionOverrides[key] } : item;
+            });
+            contextData = contextData.map(item => {
+                const key = getStableQuestionKey('ctx', item.text);
+                return cloudQuestionOverrides[key] ? { ...item, ...cloudQuestionOverrides[key] } : item;
+            });
+            readingData = readingData.map(item => {
+                const key = getStableQuestionKey('read', item.text);
+                return cloudQuestionOverrides[key] ? { ...item, ...cloudQuestionOverrides[key] } : item;
+            });
+            oddData = oddData.map(item => {
+                const key = getStableQuestionKey('odd', item.text);
+                return cloudQuestionOverrides[key] ? { ...item, ...cloudQuestionOverrides[key] } : item;
+            });
+            relationTypeData = relationTypeData.map(item => {
+                const key = getStableQuestionKey('rt', `الكلمة الرئيسية: [ ${item.word} ]`);
+                if (cloudQuestionOverrides[key]) {
+                    const ov = cloudQuestionOverrides[key];
+                    return { ...item, word: ov.word || ov.text || item.word, opts: ov.opts || item.opts, ans: typeof ov.ans === 'number' ? ov.ans : item.ans, exp: ov.exp || item.exp };
+                }
+                return item;
+            });
+        }
+
+        // ==================== نظام التعديل المباشر للأسئلة وبلاغات الطلاب ====================
+        function getQuestionActionToolbarHTML(targetType, relId, qIndex, stableKey, sectionTitle, qDisplayText) {
+            const safeTitle = encodeURIComponent(sectionTitle);
+            const safeText = encodeURIComponent(qDisplayText);
+            const editBtn = isAdminLoggedIn
+                ? `<button type="button" onclick="openEditQuestionModal('${targetType}', '${relId}', ${qIndex}, '${stableKey}', decodeURIComponent('${safeTitle}'))" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-400 px-2.5 py-1 rounded-lg text-[11px] font-black transition flex items-center gap-1">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>تعديل السؤال ✏️</span>
+                   </button>`
+                : '';
+
+            return `
+            <div class="pt-2 mt-2 border-t border-slate-200/80 flex flex-wrap justify-between items-center gap-2">
+                <button type="button" onclick="openReportQuestionModal('${targetType}', '${relId}', ${qIndex}, '${stableKey}', decodeURIComponent('${safeTitle}'), decodeURIComponent('${safeText}'))" class="text-[11px] font-bold text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                    <i class="fa-solid fa-flag"></i>
+                    <span>طلب مراجعة / تبليغ عن خطأ 🚩</span>
+                </button>
+                ${editBtn}
+            </div>`;
+        }
+
+        function openReportQuestionModal(targetType, relId, qIndex, stableKey, sectionTitle, qDisplayText) {
+            playSound('click');
+            activeReportPayload = { targetType, relId, qIndex, stableKey, sectionTitle, qDisplayText };
+            const prev = document.getElementById('report-q-preview');
+            if (prev) prev.innerText = `[${sectionTitle}]\n${qDisplayText}`;
+            const noteEl = document.getElementById('report-student-note');
+            if (noteEl) noteEl.value = '';
+            const msgEl = document.getElementById('report-status-msg');
+            if (msgEl) msgEl.classList.add('hidden');
+            openModal('modal-report-question');
+        }
+
+        async function submitStudentQuestionReport() {
+            if (!activeReportPayload) return;
+            const note = (document.getElementById('report-student-note')?.value || '').trim();
+            const studentName = (document.getElementById('report-student-name')?.value || '').trim() || 'طالب';
+            const msgEl = document.getElementById('report-status-msg');
+
+            if (!note) {
+                if (msgEl) {
+                    msgEl.className = "text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-900 border border-rose-300";
+                    msgEl.innerText = "⚠️ يرجى كتابة ملاحظتك أو الخطأ الذي لاحظته قبل الإرسال.";
+                    msgEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            const reportObj = {
+                id: 'rep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                ...activeReportPayload,
+                studentName,
+                note,
+                status: 'open',
+                createdAt: new Date().toISOString()
+            };
+
+            if (window.cloudStorage && window.cloudStorage.addQuestionReport) {
+                await window.cloudStorage.addQuestionReport(reportObj);
+            } else {
+                studentQuestionReports.unshift(reportObj);
+                updateAdminReportsUI();
+            }
+
+            playSound('correct');
+            if (msgEl) {
+                msgEl.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300";
+                msgEl.innerText = "✅ تم إرسال طلب المراجعة للأستاذ بنجاح! شكراً لحرصك.";
+                msgEl.classList.remove('hidden');
+            }
+            setTimeout(() => closeModal('modal-report-question'), 1100);
+        }
+
+        function getQuestionObjectByRef(targetType, relId, qIndex) {
+            if (targetType === 'relation' && relId && realRelationsData[relId]) {
+                return realRelationsData[relId].questions[qIndex] || null;
+            }
+            if (targetType === 'completion') return completionData[qIndex] || null;
+            if (targetType === 'context') return contextData[qIndex] || null;
+            if (targetType === 'reading') return readingData[qIndex] || null;
+            if (targetType === 'odd') return oddData[qIndex] || null;
+            if (targetType === 'relationType') return relationTypeData[qIndex] || null;
+            return null;
+        }
+
+        function openEditQuestionModal(targetType, relId, qIndex, stableKey, sectionTitle) {
+            if (!isAdminLoggedIn) return;
+            playSound('click');
+            const qObj = getQuestionObjectByRef(targetType, relId, qIndex);
+            if (!qObj) return;
+
+            activeEditPayload = { targetType, relId, qIndex, stableKey, sectionTitle };
+            document.getElementById('edit-q-section-label').innerText = sectionTitle;
+            document.getElementById('edit-q-text').value = qObj.q || qObj.text || qObj.word || '';
+            document.getElementById('edit-q-opt0').value = (qObj.opts && qObj.opts[0]) || '';
+            document.getElementById('edit-q-opt1').value = (qObj.opts && qObj.opts[1]) || '';
+            document.getElementById('edit-q-opt2').value = (qObj.opts && qObj.opts[2]) || '';
+            document.getElementById('edit-q-opt3').value = (qObj.opts && qObj.opts[3]) || '';
+            document.getElementById('edit-q-ans').value = String(qObj.ans ?? 0);
+            document.getElementById('edit-q-exp').value = qObj.exp || '';
+            const msgEl = document.getElementById('edit-q-status-msg');
+            if (msgEl) msgEl.classList.add('hidden');
+            openModal('modal-edit-question');
+        }
+
+        async function saveEditedQuestion() {
+            if (!activeEditPayload || !isAdminLoggedIn) return;
+            const { targetType, relId, qIndex, stableKey } = activeEditPayload;
+            const newText = document.getElementById('edit-q-text').value.trim();
+            const opts = [
+                document.getElementById('edit-q-opt0').value.trim(),
+                document.getElementById('edit-q-opt1').value.trim(),
+                document.getElementById('edit-q-opt2').value.trim(),
+                document.getElementById('edit-q-opt3').value.trim()
+            ];
+            const ans = parseInt(document.getElementById('edit-q-ans').value, 10);
+            const exp = document.getElementById('edit-q-exp').value.trim();
+            const msgEl = document.getElementById('edit-q-status-msg');
+
+            if (!newText || opts.some(o => !o)) {
+                if (msgEl) {
+                    msgEl.className = "text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-900 border border-rose-300";
+                    msgEl.innerText = "⚠️ يرجى تعبئة نص السؤال وجميع الخيارات الأربعة.";
+                    msgEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            const overridePayload = { text: newText, opts, ans, exp };
+            if (targetType === 'relationType') overridePayload.word = newText;
+
+            if (window.cloudStorage && window.cloudStorage.saveQuestionOverride) {
+                await window.cloudStorage.saveQuestionOverride(stableKey, overridePayload);
+            } else {
+                cloudQuestionOverrides[stableKey] = overridePayload;
+                const qObj = getQuestionObjectByRef(targetType, relId, qIndex);
+                if (qObj) {
+                    if (targetType === 'relation') qObj.q = newText;
+                    else if (targetType === 'relationType') qObj.word = newText;
+                    else qObj.text = newText;
+                    qObj.opts = opts;
+                    qObj.ans = ans;
+                    qObj.exp = exp;
+                }
+                loadModalContent();
+                if (targetType === 'relation' && relId) renderRelationQuestionsList(relId);
+            }
+
+            playSound('correct');
+            if (msgEl) {
+                msgEl.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300";
+                msgEl.innerText = "✅ تم حفظ تعديل السؤال وتحديثه في السحابة فوراً!";
+                msgEl.classList.remove('hidden');
+            }
+            setTimeout(() => closeModal('modal-edit-question'), 900);
+        }
+
+        function updateAdminReportsUI() {
+            const btn = document.getElementById('admin-reports-btn');
+            const badge = document.getElementById('admin-reports-badge');
+            const listEl = document.getElementById('admin-reports-list');
+            const openReports = studentQuestionReports.filter(r => r.status !== 'resolved');
+
+            if (btn) {
+                if (isAdminLoggedIn) btn.classList.remove('hidden');
+                else btn.classList.add('hidden');
+            }
+            if (badge) badge.innerText = openReports.length;
+            if (!listEl) return;
+
+            if (studentQuestionReports.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 text-xs font-bold text-slate-500">لا توجد طلبات مراجعة أو بلاغات من الطلاب حالياً ✨</div>`;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            studentQuestionReports.forEach(rep => {
+                const isResolved = rep.status === 'resolved';
+                const card = `
+                <div class="p-4 rounded-2xl border-2 ${isResolved ? 'bg-slate-50 border-slate-200 opacity-75' : 'bg-rose-50/50 border-rose-300'} space-y-2.5">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span class="bg-rose-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full">${rep.sectionTitle}</span>
+                        <span class="text-[11px] font-bold text-slate-500">بواسطة: <strong>${rep.studentName}</strong></span>
+                    </div>
+                    <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-900 whitespace-pre-line">${rep.qDisplayText}</div>
+                    <div class="bg-amber-50 border border-amber-300 p-2.5 rounded-xl text-xs font-bold text-amber-950">
+                        <strong>ملاحظة الطالب:</strong> ${rep.note}
+                    </div>
+                    <div class="flex flex-wrap justify-end gap-2 pt-1">
+                        <button onclick="openEditFromReport('${rep.id}')" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-3 py-1.5 rounded-xl text-xs transition">تعديل السؤال مباشرة ✏️</button>
+                        ${!isResolved ? `<button onclick="resolveQuestionReport('${rep.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3 py-1.5 rounded-xl text-xs transition">تمت المراجعة ✅</button>` : `<span class="text-xs font-black text-emerald-700 px-2 py-1">تمت المراجعة ✅</span>`}
+                    </div>
+                </div>`;
+                listEl.innerHTML += card;
+            });
+        }
+
+        function openEditFromReport(reportId) {
+            const rep = studentQuestionReports.find(r => r.id === reportId);
+            if (!rep) return;
+            let foundIdx = -1;
+            if (rep.targetType === 'relation' && rep.relId && realRelationsData[rep.relId]) {
+                foundIdx = realRelationsData[rep.relId].questions.findIndex(q => getStableQuestionKey(rep.relId, q.q) === rep.stableKey);
+            } else if (rep.targetType === 'completion') {
+                foundIdx = completionData.findIndex(q => getStableQuestionKey('comp', q.text) === rep.stableKey);
+            } else if (rep.targetType === 'context') {
+                foundIdx = contextData.findIndex(q => getStableQuestionKey('ctx', q.text) === rep.stableKey);
+            } else if (rep.targetType === 'reading') {
+                foundIdx = readingData.findIndex(q => getStableQuestionKey('read', q.text) === rep.stableKey);
+            } else if (rep.targetType === 'odd') {
+                foundIdx = oddData.findIndex(q => getStableQuestionKey('odd', q.text) === rep.stableKey);
+            } else if (rep.targetType === 'relationType') {
+                foundIdx = relationTypeData.findIndex(q => getStableQuestionKey('rt', `الكلمة الرئيسية: [ ${q.word} ]`) === rep.stableKey);
+            }
+            if (foundIdx === -1) foundIdx = rep.qIndex;
+            closeModal('modal-admin-reports');
+            openEditQuestionModal(rep.targetType, rep.relId, foundIdx, rep.stableKey, rep.sectionTitle);
+        }
+
+        async function resolveQuestionReport(reportId) {
+            if (window.cloudStorage && window.cloudStorage.resolveReport) {
+                await window.cloudStorage.resolveReport(reportId);
+            } else {
+                const rep = studentQuestionReports.find(r => r.id === reportId);
+                if (rep) rep.status = 'resolved';
+                updateAdminReportsUI();
             }
         }
 
@@ -2242,6 +2548,7 @@ service cloud.firestore {
             if (isStudentView) {
                 isAdminLoggedIn = false;
                 if (btn) btn.classList.add('hidden');
+                updateAdminReportsUI();
                 renderAllAdminPanels();
                 return;
             }
@@ -2251,6 +2558,7 @@ service cloud.firestore {
             }
             if (icon) icon.className = "fa-solid fa-user-shield";
             if (label) label.innerText = "وضع المسؤول (رابطي)";
+            updateAdminReportsUI();
             renderAllAdminPanels();
         }
 
@@ -2648,6 +2956,8 @@ service cloud.firestore {
             body.innerHTML = '';
 
             rel.questions.forEach((qObj, qIdx) => {
+                const stableKey = getStableQuestionKey(relId, qObj.q);
+                const toolbar = getQuestionActionToolbarHTML('relation', relId, qIdx, stableKey, `التناظر اللفظي • ${rel.name}`, qObj.q);
                 let qHtml = `<div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" id="relq-${relId}-${qIdx}">
                     <div class="flex justify-between items-center">
                         <span class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">سؤال ${qIdx + 1} من ${rel.questions.length}</span>
@@ -2663,6 +2973,7 @@ service cloud.firestore {
 
                 qHtml += `</div>
                     <div id="rel-exp-${relId}-${qIdx}" class="hidden p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>
+                    ${toolbar}
                 </div>`;
                 body.innerHTML += qHtml;
             });
@@ -2755,6 +3066,8 @@ service cloud.firestore {
             const compContainer = document.getElementById('completion-questions');
             compContainer.innerHTML = '';
             completionData.forEach((item, idx) => {
+                const stableKey = getStableQuestionKey('comp', item.text);
+                const toolbar = getQuestionActionToolbarHTML('completion', '', idx, stableKey, 'إكمال الجمل', item.text);
                 let html = `<div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5" id="comp-${item.id}">
                     <div class="flex justify-between items-center"><span class="bg-purple-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">سؤال ${idx+1} من ${completionData.length}</span></div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-800 text-xs leading-relaxed">"${item.text}"</div>
@@ -2762,13 +3075,15 @@ service cloud.firestore {
                 item.opts.forEach((opt, optIdx) => {
                     html += `<button onclick="checkGeneralAnswer('comp-${item.id}', 'إكمال الجمل', ${optIdx}, ${item.ans}, this)" class="gen-opt-btn bg-white hover:border-purple-500 p-2 rounded-lg text-right font-bold border border-slate-200 text-xs transition">${opt}</button>`;
                 });
-                html += `</div><div id="exp-comp-${item.id}" class="hidden border p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div></div>`;
+                html += `</div><div id="exp-comp-${item.id}" class="hidden border p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>${toolbar}</div>`;
                 compContainer.innerHTML += html;
             });
 
             const ctxContainer = document.getElementById('context-questions');
             ctxContainer.innerHTML = '';
             contextData.forEach((item, idx) => {
+                const stableKey = getStableQuestionKey('ctx', item.text);
+                const toolbar = getQuestionActionToolbarHTML('context', '', idx, stableKey, 'الخطأ السياقي', item.text);
                 let html = `<div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5" id="ctx-${item.id}">
                     <div class="flex justify-between items-center"><span class="bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">سؤال ${idx+1} من ${contextData.length}</span></div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-800 text-xs leading-relaxed">"${item.text}"</div>
@@ -2776,13 +3091,15 @@ service cloud.firestore {
                 item.opts.forEach((opt, optIdx) => {
                     html += `<button onclick="checkGeneralAnswer('ctx-${item.id}', 'الخطأ السياقي', ${optIdx}, ${item.ans}, this)" class="gen-opt-btn bg-white hover:border-red-500 p-2 rounded-lg text-center font-bold border border-slate-200 text-xs transition">${opt}</button>`;
                 });
-                html += `</div><div id="exp-ctx-${item.id}" class="hidden border p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div></div>`;
+                html += `</div><div id="exp-ctx-${item.id}" class="hidden border p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>${toolbar}</div>`;
                 ctxContainer.innerHTML += html;
             });
 
             const readContainer = document.getElementById('reading-questions');
             readContainer.innerHTML = '';
             readingData.forEach((item, idx) => {
+                const stableKey = getStableQuestionKey('read', item.text);
+                const toolbar = getQuestionActionToolbarHTML('reading', '', idx, stableKey, 'استيعاب المقروء', item.text);
                 let html = `<div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5" id="read-${item.id}">
                     <div class="flex justify-between items-center"><span class="bg-amber-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">سؤال الاستيعاب ${idx+1} من ${readingData.length}</span></div>
                     <div class="bg-white p-3 rounded-lg border border-slate-200 font-extrabold text-slate-800 text-xs leading-relaxed whitespace-pre-line">${item.text}</div>
@@ -2790,13 +3107,15 @@ service cloud.firestore {
                 item.opts.forEach((opt, optIdx) => {
                     html += `<button onclick="checkGeneralAnswer('read-${item.id}', 'استيعاب المقروء', ${optIdx}, ${item.ans}, this)" class="gen-opt-btn bg-white hover:border-amber-500 p-2 rounded-lg text-right font-bold border border-slate-200 text-xs transition">${opt}</button>`;
                 });
-                html += `</div><div id="exp-read-${item.id}" class="hidden border p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div></div>`;
+                html += `</div><div id="exp-read-${item.id}" class="hidden border p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>${toolbar}</div>`;
                 readContainer.innerHTML += html;
             });
 
             const oddContainer = document.getElementById('odd-questions');
             oddContainer.innerHTML = '';
             oddData.forEach((item, idx) => {
+                const stableKey = getStableQuestionKey('odd', item.text);
+                const toolbar = getQuestionActionToolbarHTML('odd', '', idx, stableKey, 'المفردة الشاذة', item.text);
                 let html = `<div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5" id="odd-${item.id}">
                     <div class="flex justify-between items-center"><span class="bg-teal-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">سؤال ${idx+1} من ${oddData.length}</span></div>
                     <div class="bg-white p-2.5 rounded-lg border border-slate-200 font-extrabold text-slate-800 text-xs">${item.text}</div>
@@ -2804,21 +3123,24 @@ service cloud.firestore {
                 item.opts.forEach((opt, optIdx) => {
                     html += `<button onclick="checkGeneralAnswer('odd-${item.id}', 'المفردة الشاذة', ${optIdx}, ${item.ans}, this)" class="gen-opt-btn bg-white hover:border-teal-500 p-2 rounded-lg text-center font-bold border border-slate-200 text-xs transition">${opt}</button>`;
                 });
-                html += `</div><div id="exp-odd-${item.id}" class="hidden border p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div></div>`;
+                html += `</div><div id="exp-odd-${item.id}" class="hidden border p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>${toolbar}</div>`;
                 oddContainer.innerHTML += html;
             });
 
             const rtContainer = document.getElementById('relation-type-questions');
             rtContainer.innerHTML = '';
             relationTypeData.forEach((item, idx) => {
+                const qLabel = `الكلمة الرئيسية: [ ${item.word} ]`;
+                const stableKey = getStableQuestionKey('rt', qLabel);
+                const toolbar = getQuestionActionToolbarHTML('relationType', '', idx, stableKey, 'الارتباط اللفظي', qLabel);
                 let html = `<div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5" id="rt-${item.id}">
                     <div class="flex justify-between items-center"><span class="bg-purple-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">سؤال ارتباط ${idx+1} من ${relationTypeData.length}</span></div>
-                    <div class="bg-white p-3 rounded-lg border border-slate-200 text-center font-black text-purple-900 text-sm">الكلمة الرئيسية: [ ${item.word} ]</div>
+                    <div class="bg-white p-3 rounded-lg border border-slate-200 text-center font-black text-purple-900 text-sm">${qLabel}</div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">`;
                 item.opts.forEach((opt, optIdx) => {
                     html += `<button onclick="checkGeneralAnswer('rt-${item.id}', 'الارتباط اللفظي', ${optIdx}, ${item.ans}, this)" class="gen-opt-btn bg-white hover:border-purple-500 p-2 rounded-lg text-center font-bold border border-slate-200 text-xs transition">${opt}</button>`;
                 });
-                html += `</div><div id="exp-rt-${item.id}" class="hidden border p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div></div>`;
+                html += `</div><div id="exp-rt-${item.id}" class="hidden border p-2.5 rounded-lg text-xs font-bold leading-relaxed"></div>${toolbar}</div>`;
                 rtContainer.innerHTML += html;
             });
         }
@@ -3064,7 +3386,9 @@ service cloud.firestore {
                         context: Array.isArray(data.context) ? data.context : [],
                         reading: Array.isArray(data.reading) ? data.reading : [],
                         odd: Array.isArray(data.odd) ? data.odd : [],
-                        relationType: Array.isArray(data.relationType) ? data.relationType : []
+                        relationType: Array.isArray(data.relationType) ? data.relationType : [],
+                        overrides: (data.overrides && typeof data.overrides === 'object') ? data.overrides : {},
+                        reports: Array.isArray(data.reports) ? data.reports : []
                     };
                     writeFallbackCloudData(latestCloudQuestions);
                 }
@@ -3137,6 +3461,8 @@ service cloud.firestore {
                         reading: Array.isArray(current.reading) ? [...current.reading] : [],
                         odd: Array.isArray(current.odd) ? [...current.odd] : [],
                         relationType: Array.isArray(current.relationType) ? [...current.relationType] : [],
+                        overrides: (current.overrides && typeof current.overrides === 'object') ? { ...current.overrides } : {},
+                        reports: Array.isArray(current.reports) ? [...current.reports] : [],
                         updatedAt: new Date().toISOString()
                     };
 
@@ -3174,6 +3500,50 @@ service cloud.firestore {
                             window.applyCloudQuestionsSnapshot(updated);
                         }
                         activateFallbackCloudMode('تم الحفظ في الوضع السحابي البديل بنجاح.');
+                    }
+                },
+                async saveQuestionOverride(stableKey, overridePayload) {
+                    const current = readFallbackCloudData();
+                    const updated = {
+                        ...current,
+                        overrides: { ...(current.overrides || {}), [stableKey]: overridePayload },
+                        updatedAt: new Date().toISOString()
+                    };
+                    writeFallbackCloudData(updated);
+                    if (typeof window.applyCloudQuestionsSnapshot === 'function') {
+                        window.applyCloudQuestionsSnapshot(updated);
+                    }
+                    if (!firestoreDenied) {
+                        try { await setDoc(publicQuestionsDocRef, updated); } catch (_) {}
+                    }
+                },
+                async addQuestionReport(reportObj) {
+                    const current = readFallbackCloudData();
+                    const updated = {
+                        ...current,
+                        reports: [reportObj, ...(Array.isArray(current.reports) ? current.reports : [])],
+                        updatedAt: new Date().toISOString()
+                    };
+                    writeFallbackCloudData(updated);
+                    if (typeof window.applyCloudQuestionsSnapshot === 'function') {
+                        window.applyCloudQuestionsSnapshot(updated);
+                    }
+                    if (!firestoreDenied) {
+                        try { await setDoc(publicQuestionsDocRef, updated); } catch (_) {}
+                    }
+                },
+                async resolveReport(reportId) {
+                    const current = readFallbackCloudData();
+                    const updatedReports = (Array.isArray(current.reports) ? current.reports : []).map(r =>
+                        r.id === reportId ? { ...r, status: 'resolved' } : r
+                    );
+                    const updated = { ...current, reports: updatedReports, updatedAt: new Date().toISOString() };
+                    writeFallbackCloudData(updated);
+                    if (typeof window.applyCloudQuestionsSnapshot === 'function') {
+                        window.applyCloudQuestionsSnapshot(updated);
+                    }
+                    if (!firestoreDenied) {
+                        try { await setDoc(publicQuestionsDocRef, updated); } catch (_) {}
                     }
                 },
                 async saveUserProgress() {
