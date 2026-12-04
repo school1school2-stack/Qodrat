@@ -4437,7 +4437,11 @@ ${jsonStr}
         }
 
         function openModal(id) {
+            if (!relationModelsMap || Object.keys(relationModelsMap).length === 0) {
+                rebuildModelsHierarchyFromCloud(window.latestCloudDocSnapshot || {});
+            }
             shuffleSectionOnOpen(id);
+            renderAllAdminPanels();
             const el = document.getElementById(id);
             if (el) { el.classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
         }
@@ -4588,15 +4592,14 @@ ${jsonStr}
 
                 item.opts.forEach((opt, oIdx) => {
                     const btn = document.createElement('button');
-        function openModal(id) {
-            if (!relationModelsMap || Object.keys(relationModelsMap).length === 0) {
-                rebuildModelsHierarchyFromCloud(window.latestCloudDocSnapshot || {});
-            }
-            shuffleSectionOnOpen(id);
-            renderAllAdminPanels();
-            const el = document.getElementById(id);
-            if (el) { el.classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
-        }
+                    if (correctQuestionsSet.has(qKey) && oIdx === item.ans) {
+                        btn.className = 'text-right p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-black text-xs flex items-center justify-between';
+                        btn.innerHTML = `<span>${opt}</span><span class="icon"><i class="fa-solid fa-circle-check text-emerald-600"></i></span>`;
+                        optsBox.classList.add('answered');
+                    } else {
+                        btn.className = 'text-right p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 hover:border-blue-400 font-bold text-xs transition flex items-center justify-between';
+                        btn.innerHTML = `<span>${opt}</span><span class="icon"></span>`;
+                    }
 
                     btn.onclick = () => {
                         if (optsBox.classList.contains('answered')) return;
@@ -4657,36 +4660,44 @@ ${jsonStr}
         }
 
         function startRelQuizView() {
-            document.getElementById('rel-intro-card').classList.add('hidden');
-            document.getElementById('rel-modal-body').classList.remove('hidden');
-            const tabsBox = document.getElementById('models-tabs-relation');
-            if (tabsBox) tabsBox.classList.remove('hidden');
-            const adminBox = document.getElementById('admin-box-relation');
-            if (adminBox && isAdminLoggedIn()) {
-                adminBox.classList.remove('hidden');
-            }
+            const introCard = document.getElementById('rel-intro-card');
+            const body = document.getElementById('rel-modal-body');
+            if (introCard) introCard.classList.add('hidden');
+            if (body) body.classList.remove('hidden');
         }
 
         function closeRelationQuiz() {
+            const modal = document.getElementById('relation-quiz-modal');
+            if (modal) modal.classList.add('hidden');
             currentActiveRelId = null;
-            document.getElementById('relation-quiz-modal').classList.add('hidden');
         }
 
-        function renderQuestions(containerId, dataList, sectionLabel, prefix, modelMeta = null) {
+        function renderQuestions(containerId, list, sectionLabel, prefix, modelMeta = null) {
             const container = document.getElementById(containerId);
             if (!container) return;
             container.innerHTML = '';
-            dataList.forEach((item, index) => {
-                const rawMain = item.text || item.word || '';
-                const hashBase = (prefix === 'odd' || prefix === 'rt') ? (rawMain + JSON.stringify(item.opts)) : rawMain;
-                const qKey = getStableQuestionKey(prefix, hashBase);
-                const displayTxt = item.text ? item.text : `الكلمة: [${item.word}] - اختر الأكثر ارتباطاً بها:`;
+
+            if (!Array.isArray(list) || list.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center text-xs font-bold text-slate-500">
+                        لا توجد أسئلة في هذا النموذج حالياً.
+                    </div>
+                `;
+                return;
+            }
+
+            list.forEach((item, idx) => {
+                const displayTxt = item.q || item.text || (item.word ? `الكلمة الرئيسية: [${item.word}]` : '');
+                const rawHashInput = (prefix === 'odd' || prefix === 'rt')
+                    ? ((item.text || item.word || '') + JSON.stringify(item.opts || []))
+                    : (item.q || item.text || '');
+                const qKey = getStableQuestionKey(prefix, rawHashInput);
 
                 const card = document.createElement('div');
                 card.className = 'p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3';
                 card.innerHTML = `
                     <div class="flex flex-wrap justify-between items-start gap-2">
-                        <p class="font-extrabold text-xs sm:text-sm text-slate-900 whitespace-pre-line">${index + 1}. ${displayTxt}</p>
+                        <p class="font-extrabold text-xs sm:text-sm text-slate-900 whitespace-pre-line">${idx + 1}. ${displayTxt}</p>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button type="button" class="report-q-btn text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 px-2 py-1 rounded-lg font-black transition flex items-center gap-1" title="إرسال تنبيه للأستاذ لمراجعة السؤال">
                                 <i class="fa-solid fa-flag"></i><span>مراجعة</span>
@@ -4695,24 +4706,24 @@ ${jsonStr}
                                 <button type="button" class="edit-q-btn text-[11px] bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-400 px-2 py-1 rounded-lg font-black transition flex items-center gap-1">
                                     <i class="fa-solid fa-pen"></i><span>تعديل</span>
                                 </button>
-                                ${modelMeta ? `
-                                    <button type="button" class="delete-q-btn text-[11px] bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-400 px-2 py-1 rounded-lg font-black transition flex items-center gap-1" title="حذف هذا السؤال">
-                                        <i class="fa-solid fa-trash"></i><span>حذف</span>
-                                    </button>
-                                ` : ''}
+                                <button type="button" class="delete-q-btn text-[11px] bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-400 px-2 py-1 rounded-lg font-black transition flex items-center gap-1" title="حذف هذا السؤال">
+                                    <i class="fa-solid fa-trash"></i><span>حذف</span>
+                                </button>
                             ` : ''}
                         </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 opts-box"></div>
                     <div class="hidden exp-box p-3 rounded-lg text-xs font-bold leading-relaxed"></div>
                 `;
+
                 qCardReportBind(card, qKey, sectionLabel, item, modelMeta);
+
                 const optsBox = card.querySelector('.opts-box');
                 const expBox = card.querySelector('.exp-box');
 
-                item.opts.forEach((opt, idx) => {
+                (item.opts || []).forEach((opt, oIdx) => {
                     const btn = document.createElement('button');
-                    if (correctQuestionsSet.has(qKey) && idx === item.ans) {
+                    if (correctQuestionsSet.has(qKey) && oIdx === item.ans) {
                         btn.className = 'text-right p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-black text-xs flex items-center justify-between';
                         btn.innerHTML = `<span>${opt}</span><span class="icon"><i class="fa-solid fa-circle-check text-emerald-600"></i></span>`;
                         optsBox.classList.add('answered');
@@ -4725,12 +4736,12 @@ ${jsonStr}
                         if (optsBox.classList.contains('answered')) return;
                         optsBox.classList.add('answered');
 
-                        if (idx === item.ans) {
+                        if (oIdx === item.ans) {
                             playSound('correct');
                             btn.className = 'text-right p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-black text-xs flex items-center justify-between';
                             btn.querySelector('.icon').innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i>';
                             expBox.className = 'exp-box p-3 rounded-lg text-xs font-bold leading-relaxed bg-emerald-100/70 text-emerald-950 border border-emerald-300 block';
-                            expBox.innerHTML = `<strong>إجابة صحيحة! ✨</strong> ${item.exp}`;
+                            expBox.innerHTML = `<strong>إجابة صحيحة! ✨</strong> ${item.exp || ''}`;
 
                             if (!correctQuestionsSet.has(qKey)) {
                                 correctQuestionsSet.add(qKey);
@@ -4761,7 +4772,7 @@ ${jsonStr}
                             }
 
                             expBox.className = 'exp-box p-3 rounded-lg text-xs font-bold leading-relaxed bg-red-100/70 text-red-950 border border-red-300 block';
-                            expBox.innerHTML = `<strong>إجابة خاطئة! (تمت إضافتها لقسم أخطائي)</strong> ${item.exp}`;
+                            expBox.innerHTML = `<strong>إجابة خاطئة! (تمت إضافتها لقسم أخطائي)</strong> ${item.exp || ''}`;
 
                             recordMistake({
                                 key: qKey,
@@ -4769,12 +4780,13 @@ ${jsonStr}
                                 qText: displayTxt,
                                 opts: [...item.opts],
                                 ans: item.ans,
-                                exp: item.exp
+                                exp: item.exp || ''
                             });
                         }
                     };
                     optsBox.appendChild(btn);
                 });
+
                 container.appendChild(card);
             });
         }
