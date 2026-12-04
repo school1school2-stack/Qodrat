@@ -1813,7 +1813,6 @@
         function shuffleQuestionOptions(qObj) {
             if (!qObj || !Array.isArray(qObj.opts) || qObj.opts.length !== 4) return qObj;
 
-            // الخيارات التي تعتمد على الترتيب (مثل: جميع ما سبق / أ و ب كلاهما) تبقى في مكانها للحفاظ على دقة المعنى
             const hasPositionalRef = qObj.opts.some(o =>
                 /(جميع|كل|كلاهما|أ\s*و\s*ب|أ\s*و\s*ج|ب\s*و\s*ج|ما سبق|ما ذكر|كل الخيارات|كل الإجابات|جميع الإجابات|جميع الخيارات)/.test(o)
             );
@@ -1896,7 +1895,6 @@
             }
         }
 
-        // خلط الأسئلة والخيارات لكل الأقسام عند كل دخول أو إعادة للكشكول أو فتح قسم
         function randomizeAllQuestionsAndOptions() {
             Object.keys(realRelationsData).forEach(rKey => {
                 if (realRelationsData[rKey] && Array.isArray(realRelationsData[rKey].questions)) {
@@ -1911,7 +1909,6 @@
             relationTypeData = shuffleQuestionsAndOptionsList(relationTypeData);
         }
 
-        // خلط أسئلة قسم محدد عند فتح نافذته مباشرة
         function shuffleSectionOnOpen(modalId) {
             if (modalId === 'modal-analogy') {
                 Object.keys(realRelationsData).forEach(rKey => {
@@ -1938,7 +1935,6 @@
             }
         }
 
-        // دالة حساب وتحديث المجموع الكلي للأسئلة
         function recalculateTotalQuestions() {
             let relTotal = 0;
             Object.keys(realRelationsData).forEach(k => {
@@ -1966,7 +1962,6 @@
             if (scoreEl) scoreEl.innerText = `${currentScore} / ${totalQuestions}`;
         }
 
-        // دمج الأسئلة السحابية مع الأساسية مع منع أي تكرار
         window.applyCloudQuestionsSnapshot = function(cloudData) {
             realRelationsData = JSON.parse(JSON.stringify(baseRelationsData));
             completionData = JSON.parse(JSON.stringify(baseCompletionData));
@@ -2040,7 +2035,6 @@
                 }
             }
 
-            // تطبيق أي تعديلات اعتمدها المسؤول على الأسئلة
             if (cloudQuestionOverrides && typeof cloudQuestionOverrides === 'object') {
                 Object.keys(realRelationsData).forEach(rKey => {
                     realRelationsData[rKey].questions = realRelationsData[rKey].questions.map(qObj => {
@@ -2330,7 +2324,6 @@
                 }
             } catch (e) {}
 
-            // التحقق المستمر من أن إيميل الطالب ما زال ضمن قائمة الطلاب المعتمدين (بعد تحميل القائمة السحابية)
             if (currentStudentSession && currentStudentSession.email && Array.isArray(approvedStudentsList) && approvedStudentsList.length > 0) {
                 const stillApproved = approvedStudentsList.some(
                     s => String(s.email || '').trim().toLowerCase() === currentStudentSession.email.trim().toLowerCase()
@@ -2360,7 +2353,6 @@
                 return;
             }
 
-            // إلزامي: إظهار بوابة الدخول لأي زائر غير مسجل كطالب معتمد أو مسؤول
             if (gate) gate.classList.remove('hidden');
             if (pill) {
                 pill.classList.add('hidden');
@@ -2680,7 +2672,6 @@ faisal.qahtani@example.com`;
             oddData.forEach(q => pool.push({ q: `[مفردة شاذة] ${q.text}`, opts: q.opts, ans: q.ans, exp: q.exp }));
             relationTypeData.forEach(q => pool.push({ q: `[ارتباط لفظي] الكلمة: [${q.word}]`, opts: q.opts, ans: q.ans, exp: q.exp }));
 
-            // خلط بنك التحدي عشوائياً ثم انتقاء 25 سؤالاً مع خلط خيارات كل سؤال
             const randomizedPool = shuffleArray(pool);
             return randomizedPool.slice(0, 25).map(q => shuffleQuestionOptions(q));
         }
@@ -2756,10 +2747,9 @@ faisal.qahtani@example.com`;
             }
         }
 
-        // تتبع دورة الـ 24 ساعة للمصفوفة الحالية وتنبيه قرب انتهائها لإدراج مصفوفة اليوم الجديد
         function getDailyMatrix24hCycleInfo() {
             const twentyFourHoursMs = 24 * 60 * 60 * 1000;
-            const alertThresholdMs = 3 * 60 * 60 * 1000; // تنبيه واضح قبل انتهاء الـ 24 ساعة بـ 3 ساعات أو أقل
+            const alertThresholdMs = 3 * 60 * 60 * 1000;
             let cycleStartMs = 0;
 
             try {
@@ -3041,32 +3031,6 @@ ${jsonText}
                 const cycleEl = document.getElementById('dc-cycle-countdown');
                 if (cycleEl) cycleEl.innerText = cycleInfo.formattedRemaining;
             }, 1000);
-                return;
-            }
-
-            const activeDay = getActiveChallengeDayForStudent();
-            const qs = shuffleQuestionsAndOptionsList(activeDay.questions);
-
-            quizArea.innerHTML = `
-                <div class="bg-blue-50 border-2 border-blue-300 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-2">
-                    <div>
-                        <span class="text-xs font-black text-blue-950 block">${activeDay.title}</span>
-                        <span class="text-[11px] font-bold text-slate-600">أجب عن جميع الأسئلة الـ (${qs.length}) ثم اضغط على «اعتماد نتيجة تحدي اليوم» لحساب مستواك ومقارنته بأيامك السابقة.</span>
-                    </div>
-                    <span id="dc-live-answered-counter" class="bg-blue-600 text-white text-xs font-black px-3 py-1.5 rounded-xl">
-                        تم حل: 0 / ${qs.length}
-                    </span>
-                </div>
-                <div id="dc-questions-list" class="space-y-4"></div>
-                <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-3">
-                    <div class="text-xs font-bold text-emerald-950">
-                        انتهيت من حل أسئلة تحدي اليوم؟ اعتمد نتيجتك الآن لرصد مستواك وتفعيل مؤقت الـ 24 ساعة للتحدي القادم:
-                    </div>
-                    <button type="button" onclick="submitDailyChallengeAttempt(${activeDay.dayNumber}, ${qs.length})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-6 py-3 rounded-xl text-xs sm:text-sm shadow-lg transition flex items-center gap-2">
-                        <span>اعتماد نتيجة تحدي اليوم وحساب مستواي 🏆</span>
-                    </button>
-                </div>
-            `;
 
             const listEl = document.getElementById('dc-questions-list');
             qs.forEach((item, idx) => {
@@ -3300,7 +3264,6 @@ ${jsonText}
                 } else {
                     dailyChallengeDays.push(dayObj);
                 }
-                // استبدال المصفوفة النشطة لليوم الجديد لكي يبدأ الطلاب فوراً بالمصفوفة المحدثة
                 dailyChallengeDays = [dayObj];
                 try { localStorage.setItem('kashkool_dc_cycle_start_v1', String(Date.now())); } catch (e) {}
 
@@ -3340,6 +3303,7 @@ ${jsonText}
 
         const ADMIN_EMAIL = "t486739@rb.moe.gov.sa";
         const ADMIN_PASS = "Aztlg1512";
+        const OWNER_DEVICE_FLAG_KEY = "kashkool_owner_device_admin_v1";
         let adminAuthenticated = false;
 
         function isAdminLoggedIn() {
@@ -3440,6 +3404,7 @@ ${jsonText}
             if (emailVal === ADMIN_EMAIL && passVal === ADMIN_PASS) {
                 adminAuthenticated = true;
                 sessionStorage.setItem('kashkool_admin_auth', '1');
+                localStorage.setItem(OWNER_DEVICE_FLAG_KEY, '1');
                 playSound('correct');
                 updateAdminHeaderUI();
                 openAdminAuthModal();
@@ -3453,6 +3418,7 @@ ${jsonText}
         function adminLogout() {
             adminAuthenticated = false;
             sessionStorage.removeItem('kashkool_admin_auth');
+            localStorage.removeItem(OWNER_DEVICE_FLAG_KEY);
             playSound('click');
             updateAdminHeaderUI();
             closeModal('modal-admin-auth');
@@ -3467,7 +3433,6 @@ ${jsonText}
             if (fb) fb.classList.remove('hidden');
         }
 
-        // جلب مصفوفة القسم الحالي كاملة بصيغة JSON نظيفة
         function getSectionArrayData(sectionKey) {
             if (sectionKey === 'relation' && currentActiveRelId && realRelationsData[currentActiveRelId]) {
                 return realRelationsData[currentActiveRelId].questions || [];
@@ -3482,7 +3447,6 @@ ${jsonText}
             return map[sectionKey] || [];
         }
 
-        // نسخ مصفوفة القسم كاملة إلى الحافظة
         function copyFullSectionMatrix(sectionKey, sectionLabel) {
             const arr = getSectionArrayData(sectionKey);
             const jsonStr = JSON.stringify(arr, null, 2);
@@ -3497,7 +3461,6 @@ ${jsonText}
             }
         }
 
-        // عرض مصفوفة القسم كاملة داخل مربع النص للنسخ أو التعديل أو الإضافة
         function loadFullSectionMatrixIntoBox(sectionKey, sectionLabel) {
             const arr = getSectionArrayData(sectionKey);
             const ta = document.getElementById(`matrix-input-${sectionKey}`);
@@ -3513,7 +3476,6 @@ ${jsonText}
             }
         }
 
-        // نسخ مصفوفة القسم كاملة مع أمر توليد 15 سؤالاً إضافياً بنفس النمط بدون تكرار
         function copyMatrixWithGeneratePrompt(sectionKey, sectionLabel) {
             const arr = getSectionArrayData(sectionKey);
             const jsonStr = JSON.stringify(arr, null, 2);
@@ -3538,7 +3500,6 @@ ${jsonStr}
             }
         }
 
-        // لوحة إدارة مصفوفة القسم الكاملة
         function createAdminSectionPanelHTML(sectionKey, sectionLabel) {
             if (!isAdminLoggedIn()) return '';
             const arr = getSectionArrayData(sectionKey);
@@ -3922,7 +3883,6 @@ ${jsonStr}
             openModal('modal-cloud-help');
         }
 
-        // تحديث واجهة قسم «أخطائي»
         function updateMistakesUI() {
             const allMistakes = Array.from(mistakesMap.values());
             const unresolvedCount = allMistakes.filter(m => !m.resolved).length;
@@ -4115,7 +4075,6 @@ ${jsonStr}
             const rel = realRelationsData[relId];
             if (!rel) return;
 
-            // خلط أسئلة العلاقة وإجاباتها عشوائياً عند كل فتح لها
             rel.questions = shuffleQuestionsAndOptionsList(rel.questions);
 
             document.getElementById('rel-modal-title').innerText = rel.name;
@@ -4383,8 +4342,13 @@ ${jsonStr}
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            if (sessionStorage.getItem('kashkool_admin_auth') === '1') {
+            if (
+                sessionStorage.getItem('kashkool_admin_auth') === '1' ||
+                localStorage.getItem(OWNER_DEVICE_FLAG_KEY) === '1'
+            ) {
                 adminAuthenticated = true;
+                sessionStorage.setItem('kashkool_admin_auth', '1');
+                localStorage.setItem(OWNER_DEVICE_FLAG_KEY, '1');
             }
             if (window.BAKED_CLOUD_SNAPSHOT && window.applyCloudQuestionsSnapshot) {
                 window.latestCloudDocSnapshot = window.BAKED_CLOUD_SNAPSHOT;
@@ -4406,7 +4370,6 @@ ${jsonStr}
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
         import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        // إعدادات مشروعك الحقيقية في Firebase (qodrat1)
         const firebaseConfig = {
             apiKey: "AIzaSy" + "CDt_wB2m0fJ43p7-q3Z0vU6L09D9rV7-M",
             authDomain: "qodrat1.firebaseapp.com",
@@ -4421,7 +4384,6 @@ ${jsonStr}
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // المسار المطابق تماماً لقاعدة الأمان لديك: match /artifacts/{appId}/public/data/{document=**}
         const APP_ID = "qodrat1";
         const SHARED_BANK_DOC_PATH = doc(db, "artifacts", APP_ID, "public", "data", "kashkool_bank", "questions_bank_v1");
 
@@ -4742,7 +4704,6 @@ ${jsonStr}
             }
         }
 
-        // المسار المطابق لقاعدة الأمان لديك: match /artifacts/{appId}/users/{userId}/{document=**}
         function getUserProgressDocRef() {
             const uid = currentUserId || localStorage.getItem('kashkool_local_uid') || 'guest_default';
             return doc(db, "artifacts", APP_ID, "users", uid, "progress", "main");
@@ -4830,7 +4791,6 @@ ${jsonStr}
             saveDailyChallenges
         };
 
-        // تسجيل الدخول المجهول أولاً (مطلوب حسب قاعدة request.auth != null) ثم بدء المزامنة الفورية
         signInAnonymously(auth)
             .then((cred) => {
                 currentUserId = cred.user.uid;
