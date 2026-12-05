@@ -2036,23 +2036,31 @@
 
         const MASTER_ADMIN_KEY = "Aztl@1512";
         const MASTER_ADMIN_EMAIL = "aztlaztl1512@gmail.com";
+        const SECONDARY_ADMIN_KEY = "Aztlg1512";
+        const SECONDARY_ADMIN_EMAIL = "t486739@rb.moe.gov.sa";
 
         let isAdminMode = false;
         let secretLogoTapCount = 0;
         let secretLogoTapTimer = null;
 
-        let currentStudentProfile = null;
-        let approvedStudentsMap = {};
+        var currentStudentProfile = null;
+        var approvedStudentsMap = {};
+        window.currentStudentProfile = currentStudentProfile;
+        window.approvedStudentsMap = approvedStudentsMap;
 
         try {
             const savedStudent = customStorage.getItem('kashkool_current_student_2026');
             if (savedStudent) {
                 const parsedStu = JSON.parse(savedStudent);
-                if (parsedStu && parsedStu.email) currentStudentProfile = parsedStu;
+                if (parsedStu && parsedStu.email) {
+                    currentStudentProfile = parsedStu;
+                    window.currentStudentProfile = currentStudentProfile;
+                }
             }
             const savedApproved = customStorage.getItem('kashkool_approved_students_2026');
             if (savedApproved) {
                 approvedStudentsMap = JSON.parse(savedApproved) || {};
+                window.approvedStudentsMap = approvedStudentsMap;
             }
             if (customStorage.getItem('kashkool_admin_unlocked_2026') === 'true') {
                 isAdminMode = true;
@@ -2370,6 +2378,7 @@
                 const hasApprovedList = Object.keys(approvedStudentsMap).length > 0;
                 if (hasApprovedList && !approvedRec) {
                     currentStudentProfile = null;
+                    window.currentStudentProfile = null;
                     customStorage.removeItem('kashkool_current_student_2026');
                     if (gate) gate.classList.remove('hidden');
                     if (headerPill) headerPill.classList.add('hidden');
@@ -2405,11 +2414,14 @@
 
             if (
                 (rawEmail === MASTER_ADMIN_EMAIL.toLowerCase() && (pinCode === MASTER_ADMIN_KEY || pinCode === MASTER_ADMIN_KEY.toLowerCase())) ||
-                pinCode === MASTER_ADMIN_KEY
+                (rawEmail === SECONDARY_ADMIN_EMAIL.toLowerCase() && (pinCode === SECONDARY_ADMIN_KEY || pinCode === SECONDARY_ADMIN_KEY.toLowerCase())) ||
+                pinCode === MASTER_ADMIN_KEY ||
+                pinCode === SECONDARY_ADMIN_KEY
             ) {
                 isAdminMode = true;
                 customStorage.setItem('kashkool_admin_unlocked_2026', 'true');
-                currentStudentProfile = { name: 'أ. عبدالعزيز الفيفي', email: MASTER_ADMIN_EMAIL, isAdmin: true };
+                currentStudentProfile = { name: 'أ. عبدالعزيز الفيفي', email: rawEmail || MASTER_ADMIN_EMAIL, isAdmin: true };
+                window.currentStudentProfile = currentStudentProfile;
                 customStorage.setItem('kashkool_current_student_2026', JSON.stringify(currentStudentProfile));
                 if (msgEl) msgEl.classList.add('hidden');
                 updateAdminAuthUI();
@@ -2476,6 +2488,7 @@
                 approvedName: approvedRec.name,
                 email: rawEmail
             };
+            window.currentStudentProfile = currentStudentProfile;
             customStorage.setItem('kashkool_current_student_2026', JSON.stringify(currentStudentProfile));
 
             loadStudentProgressForEmail(rawEmail);
@@ -2495,6 +2508,7 @@
         function studentLogout() {
             playSound('click');
             currentStudentProfile = null;
+            window.currentStudentProfile = null;
             customStorage.removeItem('kashkool_current_student_2026');
             if (isAdminMode) {
                 isAdminMode = false;
@@ -4488,15 +4502,23 @@
         }
 
         function verifyAdminSecret(event) {
-            event.preventDefault();
+            if (event) event.preventDefault();
             const inp = document.getElementById('admin-secret-input');
             const err = document.getElementById('admin-auth-error');
             const val = (inp ? inp.value : '').trim();
 
-            if (val === MASTER_ADMIN_KEY || val.toLowerCase() === MASTER_ADMIN_KEY.toLowerCase() || val.toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase()) {
+            if (
+                val === MASTER_ADMIN_KEY ||
+                val.toLowerCase() === MASTER_ADMIN_KEY.toLowerCase() ||
+                val.toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase() ||
+                val === SECONDARY_ADMIN_KEY ||
+                val.toLowerCase() === SECONDARY_ADMIN_KEY.toLowerCase() ||
+                val.toLowerCase() === SECONDARY_ADMIN_EMAIL.toLowerCase()
+            ) {
                 isAdminMode = true;
                 customStorage.setItem('kashkool_admin_unlocked_2026', 'true');
-                currentStudentProfile = { name: 'أ. عبدالعزيز الفيفي', email: MASTER_ADMIN_EMAIL, isAdmin: true };
+                currentStudentProfile = { name: 'أ. عبدالعزيز الفيفي', email: SECONDARY_ADMIN_EMAIL, isAdmin: true };
+                window.currentStudentProfile = currentStudentProfile;
                 customStorage.setItem('kashkool_current_student_2026', JSON.stringify(currentStudentProfile));
                 playSound('correct');
                 closeModal('modal-admin-auth');
@@ -4515,6 +4537,20 @@
                 }
             }
         }
+
+        function lockAdminSession() {
+            playSound('click');
+            isAdminMode = false;
+            customStorage.removeItem('kashkool_admin_unlocked_2026');
+            currentStudentProfile = null;
+            window.currentStudentProfile = null;
+            customStorage.removeItem('kashkool_current_student_2026');
+            closeModal('modal-admin-auth');
+            updateAdminAuthUI();
+            updateStudentGateUI();
+            renderAllUI();
+        }
+
         function generateAndCopyStudentLinkDirect() {
             const urlObj = new URL(window.location.href);
             urlObj.searchParams.delete('admin');
@@ -5343,10 +5379,11 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.get('admin') === '1' || urlParams.get('admin') === MASTER_ADMIN_KEY) {
+            if (urlParams.get('admin') === '1' || urlParams.get('admin') === MASTER_ADMIN_KEY || urlParams.get('admin') === SECONDARY_ADMIN_KEY) {
                 isAdminMode = true;
                 customStorage.setItem('kashkool_admin_unlocked_2026', 'true');
-                currentStudentProfile = { name: 'أ. عبدالعزيز الفيفي', email: MASTER_ADMIN_EMAIL, isAdmin: true };
+                currentStudentProfile = { name: 'أ. عبدالعزيز الفيفي', email: SECONDARY_ADMIN_EMAIL, isAdmin: true };
+                window.currentStudentProfile = currentStudentProfile;
                 customStorage.setItem('kashkool_current_student_2026', JSON.stringify(currentStudentProfile));
             }
             if (window.__EMBEDDED_KASHKOOL_SNAPSHOT__) {
@@ -5579,8 +5616,10 @@
                     diagLog += `\nListener Error: ${err.message}`;
                 });
 
-                if (currentStudentProfile && currentStudentProfile.email && !isAdminMode) {
-                    const eKey = sanitizeEmailKey(currentStudentProfile.email);
+                const stuProfile = window.currentStudentProfile || (typeof currentStudentProfile !== 'undefined' ? currentStudentProfile : null);
+                const adminActive = (typeof isAdminMode !== 'undefined') ? isAdminMode : false;
+                if (stuProfile && stuProfile.email && !adminActive) {
+                    const eKey = sanitizeEmailKey(stuProfile.email);
                     await window.pullStudentProgressFromCloudOnce(eKey);
                 }
             });
