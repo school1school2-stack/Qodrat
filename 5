@@ -1,0 +1,982 @@
+// الحصول على مصفوفات الأيام المجدولة مع ضمان وجود اليوم والتاريخ التسلسلي لكل مصفوفة
+        function getScheduledDailyChallengeEntries() {
+            const list = Array.isArray(dailyChallengeDays) ? dailyChallengeDays : [];
+            const baseDate = new Date();
+            baseDate.setHours(0, 0, 0, 0);
+
+            return list.map((entry, idx) => {
+                // إذا كان للمصفوفة تاريخ مخزن مسبقاً نحافظ على تسلسله أو نربطه بموضعه في الجدول
+                let targetDate;
+                if (entry && entry.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(entry.dateKey)) {
+                    const [yy, mm, dd] = entry.dateKey.split('-').map(Number);
+                    targetDate = new Date(yy, mm - 1, dd, 0, 0, 0, 0);
+                } else {
+                    targetDate = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + idx, 0, 0, 0, 0);
+                }
+                const info = formatArabicDayAndDate(targetDate);
+                const qs = normalizeSingleDailyQuestionList(entry && entry.questions ? entry.questions : []);
+                return {
+                    slotIndex: idx,
+                    dayNumber: idx + 1,
+                    dateKey: info.dateKey,
+                    dayName: info.dayName,
+                    formattedNum: info.formattedNum,
+                    label: `${info.dayName} • ${info.formattedNum}`,
+                    questions: qs
+                };
+            });
+        }
+
+        // إيجاد مصفوفة اليوم الحالي (أو أحدث مصفوفة حان تاريخها ولم تُحل بعد، أو أقرب مصفوفة قادمة)
+        function resolveTodayDailyChallengeEntry() {
+            const entries = getScheduledDailyChallengeEntries();
+            const todayKey = toLocalDateIsoKey(new Date());
+            const state = getStudentDailyState();
+            const solvedKeys = new Set(state.completedDateKeys || []);
+
+            const exactToday = entries.find(e => e.dateKey === todayKey);
+            if (exactToday) {
+                return {
+                    status: 'available',
+                    entry: exactToday,
+                    allEntries: entries,
+                    alreadySolvedToday: solvedKeys.has(exactToday.dateKey) || (state.lastCompletedDateKey === todayKey)
+                };
+            }
+
+            const pastUnfinished = entries.filter(e => e.dateKey < todayKey && !solvedKeys.has(e.dateKey));
+            if (pastUnfinished.length > 0) {
+                return {
+                    status: 'available',
+                    entry: pastUnfinished[0],
+                    allEntries: entries,
+                    alreadySolvedToday: false
+                };
+            }
+
+            const futureEntries = entries.filter(e => e.dateKey > todayKey);
+            if (futureEntries.length > 0) {
+                return {
+                    status: 'waiting_future',
+                    nextEntry: futureEntries[0],
+                    allEntries: entries,
+                    alreadySolvedToday: false
+                };
+            }
+
+            return {
+                status: entries.length > 0 ? 'all_past_completed' : 'no_matrices',
+                allEntries: entries,
+                alreadySolvedToday: false
+            };
+        }
+
+        function getStudentDailyState() {
+            try {
+                const raw = localStorage.getItem(getStudentDailyStorageKey());
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        completedDays: Array.isArray(parsed.completedDays) ? parsed.completedDays : [],
+                        completedDateKeys: Array.isArray(parsed.completedDateKeys) ? parsed.completedDateKeys : [],
+                        lastCompletedDateKey: parsed.lastCompletedDateKey || '',
+                        lastCompletedTimestamp: Number(parsed.lastCompletedTimestamp) || 0
+                    };
+                }
+            } catch (e) {}
+            return { completedDays: [], completedDateKeys: [], lastCompletedDateKey: '', lastCompletedTimestamp: 0 };
+        }
+
+        function saveStudentDailyState(state) {
+            try {
+                localStorage.setItem(getStudentDailyStorageKey(), JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function updateDailyChallengeBannerStatus() {
+            const chip = document.getElementById('daily-challenge-status-chip');
+            const sub = document.getElementById('daily-challenge-banner-sub');
+            if (!chip || !sub) return;
+
+            const todayInfo = formatArabicDayAndDate(new Date());
+            const resolution = resolveTodayDailyChallengeEntry();
+            const state = getStudentDailyState();
+
+            if (isAdminLoggedIn()) {
+                chip.className = "text-[10px] bg-indigo-600 text-white px-2.5 py-0.5 rounded-full";
+                chip.innerText = `جدولة الأسبوع (${resolution.allEntries.length}) 📅`;
+                sub.innerText = `اليوم: ${todayInfo.fullLabel} • أضف مصفوفات الأسبوع مرة واحدة لتتوزع تلقائياً على الأيام والتواريخ.`;
+                return;
+            }
+
+            if (resolution.status === 'available' && !resolution.alreadySolvedToday) {
+                chip.className = "text-[10px] bg-emerald-600 text-white px-2.5 py-0.5 rounded-full";
+                chip.innerText = `متاح (${resolution.entry.dayName}) 🔥`;
+                sub.innerText = `مصفوفة تحدي ${resolution.entry.label} جاهزة للحل الآن (${resolution.entry.questions.length} سؤالاً).`;
+            } else if (resolution.status === 'available' && resolution.alreadySolvedToday) {
+                const remMs = getNextMidnightTimestamp(Date.now()) - Date.now();
+                chip.className = "text-[10px] bg-amber-600 text-white px-2.5 py-0.5 rounded-full";
+                chip.innerText = `أُنجز • غداً ${formatRemainingDuration(remMs).split(' : ')[0]}س ⏳`;
+                sub.innerText = `أتممت تحدي ${resolution.entry.label}! مصفوفة الغد ستُفتح تلقائياً عند منتصف الليل.`;
+            } else if (resolution.status === 'waiting_future') {
+                const [yy, mm, dd] = resolution.nextEntry.dateKey.split('-').map(Number);
+                const targetMidnight = new Date(yy, mm - 1, dd, 0, 0, 0, 0).getTime();
+                const remMs = Math.max(0, targetMidnight - Date.now());
+                chip.className = "text-[10px] bg-amber-600 text-white px-2.5 py-0.5 rounded-full";
+                chip.innerText = `يُفتح ${resolution.nextEntry.dayName} ⏳`;
+                sub.innerText = `المصفوفة القادمة (${resolution.nextEntry.label}) محجوبة حتى موعدها • المتبقي: ${formatRemainingDuration(remMs)}.`;
+            } else {
+                chip.className = "text-[10px] bg-slate-600 text-white px-2.5 py-0.5 rounded-full";
+                chip.innerText = `${todayInfo.dayName} 📅`;
+                sub.innerText = `أنجزت (${state.completedDays.length}) تحديات حتى الآن • بانتظار إضافة مصفوفة جديدة من الأستاذ.`;
+            }
+        }
+
+        function generateDailyChallengeQuestionsPool(dayIndex = 0) {
+            const entries = getScheduledDailyChallengeEntries();
+            if (entries[dayIndex] && Array.isArray(entries[dayIndex].questions) && entries[dayIndex].questions.length > 0) {
+                return entries[dayIndex].questions.map(q => shuffleQuestionOptions(q));
+            }
+
+            const allPool = [];
+            Object.keys(realRelationsData).forEach(rKey => {
+                const rel = realRelationsData[rKey];
+                (rel.questions || []).forEach(q => {
+                    allPool.push({
+                        section: `التناظر (${rel.name})`,
+                        qText: q.q,
+                        opts: [...q.opts],
+                        ans: q.ans,
+                        exp: q.exp || ''
+                    });
+                });
+            });
+            completionData.forEach(item => allPool.push({ section: 'إكمال الجمل', qText: item.text, opts: [...item.opts], ans: item.ans, exp: item.exp || '' }));
+            contextData.forEach(item => allPool.push({ section: 'الخطأ السياقي', qText: item.text, opts: [...item.opts], ans: item.ans, exp: item.exp || '' }));
+            readingData.forEach(item => allPool.push({ section: 'استيعاب المقروء', qText: item.text, opts: [...item.opts], ans: item.ans, exp: item.exp || '' }));
+            oddData.forEach(item => allPool.push({ section: 'المفردة الشاذة', qText: item.text, opts: [...item.opts], ans: item.ans, exp: item.exp || '' }));
+            relationTypeData.forEach(item => allPool.push({ section: 'الارتباط اللفظي', qText: `الكلمة الرئيسية: [${item.word}]`, opts: [...item.opts], ans: item.ans, exp: item.exp || '' }));
+
+            return shuffleArray(allPool).slice(0, 25).map(q => shuffleQuestionOptions(q));
+        }
+
+        function openDailyChallengeModal() {
+            renderDailyChallengeModalContent();
+            openModal('modal-daily-challenge');
+        }
+
+        // رسم جدول أيام الأسبوع والتواريخ الموزعة (مع إخفاء محتوى الأيام المستقبلية عن الطالب)
+        function renderWeekScheduleCards(resolution) {
+            const todayPill = document.getElementById('dc-today-date-pill');
+            const listBox = document.getElementById('dc-week-schedule-list');
+            const todayInfo = formatArabicDayAndDate(new Date());
+            if (todayPill) todayPill.innerText = `اليوم: ${todayInfo.fullLabel}`;
+            if (!listBox) return;
+
+            const entries = resolution.allEntries || [];
+            const state = getStudentDailyState();
+            const solvedKeys = new Set(state.completedDateKeys || []);
+
+            if (entries.length === 0) {
+                listBox.innerHTML = `
+                    <div class="col-span-full bg-white border border-dashed border-slate-300 rounded-xl p-4 text-center text-xs font-bold text-slate-500">
+                        لا توجد مصفوفات أسبوعية مجدولة في السحابة حتى الآن. يمكن للمسؤول إضافة مصفوفة واحدة أو عدة مصفوفات أسبوعية دفعة واحدة من اللوحة أعلاه.
+                    </div>
+                `;
+                return;
+            }
+
+            listBox.innerHTML = entries.map((entry, idx) => {
+                const isToday = entry.dateKey === todayInfo.dateKey;
+                const isPast = entry.dateKey < todayInfo.dateKey;
+                const isFuture = entry.dateKey > todayInfo.dateKey;
+                const isSolved = solvedKeys.has(entry.dateKey);
+
+                // الطالب لا يرى تفاصيل مصفوفات المستقبل ولا يستطيع فتحها قبل تاريخها
+                if (isFuture && !isAdminLoggedIn()) {
+                    return `
+                        <div class="bg-slate-100 border-2 border-slate-300 rounded-xl p-3 space-y-1.5 opacity-85">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black text-slate-700">${entry.dayName} • ${entry.formattedNum}</span>
+                                <span class="bg-slate-300 text-slate-800 text-[10px] font-black px-2 py-0.5 rounded-full">مغلق حتى موعده 🔒</span>
+                            </div>
+                            <p class="text-[11px] font-bold text-slate-500">سيُفتح هذا التحدي تلقائياً عند حلول تاريخ ${entry.formattedNum}.</p>
+                        </div>
+                    `;
+                }
+
+                let badgeHtml = `<span class="bg-blue-100 text-blue-900 text-[10px] font-black px-2 py-0.5 rounded-full">مجدول</span>`;
+                let cardBorder = "bg-white border-slate-200";
+                if (isToday && !isSolved) {
+                    badgeHtml = `<span class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">متاح اليوم 🔥</span>`;
+                    cardBorder = "bg-emerald-50/70 border-emerald-400";
+                } else if (isSolved) {
+                    badgeHtml = `<span class="bg-blue-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">مكتمل ✓</span>`;
+                    cardBorder = "bg-blue-50/60 border-blue-300";
+                } else if (isPast && !isSolved) {
+                    badgeHtml = `<span class="bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">فائت / متاح</span>`;
+                    cardBorder = "bg-amber-50/60 border-amber-300";
+                } else if (isFuture && isAdminLoggedIn()) {
+                    badgeHtml = `<span class="bg-indigo-100 text-indigo-900 text-[10px] font-black px-2 py-0.5 rounded-full">قادم (مخفي عن الطالب) 👁️</span>`;
+                    cardBorder = "bg-indigo-50/50 border-indigo-300";
+                }
+
+                const adminDeleteBtn = isAdminLoggedIn()
+                    ? `<button type="button" onclick="deleteScheduledDailyDay(${idx})" class="text-[10px] bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 px-2 py-0.5 rounded-lg font-black">حذف المصفوفة</button>`
+                    : '';
+
+                return `
+                    <div class="${cardBorder} border-2 rounded-xl p-3 space-y-1.5">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-black text-slate-900">${entry.dayName} • ${entry.formattedNum}</span>
+                            ${badgeHtml}
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] font-bold text-slate-600 pt-0.5">
+                            <span>${entry.questions.length} سؤالاً</span>
+                            ${adminDeleteBtn}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // إضافة مصفوفة واحدة أو عدة مصفوفات دفعة واحدة وتوزيعها تسلسلياً على الأيام والتواريخ
+        async function submitDailyChallengeMatrices() {
+            if (!isAdminLoggedIn()) return;
+            const ta = document.getElementById('admin-dc-matrices-input');
+            const msgBox = document.getElementById('admin-dc-status-msg');
+            if (!ta || !msgBox) return;
+
+            const raw = ta.value.trim();
+            let batches;
+            try {
+                batches = parseDailyChallengeMatricesInput(raw);
+            } catch (err) {
+                playSound('wrong');
+                msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-rose-950/90 text-rose-200 border border-rose-500 block";
+                msgBox.innerText = `خطأ في المصفوفة: ${err.message}`;
+                return;
+            }
+
+            const existing = Array.isArray(dailyChallengeDays) ? [...dailyChallengeDays] : [];
+            const baseDate = new Date();
+            baseDate.setHours(0, 0, 0, 0);
+
+            // نبدأ التوزيع من تاريخ آخر مصفوفة مضافة + يوم، أو من اليوم إذا لم توجد مصفوفات سابقة
+            let nextStartDate = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), 0, 0, 0, 0);
+            if (existing.length > 0) {
+                const lastEntry = existing[existing.length - 1];
+                if (lastEntry && lastEntry.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(lastEntry.dateKey)) {
+                    const [yy, mm, dd] = lastEntry.dateKey.split('-').map(Number);
+                    nextStartDate = new Date(yy, mm - 1, dd + 1, 0, 0, 0, 0);
+                } else {
+                    nextStartDate = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + existing.length, 0, 0, 0, 0);
+                }
+            }
+
+            const addedLabels = [];
+            batches.forEach((qsBatch, offset) => {
+                const slotDate = new Date(nextStartDate.getFullYear(), nextStartDate.getMonth(), nextStartDate.getDate() + offset, 0, 0, 0, 0);
+                const info = formatArabicDayAndDate(slotDate);
+                existing.push({
+                    dayNumber: existing.length + 1,
+                    dateKey: info.dateKey,
+                    dayName: info.dayName,
+                    label: `${info.dayName} • ${info.formattedNum}`,
+                    questions: qsBatch,
+                    createdAt: Date.now()
+                });
+                addedLabels.push(`${info.dayName} (${info.formattedNum})`);
+            });
+
+            dailyChallengeDays = existing;
+            msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-blue-950/90 text-blue-200 border border-blue-500 block";
+            msgBox.innerText = `جاري توزيع (${batches.length}) مصفوفة وتسميتها وحفظها في السحابة...`;
+
+            if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
+                const res = await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
+                if (res && !res.ok) {
+                    playSound('wrong');
+                    msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-rose-950/90 text-rose-200 border border-rose-500 block";
+                    msgBox.innerText = `تعذر الحفظ في السحابة: ${res.error}`;
+                    return;
+                }
+            }
+
+            ta.value = '';
+            playSound('correct');
+            updateDailyChallengeBannerStatus();
+            renderDailyChallengeModalContent();
+            const updatedMsgBox = document.getElementById('admin-dc-status-msg');
+            if (updatedMsgBox) {
+                updatedMsgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-950/90 text-emerald-200 border border-emerald-500 block";
+                updatedMsgBox.innerText = `تمت إضافة وتوزيع (${batches.length}) مصفوفة تسلسلياً بنجاح: [${addedLabels.join(' ⬅️ ')}] ✅`;
+            }
+        }
+
+        async function deleteScheduledDailyDay(slotIndex) {
+            if (!isAdminLoggedIn()) return;
+            const list = Array.isArray(dailyChallengeDays) ? [...dailyChallengeDays] : [];
+            if (slotIndex < 0 || slotIndex >= list.length) return;
+            list.splice(slotIndex, 1);
+            dailyChallengeDays = list;
+            if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
+                await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
+            }
+            playSound('click');
+            updateDailyChallengeBannerStatus();
+            renderDailyChallengeModalContent();
+        }
+
+        function fillSampleDailyWeekMatrices() {
+            const ta = document.getElementById('admin-dc-matrices-input');
+            if (!ta) return;
+            const sampleTwoDays = [
+                [
+                    { "section": "التناظر اللفظي", "qText": "قلم : كتابة", "opts": ["أ) سكين : قطع", "ب) ماء : نار", "ج) عين : نوم", "د) شمس : ليل"], "ans": 0, "exp": "أداة ووظيفتها" },
+                    { "section": "إكمال الجمل", "qText": "العلم نور والجهل ...........", "opts": ["أ) ظلام", "ب) ضياء", "ج) نجاح", "د) أمل"], "ans": 0, "exp": "تضاد معنوي" }
+                ],
+                [
+                    { "section": "الخطأ السياقي", "qText": "الكريم يبذل ماله في وجوه الخير والبخيل يحرم نفسه من التقتير.", "opts": ["أ) الكريم", "ب) الخير", "ج) يحرم", "د) التقتير"], "ans": 3, "exp": "التصحيح: الإنفاق أو الخير" },
+                    { "section": "المفردة الشاذة", "qText": "حدد المفردة الشاذة:", "opts": ["أ) تفاح", "ب) موز", "ج) برتقال", "د) خيار"], "ans": 3, "exp": "الخيار من الخضروات" }
+                ]
+            ];
+            ta.value = JSON.stringify(sampleTwoDays, null, 2);
+            ta.focus();
+            playSound('click');
+        }
+
+        function renderDailyChallengeModalContent() {
+            const state = getStudentDailyState();
+            const greetingEl = document.getElementById('dc-student-greeting');
+            const rankBadgeEl = document.getElementById('dc-current-rank-badge');
+            const daysEl = document.getElementById('dc-stat-days');
+            const lastEl = document.getElementById('dc-stat-last');
+            const avgEl = document.getElementById('dc-stat-avg');
+            const diffEl = document.getElementById('dc-stat-diff');
+            const chartEl = document.getElementById('dc-history-chart');
+            const listEl = document.getElementById('dc-history-list');
+            const alertEl = document.getElementById('dc-24h-expiry-alert');
+            const quizArea = document.getElementById('dc-quiz-area');
+            const adminPanel = document.getElementById('admin-daily-challenge-panel');
+
+            const stuName = currentStudentSession ? currentStudentSession.name : (isAdminLoggedIn() ? 'الأستاذ عبدالعزيز الفيفي' : 'طالب القدرات');
+            if (greetingEl) greetingEl.innerText = `أهلاً بك يا ${stuName} في تحدي اليوم!`;
+
+            const completed = state.completedDays || [];
+            if (daysEl) daysEl.innerText = completed.length;
+
+            if (completed.length > 0) {
+                const lastDay = completed[completed.length - 1];
+                if (lastEl) lastEl.innerText = `${lastDay.score} / ${lastDay.total}`;
+                const avgPct = Math.round(completed.reduce((acc, d) => acc + (d.pct || 0), 0) / completed.length);
+                if (avgEl) avgEl.innerText = `${avgPct}%`;
+                if (rankBadgeEl) rankBadgeEl.innerText = `المستوى: ${lastDay.levelLabel || 'متقدم ⭐'}`;
+
+                if (completed.length >= 2) {
+                    const prevDay = completed[completed.length - 2];
+                    const delta = lastDay.score - prevDay.score;
+                    if (diffEl) {
+                        diffEl.innerText = delta > 0 ? `+${delta} درجات تحسن 📈` : (delta < 0 ? `${delta} درجات 📉` : 'نفس المستوى ⚖️');
+                    }
+                } else if (diffEl) {
+                    diffEl.innerText = 'أول يوم مسجل 🌟';
+                }
+
+                if (chartEl) {
+                    chartEl.innerHTML = completed.map(d => {
+                        const hPct = Math.max(15, Math.min(100, d.pct || 0));
+                        return `
+                            <div class="flex flex-col items-center gap-1 min-w-[44px]">
+                                <span class="text-[10px] font-black text-amber-300">${d.score}/${d.total}</span>
+                                <div class="w-7 bg-slate-800 rounded-t-lg h-16 flex items-end overflow-hidden border border-slate-600">
+                                    <div class="w-full bg-gradient-to-t from-emerald-500 to-amber-400 rounded-t-md" style="height: ${hPct}%"></div>
+                                </div>
+                                <span class="text-[10px] text-slate-300 font-bold">يوم ${d.dayNumber}</span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                if (listEl) {
+                    listEl.innerHTML = completed.slice().reverse().slice(0, 4).map(d => `
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-2.5 flex justify-between items-center text-xs">
+                            <div>
+                                <span class="font-black text-white block">${d.dayLabel || ('اليوم ' + d.dayNumber)} (${d.dateStr || ''})</span>
+                                <span class="text-[10px] text-amber-200">${d.levelLabel || ''}</span>
+                            </div>
+                            <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-2.5 py-1 rounded-lg font-black">
+                                ${d.score} / ${d.total} (${d.pct}%)
+                            </span>
+                        </div>
+                    `).join('');
+                }
+            } else {
+                if (lastEl) lastEl.innerText = '- / 25';
+                if (avgEl) avgEl.innerText = '0%';
+                if (rankBadgeEl) rankBadgeEl.innerText = 'المستوى: بانتظار أول تحدٍ 🌟';
+                if (diffEl) diffEl.innerText = 'بداية جديدة';
+            }
+
+            // لوحة المسؤول لإضافة مصفوفات الأسبوع مرة واحدة وتتوزع وتتسمى تسلسلياً باليوم والتاريخ
+            if (adminPanel) {
+                if (isAdminLoggedIn()) {
+                    adminPanel.classList.remove('hidden');
+                    adminPanel.innerHTML = `
+                        <div class="bg-[#0f172a] text-white border-2 border-amber-400 rounded-2xl p-4 sm:p-5 space-y-3 shadow-xl">
+                            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700 pb-2.5">
+                                <div>
+                                    <h4 class="text-xs sm:text-sm font-black text-amber-300 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-crown text-amber-400"></i>
+                                        <span>إضافة مصفوفات الأسبوع دفعة واحدة (توزيع وتسمية تلقائية باليوم والتاريخ) 📅</span>
+                                    </h4>
+                                    <p class="text-[11px] text-slate-300 font-bold mt-0.5">
+                                        الصق مصفوفة واحدة أو عدة مصفوفات متتالية <code class="text-emerald-300">[[...], [...]]</code> لتأخذ كل واحدة تلقائياً اليوم والتاريخ التالي ولن تُفتح للطالب إلا في تاريخها.
+                                    </p>
+                                </div>
+                                <button type="button" onclick="fillSampleDailyWeekMatrices()" class="bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 px-3 py-1.5 rounded-xl text-[11px] font-black transition">
+                                    مثال مصفوفتين ليومين 🧪
+                                </button>
+                            </div>
+
+                            <textarea id="admin-dc-matrices-input" rows="5" dir="ltr" placeholder='[ [ { "section": "التناظر", "qText": "قلم : كتابة", "opts": ["أ) سكين : قطع", "ب) ...", "ج) ...", "د) ..."], "ans": 0, "exp": "..." } ], [ { "section": "إكمال الجمل", "qText": "...", "opts": ["أ) ...", "ب) ...", "ج) ...", "د) ..."], "ans": 0, "exp": "..." } ] ]' class="w-full bg-[#020617] border border-slate-700 focus:border-amber-400 rounded-xl p-3 text-xs font-mono text-emerald-300 outline-none leading-relaxed"></textarea>
+
+                            <div id="admin-dc-status-msg" class="hidden text-xs font-bold p-2.5 rounded-xl"></div>
+
+                            <div class="flex flex-wrap justify-between items-center gap-2">
+                                <button type="button" onclick="resetCurrentStudentDailyCooldownForTest()" class="bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-600 font-black px-3 py-2 rounded-xl text-xs transition">
+                                    تصفير حالة إنجاز اليوم للتجربة 🔄
+                                </button>
+                                <button type="button" onclick="submitDailyChallengeMatrices()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-5 py-2.5 rounded-xl text-xs shadow-lg transition flex items-center gap-2">
+                                    <i class="fa-solid fa-calendar-plus"></i>
+                                    <span>توزيع وحفظ مصفوفات الأسبوع ☁️</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    adminPanel.classList.add('hidden');
+                    adminPanel.innerHTML = '';
+                }
+            }
+
+            const resolution = resolveTodayDailyChallengeEntry();
+            renderWeekScheduleCards(resolution);
+
+            if (dcCountdownTimer) {
+                clearInterval(dcCountdownTimer);
+                dcCountdownTimer = null;
+            }
+
+            // إذا أنهى الطالب تحدي اليوم الحالي أو ينتظر مصفوفة الغد القادمة: نعرض عداد الوقت المتبقي ولا نفتح مصفوفة الغد
+            if (!isAdminLoggedIn() && (resolution.alreadySolvedToday || resolution.status === 'waiting_future')) {
+                let targetOpenMs = getNextMidnightTimestamp(Date.now());
+                let boxTitle = "أتممت تحدي اليوم بنجاح! 🎉";
+                let boxDesc = "تم تسجيل درجتك بنجاح. لا تُفتح مصفوفة اليوم التالي إلا في تاريخها، وإليك الوقت المتبقي على فتحها:";
+
+                if (resolution.status === 'waiting_future' && resolution.nextEntry) {
+                    const [yy, mm, dd] = resolution.nextEntry.dateKey.split('-').map(Number);
+                    targetOpenMs = new Date(yy, mm - 1, dd, 0, 0, 0, 0).getTime();
+                    boxTitle = `مصفوفة (${resolution.nextEntry.label}) محجوبة حتى موعدها 🔒`;
+                    boxDesc = `تُفتح هذه المصفوفة تلقائياً عند دخول تاريخ ${resolution.nextEntry.label}. الوقت المتبقي على فتحها:`;
+                }
+
+                if (alertEl) {
+                    alertEl.className = "rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3";
+                    alertEl.innerHTML = `
+                        <div class="space-y-1">
+                            <h4 class="font-black text-amber-950 text-sm">${boxTitle}</h4>
+                            <p class="text-xs font-bold text-slate-700">${boxDesc}</p>
+                        </div>
+                        <span id="dc-live-countdown-badge" class="bg-amber-600 text-white font-black px-3.5 py-2 rounded-xl text-xs shrink-0 font-mono" dir="ltr">${formatRemainingDuration(targetOpenMs - Date.now())}</span>
+                    `;
+                    alertEl.classList.remove('hidden');
+                }
+
+                const updateTimerTick = () => {
+                    const left = targetOpenMs - Date.now();
+                    const badge = document.getElementById('dc-live-countdown-badge');
+                    if (left <= 0) {
+                        clearInterval(dcCountdownTimer);
+                        dcCountdownTimer = null;
+                        updateDailyChallengeBannerStatus();
+                        renderDailyChallengeModalContent();
+                        return;
+                    }
+                    if (badge) badge.innerText = formatRemainingDuration(left);
+                };
+                updateTimerTick();
+                dcCountdownTimer = setInterval(updateTimerTick, 1000);
+                if (quizArea) quizArea.innerHTML = '';
+                return;
+            }
+
+            if (alertEl) alertEl.classList.add('hidden');
+
+            const activeEntry = resolution.entry || null;
+            const questions = activeEntry
+                ? activeEntry.questions.map(q => shuffleQuestionOptions(q))
+                : generateDailyChallengeQuestionsPool(completed.length);
+            const activeLabel = activeEntry ? activeEntry.label : `اليوم ${completed.length + 1}`;
+            const activeDateKey = activeEntry ? activeEntry.dateKey : toLocalDateIsoKey(new Date());
+
+            currentDailyAnswers = {};
+
+            if (!quizArea) return;
+            if (!questions || questions.length === 0) {
+                quizArea.innerHTML = `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center text-xs font-bold text-slate-600">
+                        لا توجد أسئلة متاحة للتحدي حالياً.
+                    </div>
+                `;
+                return;
+            }
+
+            quizArea.innerHTML = `
+                <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-black text-amber-950 text-sm">مصفوفة تحدي (${activeLabel}) • أجب عن الأسئلة (${questions.length} سؤالاً) ثم اعتمد النتيجة:</span>
+                    <span id="dc-answered-counter" class="bg-blue-600 text-white text-xs font-black px-3 py-1 rounded-full">تم حل: 0 / ${questions.length}</span>
+                </div>
+                <div id="dc-questions-list" class="space-y-4"></div>
+                <div id="dc-submit-bar" class="bg-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                    <span class="text-xs font-bold text-slate-300">عند الانتهاء اضغط على زر اعتماد الدرجة لحفظ مستواك وتشغيل عداد مصفوفة الغد.</span>
+                    <button type="button" id="dc-finish-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-6 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg transition">
+                        اعتماد نتيجة تحدي اليوم 🏆
+                    </button>
+                </div>
+            `;
+
+            const listContainer = document.getElementById('dc-questions-list');
+            questions.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3';
+                card.innerHTML = `
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span class="text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full">${item.section}</span>
+                        <span class="text-[11px] font-bold text-slate-400">سؤال ${idx + 1} من ${questions.length}</span>
+                    </div>
+                    <p class="font-extrabold text-xs sm:text-sm text-slate-900 whitespace-pre-line">${idx + 1}. ${item.qText}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 opts-box"></div>
+                    <div class="hidden exp-box p-3 rounded-xl text-xs font-bold leading-relaxed"></div>
+                `;
+                const optsBox = card.querySelector('.opts-box');
+                const expBox = card.querySelector('.exp-box');
+
+                item.opts.forEach((opt, oIdx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'text-right p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-amber-50 hover:border-amber-400 font-bold text-xs transition flex items-center justify-between';
+                    btn.innerHTML = `<span>${opt}</span><span class="icon"></span>`;
+                    btn.onclick = () => {
+                        if (optsBox.classList.contains('answered')) return;
+                        optsBox.classList.add('answered');
+                        const isCorrect = oIdx === item.ans;
+                        currentDailyAnswers[idx] = isCorrect;
+
+                        const counterEl = document.getElementById('dc-answered-counter');
+                        if (counterEl) counterEl.innerText = `تم حل: ${Object.keys(currentDailyAnswers).length} / ${questions.length}`;
+
+                        if (isCorrect) {
+                            playSound('correct');
+                            btn.className = 'text-right p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-black text-xs flex items-center justify-between';
+                            btn.querySelector('.icon').innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i>';
+                            expBox.className = 'exp-box p-3 rounded-xl text-xs font-bold leading-relaxed bg-emerald-100/80 text-emerald-950 border border-emerald-300 block';
+                            expBox.innerHTML = `<strong>إجابة صحيحة! ✨</strong> ${item.exp}`;
+                        } else {
+                            playSound('wrong');
+                            btn.className = 'text-right p-2.5 rounded-xl border-2 border-red-500 bg-red-50 text-red-950 font-black text-xs flex items-center justify-between shake-anim';
+                            btn.querySelector('.icon').innerHTML = '<i class="fa-solid fa-circle-xmark text-red-600"></i>';
+                            const allBtns = optsBox.querySelectorAll('button');
+                            if (allBtns[item.ans]) {
+                                allBtns[item.ans].className = 'text-right p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-black text-xs flex items-center justify-between';
+                                allBtns[item.ans].querySelector('.icon').innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i>';
+                            }
+                            expBox.className = 'exp-box p-3 rounded-xl text-xs font-bold leading-relaxed bg-red-100/80 text-red-950 border border-red-300 block';
+                            expBox.innerHTML = `<strong>إجابة خاطئة!</strong> ${item.exp}`;
+
+                            const qKey = getStableQuestionKey('dc', item.qText);
+                            recordMistake({
+                                key: qKey,
+                                section: `تحدي اليوم (${item.section})`,
+                                qText: item.qText,
+                                opts: [...item.opts],
+                                ans: item.ans,
+                                exp: item.exp
+                            });
+                        }
+                    };
+                    optsBox.appendChild(btn);
+                });
+
+                listContainer.appendChild(card);
+            });
+
+            const finishBtn = document.getElementById('dc-finish-btn');
+            if (finishBtn) {
+                finishBtn.onclick = async () => {
+                    const totalQ = questions.length;
+                    const correctCount = Object.values(currentDailyAnswers).filter(Boolean).length;
+                    const pct = Math.round((correctCount / totalQ) * 100);
+                    let levelLabel = "مبتدئ - واصل التدريب 🌱";
+                    if (pct >= 90) levelLabel = "ممتاز واستثنائي 🏆";
+                    else if (pct >= 75) levelLabel = "متقدم ومتميز ⭐";
+                    else if (pct >= 60) levelLabel = "جيد وفي تطور مستمر 📈";
+
+                    const prevDay = completed.length > 0 ? completed[completed.length - 1] : null;
+                    const comparisonText = prevDay
+                        ? (correctCount > prevDay.score ? `تحسن بـ +${correctCount - prevDay.score} عن الأمس` : (correctCount < prevDay.score ? `أقل بـ ${prevDay.score - correctCount} عن الأمس` : 'ثبات في المستوى'))
+                        : 'أول تحدٍ يومي';
+
+                    const updatedState = getStudentDailyState();
+                    if (!updatedState.completedDateKeys.includes(activeDateKey)) {
+                        updatedState.completedDateKeys.push(activeDateKey);
+                    }
+                    updatedState.completedDays.push({
+                        dayNumber: updatedState.completedDays.length + 1,
+                        dayLabel: activeLabel,
+                        dateKey: activeDateKey,
+                        dateStr: new Date().toLocaleDateString('ar-SA'),
+                        score: correctCount,
+                        total: totalQ,
+                        pct,
+                        levelLabel,
+                        comparisonText
+                    });
+                    updatedState.lastCompletedDateKey = activeDateKey;
+                    updatedState.lastCompletedTimestamp = Date.now();
+                    saveStudentDailyState(updatedState);
+
+                    if (window.cloudStorage && window.cloudStorage.saveUserProgress) {
+                        await window.cloudStorage.saveUserProgress();
+                    }
+
+                    playSound('correct');
+                    if (typeof confetti === 'function') {
+                        confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
+                    }
+                    updateDailyChallengeBannerStatus();
+                    renderDailyChallengeModalContent();
+                };
+            }
+        }
+
+        async function forceSyncFromCloudNow() {
+            playSound('click');
+            if (window.cloudStorage && window.cloudStorage.refreshSharedBankFromCloud) {
+                await window.cloudStorage.refreshSharedBankFromCloud();
+                playSound('correct');
+            }
+        }
+
+        async function generateAndCopyStudentLinkDirect() {
+            const baseUrl = window.location.href.split('?')[0].split('#')[0];
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(baseUrl);
+            }
+            playSound('correct');
+            const msg = document.getElementById('bulk-students-msg');
+            if (msg) {
+                msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300';
+                msg.innerText = `تم نسخ رابط الموقع للطلاب بنجاح: ${baseUrl} 📋✅`;
+                msg.classList.remove('hidden');
+            }
+        }
+
+        function renderApprovedStudentsList() {
+            const countLabel = document.getElementById('approved-students-count-label');
+            const container = document.getElementById('approved-students-list-container');
+            if (countLabel) countLabel.innerText = (approvedStudentsList || []).length;
+            if (!container) return;
+
+            if (!approvedStudentsList || approvedStudentsList.length === 0) {
+                container.innerHTML = `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center text-xs font-bold text-slate-500">لا يوجد طلاب معتمدون في القائمة حتى الآن.</div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            approvedStudentsList.forEach(stu => {
+                const hasPin = Boolean(stu.pin);
+                const row = document.createElement('div');
+                row.className = 'bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs';
+                row.innerHTML = `
+                    <div class="space-y-0.5">
+                        <div class="font-black text-slate-900 flex items-center gap-2">
+                            <span>${stu.registeredName || stu.name}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full ${hasPin ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-amber-100 text-amber-900 border border-amber-300'}">
+                                ${hasPin ? 'فعّل حسابه ✓' : 'بانتظار أول دخول ⏳'}
+                            </span>
+                        </div>
+                        <div class="font-mono text-[11px] text-blue-700 font-bold" dir="ltr">${stu.email}</div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="openStudentProgressInspector('${stu.email}')" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-950 border border-indigo-300 px-2.5 py-1.5 rounded-xl text-[11px] font-black transition">
+                            مستوى الطالب 📊
+                        </button>
+                        <button type="button" onclick="resetStudentPin('${stu.email}')" class="bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 px-2.5 py-1.5 rounded-xl text-[11px] font-black transition" title="تصفير الرقم السري للطالب">
+                            تصفير الرمز 🔑
+                        </button>
+                        <button type="button" onclick="removeApprovedStudent('${stu.email}')" class="bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 px-2.5 py-1.5 rounded-xl text-[11px] font-black transition" title="إزالة الطالب">
+                            حذف 🗑️
+                        </button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        window.applyCloudQuestionsSnapshot = function(cloudData) {
+            realRelationsData = JSON.parse(JSON.stringify(baseRelationsData));
+            cloudQuestionOverrides = (cloudData && cloudData.overrides && typeof cloudData.overrides === 'object') ? cloudData.overrides : {};
+            studentQuestionReports = (cloudData && Array.isArray(cloudData.reports)) ? cloudData.reports : [];
+            approvedStudentsList = (cloudData && Array.isArray(cloudData.approvedStudents)) ? cloudData.approvedStudents : [];
+            dailyChallengeDays = (cloudData && Array.isArray(cloudData.dailyChallenges)) ? cloudData.dailyChallenges : [];
+
+            if (cloudData && cloudData.dailyChallengeCycleStartMs) {
+                dailyChallengeCycleStartMs = Number(cloudData.dailyChallengeCycleStartMs) || 0;
+                try { localStorage.setItem('kashkool_dc_cycle_start_v1', String(dailyChallengeCycleStartMs)); } catch (e) {}
+            }
+
+            rebuildModelsHierarchyFromCloud(cloudData || {});
+
+            updateAdminReportsBadge();
+            updateApprovedStudentsBadge();
+            checkAndEnforceStudentGate();
+            updateDailyChallengeBannerStatus();
+            recalculateTotalQuestions();
+            renderAll();
+            if (currentActiveRelId && !document.getElementById('relation-quiz-modal').classList.contains('hidden')) {
+                renderActiveRelationQuestions();
+            }
+            if (!document.getElementById('modal-daily-challenge').classList.contains('hidden')) {
+                renderDailyChallengeModalContent();
+            }
+        };
+
+        // دوال إشعارات وتعديلات الأسئلة
+        function updateAdminReportsBadge() {
+            const btn = document.getElementById('admin-reports-btn');
+            const badge = document.getElementById('admin-reports-badge');
+            const openCount = (studentQuestionReports || []).filter(r => r.status !== 'resolved').length;
+            if (badge) badge.innerText = openCount;
+            if (btn) {
+                if (isAdminLoggedIn()) {
+                    btn.classList.remove('hidden');
+                    btn.classList.add('flex');
+                } else {
+                    btn.classList.add('hidden');
+                    btn.classList.remove('flex');
+                }
+            }
+            if (!document.getElementById('modal-admin-reports').classList.contains('hidden')) {
+                renderAdminReportsList();
+            }
+        }
+
+        function updateApprovedStudentsBadge() {
+            const btn = document.getElementById('admin-students-btn');
+            const badge = document.getElementById('admin-students-badge');
+            if (badge) badge.innerText = (approvedStudentsList || []).length;
+            if (btn) {
+                if (isAdminLoggedIn()) {
+                    btn.classList.remove('hidden');
+                    btn.classList.add('flex');
+                } else {
+                    btn.classList.add('hidden');
+                    btn.classList.remove('flex');
+                }
+            }
+            if (!document.getElementById('modal-approved-students').classList.contains('hidden')) {
+                renderApprovedStudentsList();
+            }
+        }
+
+        function openReportQuestionModal(qKey, sectionName, qObj) {
+            playSound('click');
+            activeReportPayload = {
+                qKey,
+                sectionName,
+                qText: qObj.q || qObj.text || qObj.word || '',
+                opts: Array.isArray(qObj.opts) ? [...qObj.opts] : [],
+                ans: qObj.ans,
+                exp: qObj.exp || ''
+            };
+            document.getElementById('report-q-preview').innerText = `القسم: ${sectionName}\nالسؤال: ${activeReportPayload.qText}`;
+            document.getElementById('report-student-name').value = currentStudentSession ? currentStudentSession.name : '';
+            document.getElementById('report-student-note').value = '';
+            const msg = document.getElementById('report-status-msg');
+            msg.classList.add('hidden');
+            openModal('modal-report-question');
+        }
+
+        async function submitStudentQuestionReport() {
+            if (!activeReportPayload) return;
+            const note = (document.getElementById('report-student-note').value || '').trim();
+            const studentName = (document.getElementById('report-student-name').value || '').trim() || (currentStudentSession ? currentStudentSession.name : 'طالب');
+            const msg = document.getElementById('report-status-msg');
+
+            if (!note) {
+                msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-900 border border-rose-300';
+                msg.innerText = 'يرجى كتابة ملاحظتك حول السؤال أولاً.';
+                msg.classList.remove('hidden');
+                return;
+            }
+
+            const newReport = {
+                id: 'rep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                qKey: activeReportPayload.qKey,
+                sectionName: activeReportPayload.sectionName,
+                qText: activeReportPayload.qText,
+                opts: activeReportPayload.opts,
+                ans: activeReportPayload.ans,
+                exp: activeReportPayload.exp,
+                studentName,
+                note,
+                createdAt: new Date().toLocaleString('ar-SA'),
+                status: 'open'
+            };
+
+            studentQuestionReports.unshift(newReport);
+            updateAdminReportsBadge();
+
+            if (window.cloudStorage && window.cloudStorage.saveQuestionReports) {
+                await window.cloudStorage.saveQuestionReports(studentQuestionReports);
+            }
+
+            playSound('correct');
+            msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300';
+            msg.innerText = 'تم إرسال تنبيهك بنجاح إلى الأستاذ عبدالعزيز الفيفي للمراجعة والتصحيح ✅';
+            msg.classList.remove('hidden');
+            setTimeout(() => closeModal('modal-report-question'), 1100);
+        }
+
+        function openEditQuestionModal(qKey, sectionName, qObj, reportIdToResolve = null) {
+            if (!isAdminLoggedIn()) {
+                openAdminAuthModal();
+                return;
+            }
+            playSound('click');
+            const isWordType = typeof qObj.word === 'string' && !qObj.q && !qObj.text;
+            const isTextType = typeof qObj.text === 'string' && !qObj.q;
+
+            activeEditPayload = {
+                qKey,
+                sectionName,
+                fieldType: isWordType ? 'word' : (isTextType ? 'text' : 'q'),
+                reportIdToResolve
+            };
+
+            document.getElementById('edit-q-section-label').innerText = `القسم: ${sectionName}`;
+            document.getElementById('edit-q-text').value = qObj.q || qObj.text || qObj.word || '';
+            const opts = Array.isArray(qObj.opts) ? qObj.opts : ['', '', '', ''];
+            document.getElementById('edit-q-opt0').value = opts[0] || '';
+            document.getElementById('edit-q-opt1').value = opts[1] || '';
+            document.getElementById('edit-q-opt2').value = opts[2] || '';
+            document.getElementById('edit-q-opt3').value = opts[3] || '';
+            document.getElementById('edit-q-ans').value = String(typeof qObj.ans === 'number' ? qObj.ans : 0);
+            document.getElementById('edit-q-exp').value = qObj.exp || '';
+            document.getElementById('edit-q-status-msg').classList.add('hidden');
+            openModal('modal-edit-question');
+        }
+
+        async function saveEditedQuestion() {
+            if (!isAdminLoggedIn() || !activeEditPayload) return;
+            const newMainText = (document.getElementById('edit-q-text').value || '').trim();
+            const newOpts = [
+                (document.getElementById('edit-q-opt0').value || '').trim(),
+                (document.getElementById('edit-q-opt1').value || '').trim(),
+                (document.getElementById('edit-q-opt2').value || '').trim(),
+                (document.getElementById('edit-q-opt3').value || '').trim()
+            ];
+            const newAns = parseInt(document.getElementById('edit-q-ans').value, 10) || 0;
+            const newExp = (document.getElementById('edit-q-exp').value || '').trim();
+            const msg = document.getElementById('edit-q-status-msg');
+
+            if (!newMainText || newOpts.some(o => !o)) {
+                msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-900 border border-rose-300';
+                msg.innerText = 'يرجى التأكد من تعبئة نص السؤال وجميع الخيارات الأربعة.';
+                msg.classList.remove('hidden');
+                return;
+            }
+
+            const patchObj = {
+                opts: newOpts,
+                ans: newAns,
+                exp: newExp
+            };
+            patchObj[activeEditPayload.fieldType] = newMainText;
+
+            cloudQuestionOverrides[activeEditPayload.qKey] = patchObj;
+
+            if (activeEditPayload.reportIdToResolve) {
+                studentQuestionReports = studentQuestionReports.map(r =>
+                    r.id === activeEditPayload.reportIdToResolve ? { ...r, status: 'resolved' } : r
+                );
+            }
+
+            if (window.cloudStorage && window.cloudStorage.saveOverridesAndReports) {
+                await window.cloudStorage.saveOverridesAndReports(cloudQuestionOverrides, studentQuestionReports);
+            }
+
+            if (window.applyCloudQuestionsSnapshot && window.latestCloudDocSnapshot) {
+                window.latestCloudDocSnapshot.overrides = cloudQuestionOverrides;
+                window.latestCloudDocSnapshot.reports = studentQuestionReports;
+                window.applyCloudQuestionsSnapshot(window.latestCloudDocSnapshot);
+            }
+
+            playSound('correct');
+            msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300';
+            msg.innerText = 'تم حفظ التعديل وتحديث السؤال في السحابة لجميع الطلاب فوراً ✅';
+            msg.classList.remove('hidden');
+            setTimeout(() => closeModal('modal-edit-question'), 900);
+        }
+
+        async function resolveStudentReportOnly(reportId) {
+            studentQuestionReports = studentQuestionReports.map(r =>
+                r.id === reportId ? { ...r, status: 'resolved' } : r
+            );
+            updateAdminReportsBadge();
+            if (window.cloudStorage && window.cloudStorage.saveQuestionReports) {
+                await window.cloudStorage.saveQuestionReports(studentQuestionReports);
+            }
+            renderAdminReportsList();
+        }
+
+        function renderAdminReportsList() {
+            const box = document.getElementById('admin-reports-list');
+            if (!box) return;
+            if (!studentQuestionReports || studentQuestionReports.length === 0) {
+                box.innerHTML = `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-8 text-center text-xs font-bold text-slate-500">لا توجد أي تنبيهات أو بلاغات من الطلاب حالياً 🎉</div>`;
+                return;
+            }
+            box.innerHTML = '';
+            studentQuestionReports.forEach(rep => {
+                const isResolved = rep.status === 'resolved';
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-2xl border-2 space-y-2.5 ${isResolved ? 'bg-slate-50 border-slate-200 opacity-75' : 'bg-rose-50/60 border-rose-300'}`;
+                card.innerHTML = `
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span class="text-xs font-black ${isResolved ? 'text-emerald-700' : 'text-rose-800'}">
+                            ${isResolved ? '✅ تمت المراجعة' : '🔔 طلب مراجعة جديد'} • القسم: ${rep.sectionName}
+                        </span>
+                        <span class="text-[11px] font-bold text-slate-500">الطالب: ${rep.studentName} • ${rep.createdAt || ''}</span>
+                    </div>
+                    <p class="text-xs font-extrabold text-slate-900 bg-white p-2.5 rounded-xl border border-slate-200 whitespace-pre-line">${rep.qText}</p>
+                    <p class="text-xs font-bold text-rose-950 bg-rose-100/70 p-2.5 rounded-xl border border-rose-200">ملاحظة الطالب: «${rep.note}»</p>
+                    <div class="flex flex-wrap justify-end gap-2 pt-1">
+                        <button type="button" class="edit-rep-q-btn bg-amber-500 hover:bg-amber-600 text-white font-black px-3.5 py-1.5 rounded-xl text-xs shadow">
+                            تعديل السؤال الآن ✏️
+                        </button>
+                        ${!isResolved ? `<button type="button" onclick="resolveStudentReportOnly('${rep.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3.5 py-1.5 rounded-xl text-xs shadow">تحديد كمُراجع ✓</button>` : ''}
+                    </div>
+                `;
+                card.querySelector('.edit-rep-q-btn').onclick = () => {
+                    const currentOverride = cloudQuestionOverrides[rep.qKey] || {};
+                    openEditQuestionModal(rep.qKey, rep.sectionName, {
+                        q: currentOverride.q || currentOverride.text || currentOverride.word || rep.qText,
+                        opts: currentOverride.opts || rep.opts,
+                        ans: typeof currentOverride.ans === 'number' ? currentOverride.ans : rep.ans,
+                        exp: currentOverride.exp || rep.exp
+                    }, rep.id);
+                };
+                box.appendChild(card);
+            });
+        }
