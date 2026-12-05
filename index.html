@@ -2018,6 +2018,132 @@
             return `kashkool_daily_challenge_v2_${emailKey}`;
         }
 
+        function getStudentDailyState() {
+            try {
+                const raw = localStorage.getItem(getStudentDailyStorageKey());
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        completedDays: Array.isArray(parsed.completedDays) ? parsed.completedDays : [],
+                        completedDateKeys: Array.isArray(parsed.completedDateKeys) ? parsed.completedDateKeys : [],
+                        lastCompletedDateKey: parsed.lastCompletedDateKey || '',
+                        lastCompletedTimestamp: Number(parsed.lastCompletedTimestamp) || 0
+                    };
+                }
+            } catch (e) {}
+            return {
+                completedDays: [],
+                completedDateKeys: [],
+                lastCompletedDateKey: '',
+                lastCompletedTimestamp: 0
+            };
+        }
+
+        function saveStudentDailyState(stateObj) {
+            try {
+                localStorage.setItem(getStudentDailyStorageKey(), JSON.stringify(stateObj));
+            } catch (e) {}
+        }
+
+        function generateDailyChallengeQuestionsPool(seedOffset = 0) {
+            const pool = [];
+            Object.values(realRelationsData).forEach(rel => {
+                (rel.questions || []).forEach(q => {
+                    pool.push({
+                        section: `التناظر (${rel.name})`,
+                        qText: q.q,
+                        opts: [...q.opts],
+                        ans: q.ans,
+                        exp: q.exp || ''
+                    });
+                });
+            });
+            completionData.forEach(q => pool.push({ section: 'إكمال الجمل', qText: q.text, opts: [...q.opts], ans: q.ans, exp: q.exp || '' }));
+            contextData.forEach(q => pool.push({ section: 'الخطأ السياقي', qText: q.text, opts: [...q.opts], ans: q.ans, exp: q.exp || '' }));
+            readingData.forEach(q => pool.push({ section: 'استيعاب المقروء', qText: q.text, opts: [...q.opts], ans: q.ans, exp: q.exp || '' }));
+            oddData.forEach(q => pool.push({ section: 'المفردة الشاذة', qText: q.text, opts: [...q.opts], ans: q.ans, exp: q.exp || '' }));
+            relationTypeData.forEach(q => pool.push({ section: 'الارتباط اللفظي', qText: `الكلمة الرئيسية: [${q.word}]`, opts: [...q.opts], ans: q.ans, exp: q.exp || '' }));
+
+            return shuffleArray(pool).slice(0, 25).map(item => shuffleQuestionOptions(item));
+        }
+
+        function updateDailyChallengeBannerStatus() {
+            const chip = document.getElementById('daily-challenge-status-chip');
+            const sub = document.getElementById('daily-challenge-banner-sub');
+            if (!chip || !sub) return;
+
+            const resolution = resolveTodayDailyChallengeEntry();
+            const state = getStudentDailyState();
+            const doneCount = (state.completedDays || []).length;
+
+            if (!isAdminLoggedIn() && (resolution.alreadySolvedToday || resolution.status === 'waiting_future')) {
+                chip.className = "text-[10px] bg-amber-600 text-white px-2.5 py-0.5 rounded-full";
+                chip.innerText = "مكتمل لليوم ✓";
+                sub.innerText = doneCount > 0
+                    ? `أنجزت (${doneCount}) تحديات يومية حتى الآن. اضغط لاستعراض لوحة مستواك وتقدمك!`
+                    : "أنجزت تحديات اليوم المتاحة. اضغط لمتابعة لوحة مستواك!";
+            } else {
+                chip.className = "text-[10px] bg-emerald-600 text-white px-2.5 py-0.5 rounded-full";
+                chip.innerText = "متاح الآن 🔥";
+                sub.innerText = doneCount > 0
+                    ? `أنجزت (${doneCount}) أيام سابقة — تحدي اليوم الجديد جاهز الآن لاختبار مستواك!`
+                    : "اختبر نفسك في 25 سؤالاً يومياً، وتابع تطور مستواك ومقارنة أدائك بين كل يوم وآخر.";
+            }
+        }
+
+        function openDailyChallengeModal() {
+            updateDailyChallengeBannerStatus();
+            renderDailyChallengeModalContent();
+            openModal('modal-daily-challenge');
+        }
+
+        function copyDailyDayMatrix(slotIndex) {
+            const entries = getScheduledDailyChallengeEntries();
+            const entry = entries.find(e => e.slotIndex === slotIndex);
+            if (!entry) return;
+            const jsonStr = JSON.stringify(entry.questions, null, 2);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(jsonStr);
+            }
+            playSound('correct');
+            const msg = document.getElementById('dc-slot-publish-msg');
+            if (msg) {
+                msg.className = "text-xs font-bold p-2.5 rounded-xl bg-blue-100 text-blue-950 border border-blue-400 block";
+                msg.innerText = `تم نسخ مصفوفة (${entry.label}) المكونة من ${entry.questions.length} سؤالاً بنجاح! 📋✅`;
+            }
+        }
+
+        function openEditDailyChallengeQuestionModal(slotIndex, qIdx) {
+            if (!isAdminLoggedIn()) return;
+            const entries = getScheduledDailyChallengeEntries();
+            const entry = entries.find(e => e.slotIndex === slotIndex);
+            if (!entry || !entry.questions[qIdx]) return;
+
+            const qObj = entry.questions[qIdx];
+            playSound('click');
+            activeEditPayload = {
+                isDailyChallenge: true,
+                isNewDailyQuestion: false,
+                slotIndex,
+                qIdx,
+                sectionName: `تحدي اليوم (${entry.label})`,
+                fieldType: 'qText',
+                reportIdToResolve: null
+            };
+
+            document.getElementById('edit-q-section-label').innerText = `تعديل سؤال في: تحدي اليوم (${entry.label})`;
+            document.getElementById('edit-q-text').value = qObj.qText || '';
+            const opts = Array.isArray(qObj.opts) ? qObj.opts : ['', '', '', ''];
+            document.getElementById('edit-q-opt0').value = opts[0] || '';
+            document.getElementById('edit-q-opt1').value = opts[1] || '';
+            document.getElementById('edit-q-opt2').value = opts[2] || '';
+            document.getElementById('edit-q-opt3').value = opts[3] || '';
+            document.getElementById('edit-q-ans').value = String(typeof qObj.ans === 'number' ? qObj.ans : 0);
+            document.getElementById('edit-q-exp').value = qObj.exp || '';
+            document.getElementById('edit-q-status-msg').classList.add('hidden');
+            openModal('modal-edit-question');
+        }
+
         function normalizeSingleDailyQuestionList(rawList) {
             if (!Array.isArray(rawList)) return [];
             const normalized = [];
@@ -2473,19 +2599,21 @@
                     dayName: info.dayName,
                     formattedNum: info.formattedNum,
                     label: `${info.dayName} • ${info.formattedNum}`,
+                    published: entry && entry.published !== false,
                     questions: qs
                 };
             });
         }
 
-        // إيجاد مصفوفة اليوم الحالي أو السابقة غير المنجزة (مع عدم كشف أي بيانات مستقبلية للطالب)
+        // إيجاد مصفوفة اليوم الحالي أو السابقة غير المنجزة (مع عدم كشف أي بيانات مستقبلية أو غير منشورة للطالب)
         function resolveTodayDailyChallengeEntry() {
             const entries = getScheduledDailyChallengeEntries();
+            const publishedEntries = entries.filter(e => e.published !== false);
             const todayKey = toLocalDateIsoKey(new Date());
             const state = getStudentDailyState();
             const solvedKeys = new Set(state.completedDateKeys || []);
 
-            const exactToday = entries.find(e => e.dateKey === todayKey);
+            const exactToday = publishedEntries.find(e => e.dateKey === todayKey);
             if (exactToday) {
                 return {
                     status: 'available',
@@ -2495,7 +2623,7 @@
                 };
             }
 
-            const pastUnfinished = entries.filter(e => e.dateKey < todayKey && !solvedKeys.has(e.dateKey));
+            const pastUnfinished = publishedEntries.filter(e => e.dateKey < todayKey && !solvedKeys.has(e.dateKey));
             if (pastUnfinished.length > 0) {
                 return {
                     status: 'available',
@@ -2505,7 +2633,7 @@
                 };
             }
 
-            const futureEntries = entries.filter(e => e.dateKey > todayKey);
+            const futureEntries = publishedEntries.filter(e => e.dateKey > todayKey);
             if (futureEntries.length > 0) {
                 return {
                     status: 'waiting_future',
@@ -2516,100 +2644,12 @@
             }
 
             return {
-                status: entries.length > 0 ? 'all_past_completed' : 'no_matrices',
+                status: publishedEntries.length > 0 ? 'all_past_completed' : 'no_matrices',
                 allEntries: entries,
                 alreadySolvedToday: false
             };
         }
-
-        function getStudentDailyState() {
-            try {
-                const raw = localStorage.getItem(getStudentDailyStorageKey());
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    return {
-                        completedDays: Array.isArray(parsed.completedDays) ? parsed.completedDays : [],
-                        completedDateKeys: Array.isArray(parsed.completedDateKeys) ? parsed.completedDateKeys : [],
-                        lastCompletedDateKey: parsed.lastCompletedDateKey || '',
-                        lastCompletedTimestamp: Number(parsed.lastCompletedTimestamp) || 0
-                    };
-                }
-            } catch (e) {}
-            return { completedDays: [], completedDateKeys: [], lastCompletedDateKey: '', lastCompletedTimestamp: 0 };
-        }
-
-        function saveStudentDailyState(state) {
-            try {
-                localStorage.setItem(getStudentDailyStorageKey(), JSON.stringify(state));
-            } catch (e) {}
-        }
-
-        function updateDailyChallengeBannerStatus() {
-            const chip = document.getElementById('daily-challenge-status-chip');
-            const sub = document.getElementById('daily-challenge-banner-sub');
-            if (!chip || !sub) return;
-
-            const todayInfo = formatArabicDayAndDate(new Date());
-            const resolution = resolveTodayDailyChallengeEntry();
-            const state = getStudentDailyState();
-
-            if (isAdminLoggedIn()) {
-                chip.className = "text-[10px] bg-indigo-600 text-white px-2.5 py-0.5 rounded-full";
-                chip.innerText = `جدولة الأسبوع (${resolution.allEntries.length}) 📅`;
-                sub.innerText = `اليوم: ${todayInfo.fullLabel} • أضف مصفوفات الأسبوع مرة واحدة لتتوزع تلقائياً على الأيام والتواريخ (المستقبلية مخفية تماماً عن الطالب).`;
-                return;
-            }
-
-            if (resolution.status === 'available' && !resolution.alreadySolvedToday) {
-                chip.className = "text-[10px] bg-emerald-600 text-white px-2.5 py-0.5 rounded-full";
-                chip.innerText = `متاح (${resolution.entry.dayName}) 🔥`;
-                sub.innerText = `تحدي ${resolution.entry.label} جاهز للحل الآن (${resolution.entry.questions.length} سؤالاً).`;
-            } else if (resolution.status === 'available' && resolution.alreadySolvedToday) {
-                const remMs = getNextMidnightTimestamp(Date.now()) - Date.now();
-                chip.className = "text-[10px] bg-amber-600 text-white px-2.5 py-0.5 rounded-full";
-                chip.innerText = `أُنجز اليوم • ${formatRemainingDuration(remMs).split(' : ')[0]}س ⏳`;
-                sub.innerText = `أتممت تحدي ${resolution.entry.label}! سيتوفر التحدي القادم عند دخول يوم جديد.`;
-            } else {
-                chip.className = "text-[10px] bg-slate-600 text-white px-2.5 py-0.5 rounded-full";
-                chip.innerText = `${todayInfo.dayName} 📅`;
-                sub.innerText = `أنجزت (${state.completedDays.length}) تحديات حتى الآن • لا توجد تحديات إضافية متاحة حالياً.`;
-            }
-        }
-
-        function generateDailyChallengeQuestionsPool(dayIndex = 0) {
-            const entries = getScheduledDailyChallengeEntries();
-            if (entries[dayIndex] && Array.isArray(entries[dayIndex].questions) && entries[dayIndex].questions.length > 0) {
-                return entries[dayIndex].questions.map(q => shuffleQuestionOptions(q));
-            }
-
-            const allPool = [];
-            Object.keys(realRelationsData).forEach(rKey => {
-                const rel = realRelationsData[rKey];
-                (rel.questions || []).forEach(q => {
-                    allPool.push({
-                        section: `التناظر (${rel.name})`,
-                        qText: q.q,
-                        opts: [...q.opts],
-                        ans: q.ans,
-                        exp: q.exp || ''
-                    });
-                });
-            });
-            completionData.forEach(item => allPool.push({ section: 'إكمال الجمل', qText: item.text, opts: [...item.opts], ans: item.ans, exp: item.exp || '' }));
-            contextData.forEach(item => allPool.push({ section: 'الخطأ السياقي', qText: item.text, opts: [...item.opts], ans: item.ans, exp: item.exp || '' }));
-            readingData.forEach(item => allPool.push({ section: 'استيعاب المقروء', qText: item.text, opts: [...item.opts], ans: item.ans, exp: item.exp || '' }));
-            oddData.forEach(item => allPool.push({ section: 'المفردة الشاذة', qText: item.text, opts: [...item.opts], ans: item.ans, exp: item.exp || '' }));
-            relationTypeData.forEach(item => allPool.push({ section: 'الارتباط اللفظي', qText: `الكلمة الرئيسية: [${item.word}]`, opts: [...item.opts], ans: item.ans, exp: item.exp || '' }));
-
-            return shuffleArray(allPool).slice(0, 25).map(q => shuffleQuestionOptions(q));
-        }
-
-        function openDailyChallengeModal() {
-            renderDailyChallengeModalContent();
-            openModal('modal-daily-challenge');
-        }
-
-        // رسم جدول الأيام: للطالب تُحذف وتُخفى تماماً أي تحديات مستقبلية (isFuture) ولا يرى إلا تحدي اليوم والتحديات السابقة المنجزة
+        // رسم جدول الأيام: للطالب تُحذف وتُخفى تماماً أي تحديات مستقبلية (isFuture) أو غير منشورة
         function renderWeekScheduleCards(resolution) {
             const sectionEl = document.getElementById('dc-week-schedule-section');
             const titleEl = document.getElementById('dc-schedule-section-title');
@@ -2621,29 +2661,28 @@
 
             if (titleEl) {
                 titleEl.innerHTML = isAdminLoggedIn()
-                    ? `<i class="fa-solid fa-calendar-days text-blue-600"></i><span>جدول مصفوفات الأسبوع المجدولة (المستقبلية مخفية تماماً عن الطالب)</span>`
+                    ? `<i class="fa-solid fa-calendar-days text-blue-600"></i><span>نماذج تحدي اليوم المجدولة (اختر أي نموذج لفتحه وتعديله أو حذفه أو نشره للطلاب)</span>`
                     : `<i class="fa-solid fa-calendar-check text-blue-600"></i><span>التحديات المتاحة والسابقة المنجزة</span>`;
             }
 
             const allEntries = resolution.allEntries || [];
-            // تصفية صارمة: إذا لم يكن المستخدم مسؤولاً، تُحذف أي مصفوفات مستقبلية (dateKey > todayKey) تماماً من القائمة
+            // تصفية صارمة: للطالب تُعرض فقط النماذج المنشورة التي حل تاريخها أو سابقة
             const visibleEntries = isAdminLoggedIn()
                 ? allEntries
-                : allEntries.filter(entry => entry.dateKey <= todayInfo.dateKey);
+                : allEntries.filter(entry => entry.published !== false && entry.dateKey <= todayInfo.dateKey);
 
             const state = getStudentDailyState();
             const solvedKeys = new Set(state.completedDateKeys || []);
 
             if (visibleEntries.length === 0) {
                 if (!isAdminLoggedIn() && sectionEl) {
-                    // إخفاء الصندوق عن الطالب إذا لم يكن هناك تحديات سابقة أو حالية
                     sectionEl.classList.add('hidden');
                     return;
                 }
                 if (sectionEl) sectionEl.classList.remove('hidden');
                 listBox.innerHTML = `
                     <div class="col-span-full bg-white border border-dashed border-slate-300 rounded-xl p-4 text-center text-xs font-bold text-slate-500">
-                        لا توجد مصفوفات أسبوعية مجدولة في السحابة حتى الآن. يمكن للمسؤول إضافة مصفوفة واحدة أو عدة مصفوفات أسبوعية دفعة واحدة من اللوحة أعلاه.
+                        لا توجد نماذج مجدولة في تحدي اليوم حالياً. أضف مصفوفة واحدة أو عدة مصفوفات من اللوحة أعلاه لبدء التعديل والنشر.
                     </div>
                 `;
                 return;
@@ -2657,42 +2696,50 @@
                 const isFuture = entry.dateKey > todayInfo.dateKey;
                 const isSolved = solvedKeys.has(entry.dateKey);
                 const isAdminSelected = isAdminLoggedIn() && adminSelectedDailySlotIndex === entry.slotIndex;
+                const isPublished = entry.published !== false;
 
                 let badgeHtml = `<span class="bg-blue-100 text-blue-900 text-[10px] font-black px-2 py-0.5 rounded-full">مجدول</span>`;
                 let cardBorder = "bg-white border-slate-200";
                 if (isAdminSelected) {
-                    badgeHtml = `<span class="bg-indigo-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">معروض الآن 👁️</span>`;
+                    badgeHtml = `<span class="bg-indigo-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">مفتوح للتعديل ✏️</span>`;
                     cardBorder = "bg-indigo-50 border-indigo-600 shadow-md";
+                } else if (!isPublished && isAdminLoggedIn()) {
+                    badgeHtml = `<span class="bg-amber-200 text-amber-950 text-[10px] font-black px-2 py-0.5 rounded-full">مسودة (غير منشور) 📝</span>`;
+                    cardBorder = "bg-amber-50/70 border-amber-400";
                 } else if (isToday && !isSolved) {
-                    badgeHtml = `<span class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">متاح اليوم 🔥</span>`;
+                    badgeHtml = `<span class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">منشور ومتاح اليوم 🔥</span>`;
                     cardBorder = "bg-emerald-50/70 border-emerald-400";
                 } else if (isSolved) {
                     badgeHtml = `<span class="bg-blue-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">مكتمل ✓</span>`;
                     cardBorder = "bg-blue-50/60 border-blue-300";
                 } else if (isPast && !isSolved) {
-                    badgeHtml = `<span class="bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">متاح للإنجاز</span>`;
+                    badgeHtml = `<span class="bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">منشور ومتاح</span>`;
                     cardBorder = "bg-amber-50/60 border-amber-300";
                 } else if (isFuture && isAdminLoggedIn()) {
-                    badgeHtml = `<span class="bg-indigo-100 text-indigo-900 text-[10px] font-black px-2 py-0.5 rounded-full">مستقبلي (مخفي عن الطالب) 👁️‍🗨️</span>`;
-                    cardBorder = "bg-indigo-50/50 border-indigo-300";
+                    badgeHtml = `<span class="bg-purple-100 text-purple-900 text-[10px] font-black px-2 py-0.5 rounded-full">مجدول مستقبلي 🗓️</span>`;
+                    cardBorder = "bg-purple-50/50 border-purple-300";
                 }
 
                 const adminControlsHtml = isAdminLoggedIn() ? `
                     <div class="flex flex-wrap items-center gap-1 pt-2 mt-1.5 border-t border-slate-200">
-                        <button type="button" onclick="selectDailyDayForAdmin(${entry.slotIndex})" class="text-[10px] bg-indigo-600 hover:bg-indigo-700 text-white px-2 py-1 rounded-lg font-black transition">عرض الأسئلة</button>
-                        <button type="button" onclick="copyDailyDayMatrix(${entry.slotIndex})" class="text-[10px] bg-blue-100 hover:bg-blue-200 text-blue-900 border border-blue-300 px-2 py-1 rounded-lg font-black transition">نسخ المصفوفة 📋</button>
+                        <button type="button" onclick="selectDailyDayForAdmin(${entry.slotIndex})" class="text-[10px] bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-lg font-black transition flex items-center gap-1">
+                            <i class="fa-solid fa-folder-open"></i><span>فتح وتعديل</span>
+                        </button>
+                        <button type="button" onclick="publishDailyChallengeSlotToStudents(${entry.slotIndex}, ${!isPublished})" class="text-[10px] ${isPublished ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-950 border border-emerald-400' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} px-2 py-1 rounded-lg font-black transition">
+                            ${isPublished ? 'منشور للطلاب ✓' : 'نشر للطلاب 🚀'}
+                        </button>
                         <button type="button" onclick="deleteScheduledDailyDay(${entry.slotIndex})" class="text-[10px] bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 px-2 py-1 rounded-lg font-black transition">حذف 🗑️</button>
                     </div>
                 ` : '';
 
                 return `
-                    <div class="${cardBorder} border-2 rounded-xl p-3 space-y-1">
+                    <div class="${cardBorder} border-2 rounded-xl p-3 space-y-1 transition">
                         <div class="flex items-center justify-between gap-1">
-                            <span class="text-xs font-black text-slate-900">${entry.dayName} • ${entry.formattedNum}</span>
+                            <span class="text-xs font-black text-slate-900">نموذج ${entry.dayNumber} • ${entry.dayName} (${entry.formattedNum})</span>
                             ${badgeHtml}
                         </div>
                         <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
-                            <span>${entry.questions.length} سؤالاً</span>
+                            <span>عدد الأسئلة: ${entry.questions.length} سؤالاً</span>
                         </div>
                         ${adminControlsHtml}
                     </div>
@@ -2705,50 +2752,185 @@
             adminSelectedDailySlotIndex = slotIndex;
             playSound('click');
             renderDailyChallengeModalContent();
+            const quizArea = document.getElementById('dc-quiz-area');
+            if (quizArea) {
+                quizArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
         }
 
-        function copyDailyDayMatrix(slotIndex) {
-            const entries = getScheduledDailyChallengeEntries();
-            const entry = entries.find(e => e.slotIndex === slotIndex);
-            if (!entry) return;
-            const jsonStr = JSON.stringify(entry.questions, null, 2);
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(jsonStr);
+        async function submitDailyChallengeMatrices() {
+            if (!isAdminLoggedIn()) return;
+            const ta = document.getElementById('admin-dc-matrices-input');
+            const msgBox = document.getElementById('admin-dc-status-msg');
+            if (!ta || !msgBox) return;
+
+            let batches;
+            try {
+                batches = parseDailyChallengeMatricesInput(ta.value);
+            } catch (err) {
+                playSound('wrong');
+                msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-rose-950/90 text-rose-200 border border-rose-500 block";
+                msgBox.innerText = err.message;
+                return;
+            }
+
+            const existingList = Array.isArray(dailyChallengeDays) ? JSON.parse(JSON.stringify(dailyChallengeDays)) : [];
+            let nextStartDate = new Date();
+            nextStartDate.setHours(0, 0, 0, 0);
+
+            if (existingList.length > 0) {
+                const lastEntry = existingList[existingList.length - 1];
+                if (lastEntry && lastEntry.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(lastEntry.dateKey)) {
+                    const [yy, mm, dd] = lastEntry.dateKey.split('-').map(Number);
+                    const lastDt = new Date(yy, mm - 1, dd, 0, 0, 0, 0);
+                    const tomorrowDt = new Date(nextStartDate.getFullYear(), nextStartDate.getMonth(), nextStartDate.getDate() + 1, 0, 0, 0, 0);
+                    nextStartDate = lastDt >= nextStartDate
+                        ? new Date(lastDt.getFullYear(), lastDt.getMonth(), lastDt.getDate() + 1, 0, 0, 0, 0)
+                        : tomorrowDt;
+                }
+            }
+
+            const firstNewSlotIndex = existingList.length;
+            batches.forEach((qs, bIdx) => {
+                const slotDt = new Date(nextStartDate.getFullYear(), nextStartDate.getMonth(), nextStartDate.getDate() + bIdx, 0, 0, 0, 0);
+                const info = formatArabicDayAndDate(slotDt);
+                existingList.push({
+                    dateKey: info.dateKey,
+                    dayName: info.dayName,
+                    published: false,
+                    questions: qs,
+                    createdAt: Date.now()
+                });
+            });
+
+            dailyChallengeDays = existingList;
+            adminSelectedDailySlotIndex = firstNewSlotIndex;
+
+            if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
+                await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
+            }
+
+            ta.value = '';
+            playSound('correct');
+            updateDailyChallengeBannerStatus();
+            renderDailyChallengeModalContent();
+
+            const updatedMsgBox = document.getElementById('admin-dc-status-msg');
+            if (updatedMsgBox) {
+                updatedMsgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-950/90 text-emerald-200 border border-emerald-500 block";
+                updatedMsgBox.innerText = `تم إضافة (${batches.length}) نموذج/نماذج كمسودة جاهزة للمراجعة والتعديل بالأسفل، ثم اضغط «حفظ ونشر للطلاب»! ✅`;
+            }
+        }
+
+        async function updateDailyChallengeSlotDate(slotIndex) {
+            if (!isAdminLoggedIn()) return;
+            const dateInp = document.getElementById(`dc-admin-date-input-${slotIndex}`);
+            const msgBox = document.getElementById('dc-slot-publish-msg');
+            if (!dateInp || !dateInp.value) return;
+
+            const newDateKey = dateInp.value;
+            const [yy, mm, dd] = newDateKey.split('-').map(Number);
+            const dt = new Date(yy, mm - 1, dd, 0, 0, 0, 0);
+            const info = formatArabicDayAndDate(dt);
+
+            const list = Array.isArray(dailyChallengeDays) ? JSON.parse(JSON.stringify(dailyChallengeDays)) : [];
+            if (!list[slotIndex]) return;
+            list[slotIndex].dateKey = info.dateKey;
+            list[slotIndex].dayName = info.dayName;
+
+            dailyChallengeDays = list;
+            if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
+                await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
             }
             playSound('correct');
-            const msgBox = document.getElementById('admin-dc-status-msg');
-            if (msgBox) {
-                msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-950/90 text-emerald-200 border border-emerald-500 block";
-                msgBox.innerText = `تم نسخ مصفوفة تحدي (${entry.label}) كاملة (${entry.questions.length} سؤالاً) بنجاح! 📋✅`;
+            updateDailyChallengeBannerStatus();
+            renderDailyChallengeModalContent();
+            const refreshedMsg = document.getElementById('dc-slot-publish-msg');
+            if (refreshedMsg) {
+                refreshedMsg.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-400 block";
+                refreshedMsg.innerText = `تم تحديث تاريخ النموذج إلى (${info.fullLabel}) وحفظه في السحابة ✅`;
             }
         }
 
-        function openEditDailyChallengeQuestionModal(slotIndex, qIdx) {
+        async function publishDailyChallengeSlotToStudents(slotIndex, publishState = true) {
+            if (!isAdminLoggedIn()) return;
+            const list = Array.isArray(dailyChallengeDays) ? JSON.parse(JSON.stringify(dailyChallengeDays)) : [];
+            if (!list[slotIndex]) return;
+
+            list[slotIndex].published = Boolean(publishState);
+            list[slotIndex].publishedAt = Date.now();
+            dailyChallengeDays = list;
+
+            if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
+                await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
+            }
+
+            let ghNote = "";
+            const ghCfg = getGitHubRepoConfig();
+            if (ghCfg.autoSave && ghCfg.token) {
+                const ghRes = await pushSnapshotToGitHubRepo(true);
+                ghNote = ghRes && ghRes.ok ? " + وتم التحديث في GitHub 🐙" : "";
+            }
+
+            playSound('correct');
+            updateDailyChallengeBannerStatus();
+            renderDailyChallengeModalContent();
+
+            const refreshedMsg = document.getElementById('dc-slot-publish-msg');
+            if (refreshedMsg) {
+                refreshedMsg.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-400 block";
+                refreshedMsg.innerText = publishState
+                    ? `تم حفظ التعديلات ونشر النموذج رسمياً للطلاب في السحابة${ghNote}! 🚀✅`
+                    : `تم تحويل النموذج إلى مسودة (مخفي عن الطلاب حتى تعيد نشره). 📝`;
+            }
+        }
+
+        async function deleteScheduledDailyDay(slotIndex) {
+            if (!isAdminLoggedIn()) return;
+            const list = Array.isArray(dailyChallengeDays) ? JSON.parse(JSON.stringify(dailyChallengeDays)) : [];
+            if (!list[slotIndex]) return;
+
+            list.splice(slotIndex, 1);
+            dailyChallengeDays = list;
+
+            if (adminSelectedDailySlotIndex !== null) {
+                if (dailyChallengeDays.length === 0) adminSelectedDailySlotIndex = null;
+                else if (adminSelectedDailySlotIndex >= dailyChallengeDays.length) adminSelectedDailySlotIndex = dailyChallengeDays.length - 1;
+            }
+
+            if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
+                await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
+            }
+            playSound('correct');
+            updateDailyChallengeBannerStatus();
+            renderDailyChallengeModalContent();
+        }
+
+        function openAddQuestionToDailySlotModal(slotIndex) {
             if (!isAdminLoggedIn()) return;
             const entries = getScheduledDailyChallengeEntries();
             const entry = entries.find(e => e.slotIndex === slotIndex);
-            if (!entry || !entry.questions[qIdx]) return;
-            const qObj = entry.questions[qIdx];
+            if (!entry) return;
 
             playSound('click');
             activeEditPayload = {
                 isDailyChallenge: true,
+                isNewDailyQuestion: true,
                 slotIndex,
-                qIdx,
+                qIdx: entry.questions.length,
                 sectionName: `تحدي اليوم (${entry.label})`,
                 fieldType: 'qText',
                 reportIdToResolve: null
             };
 
-            document.getElementById('edit-q-section-label').innerText = `تعديل سؤال في: تحدي اليوم (${entry.label}) - سؤال ${qIdx + 1}`;
-            document.getElementById('edit-q-text').value = qObj.qText || '';
-            const opts = Array.isArray(qObj.opts) ? qObj.opts : ['', '', '', ''];
-            document.getElementById('edit-q-opt0').value = opts[0] || '';
-            document.getElementById('edit-q-opt1').value = opts[1] || '';
-            document.getElementById('edit-q-opt2').value = opts[2] || '';
-            document.getElementById('edit-q-opt3').value = opts[3] || '';
-            document.getElementById('edit-q-ans').value = String(typeof qObj.ans === 'number' ? qObj.ans : 0);
-            document.getElementById('edit-q-exp').value = qObj.exp || '';
+            document.getElementById('edit-q-section-label').innerText = `إضافة سؤال جديد إلى: تحدي اليوم (${entry.label})`;
+            document.getElementById('edit-q-text').value = '';
+            document.getElementById('edit-q-opt0').value = 'أ) ';
+            document.getElementById('edit-q-opt1').value = 'ب) ';
+            document.getElementById('edit-q-opt2').value = 'ج) ';
+            document.getElementById('edit-q-opt3').value = 'د) ';
+            document.getElementById('edit-q-ans').value = '0';
+            document.getElementById('edit-q-exp').value = '';
             document.getElementById('edit-q-status-msg').classList.add('hidden');
             openModal('modal-edit-question');
         }
@@ -2969,29 +3151,83 @@
             const activeLabel = activeEntry ? activeEntry.label : `اليوم ${completed.length + 1}`;
             const activeDateKey = activeEntry ? activeEntry.dateKey : toLocalDateIsoKey(new Date());
             const activeSlotIndex = activeEntry ? activeEntry.slotIndex : -1;
+            const activeIsPublished = activeEntry ? (activeEntry.published !== false) : true;
 
             currentDailyAnswers = {};
 
             if (!quizArea) return;
             if (!questions || questions.length === 0) {
                 quizArea.innerHTML = `
-                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center text-xs font-bold text-slate-600">
-                        لا توجد أسئلة متاحة للتحدي حالياً.
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center space-y-3 text-xs font-bold text-slate-600">
+                        <p>لا توجد أسئلة في هذا النموذج حالياً.</p>
+                        ${isAdminLoggedIn() && activeSlotIndex >= 0 ? `
+                            <div class="flex flex-wrap justify-center gap-2">
+                                <button type="button" onclick="openAddQuestionToDailySlotModal(${activeSlotIndex})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-black">
+                                    + إضافة سؤال جديد للنموذج
+                                </button>
+                                <button type="button" onclick="deleteScheduledDailyDay(${activeSlotIndex})" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl font-black">
+                                    حذف النموذج الفارغ 🗑️
+                                </button>
+                            </div>
+                        ` : ''}
                     </div>
                 `;
                 return;
             }
 
+            const adminSlotToolbar = (isAdminLoggedIn() && activeSlotIndex >= 0) ? `
+                <div class="bg-indigo-50 border-2 border-indigo-400 rounded-2xl p-4 space-y-3 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-200 pb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="font-black text-indigo-950 text-xs sm:text-sm">
+                                إدارة النموذج المفتوح: نموذج ${activeEntry.dayNumber} (${activeLabel})
+                            </span>
+                            <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full ${activeIsPublished ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'}">
+                                ${activeIsPublished ? 'منشور للطلاب ✓' : 'مسودة غير منشورة 📝'}
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <input id="dc-admin-date-input-${activeSlotIndex}" type="date" value="${activeDateKey}" class="bg-white border border-indigo-300 rounded-xl px-2.5 py-1 text-xs font-mono font-bold text-slate-900">
+                            <button type="button" onclick="updateDailyChallengeSlotDate(${activeSlotIndex})" class="bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-black px-3 py-1.5 rounded-xl transition">
+                                حفظ التاريخ 📅
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="openAddQuestionToDailySlotModal(${activeSlotIndex})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black px-3 py-1.5 rounded-xl shadow-sm transition flex items-center gap-1">
+                                <i class="fa-solid fa-plus"></i><span>إضافة سؤال</span>
+                            </button>
+                            <button type="button" onclick="copyDailyDayMatrix(${activeSlotIndex})" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-black px-3 py-1.5 rounded-xl shadow-sm transition flex items-center gap-1">
+                                <i class="fa-regular fa-copy"></i><span>نسخ المصفوفة</span>
+                            </button>
+                            <button type="button" onclick="deleteScheduledDailyDay(${activeSlotIndex})" class="bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 text-xs font-black px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+                                <i class="fa-solid fa-trash-can"></i><span>حذف النموذج</span>
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${activeIsPublished ? `
+                                <button type="button" onclick="publishDailyChallengeSlotToStudents(${activeSlotIndex}, false)" class="bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 text-xs font-black px-3 py-1.5 rounded-xl transition">
+                                    إيقاف النشر (مسودة)
+                                </button>
+                            ` : ''}
+                            <button type="button" onclick="publishDailyChallengeSlotToStudents(${activeSlotIndex}, true)" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow-md transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>حفظ ونشر النموذج للطلاب 🚀</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="dc-slot-publish-msg" class="hidden"></div>
+                </div>
+            ` : '';
+
             quizArea.innerHTML = `
+                ${adminSlotToolbar}
                 <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
                     <span class="font-black text-amber-950 text-sm">مصفوفة تحدي (${activeLabel}) • (${questions.length} سؤالاً):</span>
                     <div class="flex flex-wrap items-center gap-2">
-                        ${isAdminLoggedIn() && activeSlotIndex >= 0 ? `
-                            <button type="button" onclick="copyDailyDayMatrix(${activeSlotIndex})" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-black px-3 py-1.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
-                                <i class="fa-regular fa-copy"></i>
-                                <span>نسخ مصفوفة هذا النموذج</span>
-                            </button>
-                        ` : ''}
                         <span id="dc-answered-counter" class="bg-blue-600 text-white text-xs font-black px-3 py-1 rounded-full">تم حل: 0 / ${questions.length}</span>
                     </div>
                 </div>
@@ -3368,23 +3604,35 @@
             }
 
             if (activeEditPayload.isDailyChallenge) {
-                const { slotIndex, qIdx } = activeEditPayload;
+                const { slotIndex, qIdx, isNewDailyQuestion } = activeEditPayload;
                 const list = Array.isArray(dailyChallengeDays) ? JSON.parse(JSON.stringify(dailyChallengeDays)) : [];
-                if (list[slotIndex] && Array.isArray(list[slotIndex].questions) && list[slotIndex].questions[qIdx]) {
-                    list[slotIndex].questions[qIdx] = {
-                        ...list[slotIndex].questions[qIdx],
-                        qText: newMainText,
-                        opts: newOpts,
-                        ans: newAns,
-                        exp: newExp
-                    };
+                if (list[slotIndex] && Array.isArray(list[slotIndex].questions)) {
+                    if (isNewDailyQuestion) {
+                        list[slotIndex].questions.push({
+                            section: 'تحدي اليوم',
+                            qText: newMainText,
+                            opts: newOpts,
+                            ans: newAns,
+                            exp: newExp
+                        });
+                    } else if (list[slotIndex].questions[qIdx]) {
+                        list[slotIndex].questions[qIdx] = {
+                            ...list[slotIndex].questions[qIdx],
+                            qText: newMainText,
+                            opts: newOpts,
+                            ans: newAns,
+                            exp: newExp
+                        };
+                    }
                     dailyChallengeDays = list;
                     if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
                         await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
                     }
                     playSound('correct');
                     msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300';
-                    msg.innerText = 'تم حفظ تعديل سؤال تحدي اليوم في السحابة بنجاح ✅';
+                    msg.innerText = isNewDailyQuestion
+                        ? 'تمت إضافة السؤال الجديد إلى نموذج تحدي اليوم وحفظه في السحابة ✅'
+                        : 'تم حفظ تعديل سؤال تحدي اليوم في السحابة بنجاح ✅';
                     msg.classList.remove('hidden');
                     renderDailyChallengeModalContent();
                     setTimeout(() => closeModal('modal-edit-question'), 800);
