@@ -195,8 +195,12 @@
                 </button>
             </form>
 
-            <div class="pt-3 border-t border-slate-200 text-center text-[11px] font-bold text-slate-400">
-                <span>منصة كشكول القدرات اللفظية • معيار 2026 🔒</span>
+            <div class="pt-3 border-t border-slate-200 flex flex-col items-center gap-2.5">
+                <button type="button" onclick="playSound('click'); openAdminAuthModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-amber-300 border-2 border-slate-700 font-black py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-shield-halved text-amber-400"></i>
+                    <span>دخول المسؤول (إدارة المنصة والطلاب) 🔐</span>
+                </button>
+                <span class="text-[11px] font-bold text-slate-400">منصة كشكول القدرات اللفظية • معيار 2026 🔒</span>
             </div>
         </div>
     </div>
@@ -2521,7 +2525,6 @@
             if (!Array.isArray(parsed) || parsed.length === 0) {
                 throw new Error("يجب أن تكون البيانات مصفوفة JSON صالحة.");
             }
-            // إذا كانت مصفوفة من مصفوفات [[...], [...]]
             if (Array.isArray(parsed[0])) {
                 const batches = parsed
                     .map(sub => normalizeSingleDailyQuestionList(sub))
@@ -2529,13 +2532,11 @@
                 if (batches.length === 0) throw new Error("لم يتم العثور على أسئلة صالحة داخل المصفوفات.");
                 return batches;
             }
-            // مصفوفة يوم واحد [...]
             const single = normalizeSingleDailyQuestionList(parsed);
             if (single.length === 0) throw new Error("تأكد من صحة الحقول (qText/q/text، و opts من 4 خيارات، و ans من 0 إلى 3).");
             return [single];
         }
 
-        // الحصول على مصفوفات الأيام المجدولة مع ضمان وجود اليوم والتاريخ التسلسلي لكل مصفوفة
         function getScheduledDailyChallengeEntries() {
             const list = Array.isArray(dailyChallengeDays) ? dailyChallengeDays : [];
             const baseDate = new Date();
@@ -2563,7 +2564,6 @@
             });
         }
 
-        // إيجاد مصفوفة اليوم الحالي (أو أحدث مصفوفة حان تاريخها ولم تُحل بعد، أو أقرب مصفوفة قادمة)
         function resolveTodayDailyChallengeEntry() {
             const entries = getScheduledDailyChallengeEntries();
             const todayKey = toLocalDateIsoKey(new Date());
@@ -2793,6 +2793,98 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        function fillSampleDailyWeekMatrices() {
+            const ta = document.getElementById('admin-dc-matrices-input');
+            if (!ta) return;
+            const sample = [
+                [
+                    { section: "التناظر اللفظي", qText: "قلم : كتابة", opts: ["أ) سكين : قطع", "ب) باب : خشب", "ج) ماء : نار", "د) شمس : قمر"], ans: 0, exp: "الأداة ووظيفتها" }
+                ],
+                [
+                    { section: "إكمال الجمل", qText: "العلم نور والجهل ...........", opts: ["أ) ظلام", "ب) ضياء", "ج) فرح", "د) أمل"], ans: 0, exp: "تضاد معنوي" }
+                ]
+            ];
+            ta.value = JSON.stringify(sample, null, 2);
+            ta.focus();
+            playSound('click');
+        }
+
+        async function submitDailyChallengeMatrices() {
+            if (!isAdminLoggedIn()) return;
+            const ta = document.getElementById('admin-dc-matrices-input');
+            const msg = document.getElementById('admin-dc-status-msg');
+            if (!ta || !msg) return;
+
+            let batches;
+            try {
+                batches = parseDailyChallengeMatricesInput(ta.value.trim());
+            } catch (err) {
+                playSound('wrong');
+                msg.className = "text-xs font-bold p-2.5 rounded-xl bg-rose-950/90 text-rose-200 border border-rose-500 block";
+                msg.innerText = `خطأ في المصفوفة: ${err.message}`;
+                return;
+            }
+
+            const existingList = Array.isArray(dailyChallengeDays) ? JSON.parse(JSON.stringify(dailyChallengeDays)) : [];
+            let nextStartDate = new Date();
+            nextStartDate.setHours(0, 0, 0, 0);
+
+            if (existingList.length > 0) {
+                const lastEntry = existingList[existingList.length - 1];
+                if (lastEntry && lastEntry.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(lastEntry.dateKey)) {
+                    const [yy, mm, dd] = lastEntry.dateKey.split('-').map(Number);
+                    nextStartDate = new Date(yy, mm - 1, dd + 1, 0, 0, 0, 0);
+                } else {
+                    nextStartDate = new Date(nextStartDate.getFullYear(), nextStartDate.getMonth(), nextStartDate.getDate() + existingList.length, 0, 0, 0, 0);
+                }
+            }
+
+            batches.forEach((qsBatch, bIdx) => {
+                const dObj = new Date(nextStartDate.getFullYear(), nextStartDate.getMonth(), nextStartDate.getDate() + bIdx, 0, 0, 0, 0);
+                const info = formatArabicDayAndDate(dObj);
+                existingList.push({
+                    dateKey: info.dateKey,
+                    dayName: info.dayName,
+                    formattedNum: info.formattedNum,
+                    questions: qsBatch
+                });
+            });
+
+            dailyChallengeDays = existingList;
+            selectedAdminDailySlotIdx = Math.max(0, dailyChallengeDays.length - batches.length);
+
+            if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
+                await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
+            }
+
+            ta.value = '';
+            playSound('correct');
+            updateDailyChallengeBannerStatus();
+            renderDailyChallengeModalContent();
+            const refreshedMsg = document.getElementById('admin-dc-status-msg');
+            if (refreshedMsg) {
+                refreshedMsg.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-950/90 text-emerald-200 border border-emerald-500 block";
+                refreshedMsg.innerText = `تمت جدولة وحفظ (${batches.length}) مصفوفة يومية جديدة في السحابة بنجاح 📅✅`;
+            }
+        }
+
+        async function deleteScheduledDailyDay(slotIdx) {
+            if (!isAdminLoggedIn()) return;
+            const list = Array.isArray(dailyChallengeDays) ? JSON.parse(JSON.stringify(dailyChallengeDays)) : [];
+            if (!list[slotIdx]) return;
+            list.splice(slotIdx, 1);
+            dailyChallengeDays = list;
+            if (selectedAdminDailySlotIdx >= dailyChallengeDays.length) {
+                selectedAdminDailySlotIdx = Math.max(0, dailyChallengeDays.length - 1);
+            }
+            if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
+                await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
+            }
+            playSound('correct');
+            updateDailyChallengeBannerStatus();
+            renderDailyChallengeModalContent();
         }
 
         function selectAdminDailySlot(slotIdx) {
@@ -3221,6 +3313,16 @@
             }
 
             if (resolution.alreadySolvedToday || resolution.status === 'waiting_future') {
+                let targetOpenMs = getNextMidnightTimestamp(Date.now());
+                let boxTitle = "أحسنت! أتممت مصفوفة تحدي اليوم بنجاح ✅";
+                let boxDesc = "ستُفتح مصفوفة اليوم التالي تلقائياً عند حلول موعدها الجديد.";
+
+                if (resolution.status === 'waiting_future' && resolution.nextEntry) {
+                    const [yy, mm, dd] = resolution.nextEntry.dateKey.split('-').map(Number);
+                    targetOpenMs = new Date(yy, mm - 1, dd, 0, 0, 0, 0).getTime();
+                    boxTitle = `مصفوفة تحدي (${resolution.nextEntry.label}) مجدولة لموعدها القادم ⏳`;
+                    boxDesc = `تُفتح هذه المصفوفة تلقائياً في تاريخ ${resolution.nextEntry.formattedNum} وتستمر لمدة 24 ساعة.`;
+                }
 
                 if (alertEl) {
                     alertEl.className = "rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3";
@@ -3373,7 +3475,6 @@
                             expBox.className = 'exp-box p-3 rounded-xl text-xs font-bold leading-relaxed bg-red-100/80 text-red-950 border border-red-300 block';
                             expBox.innerHTML = `<strong>إجابة خاطئة!</strong> ${item.exp}`;
 
-                            const qKey = getStableQuestionKey('dc', item.qText);
                             recordMistake({
                                 key: qKey,
                                 section: `تحدي اليوم (${item.section})`,
@@ -5048,6 +5149,12 @@ ${jsonStr}
 
         function closeModal(id) {
             const el = document.getElementById(id);
+            if (el) {
+                el.classList.add('hidden');
+                if (id === 'modal-pdf-viewer') {
+                    const frame = document.getElementById('pdf-frame');
+                    if (frame) frame.src = '';
+                }
                 if (id === 'modal-daily-challenge') {
                     if (dcCountdownTimer) {
                         clearInterval(dcCountdownTimer);
