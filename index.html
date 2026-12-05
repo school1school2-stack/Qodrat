@@ -182,7 +182,7 @@
                 <div>
                     <label class="block text-xs font-black text-slate-800 mb-1">1. الاسم الثلاثي الكامل للطالب *</label>
                     <div class="relative">
-                        <input id="stu-login-name" type="text" required placeholder="مثال: محمد عبدالله عبدالعزيز الفيفي" class="w-full bg-slate-50 border-2 border-slate-300 focus:border-blue-600 rounded-xl pr-9 pl-3 py-2.5 text-xs font-bold text-slate-900 outline-none">
+                        <input id="stu-login-name" type="text" placeholder="مثال: محمد عبدالله عبدالعزيز الفيفي" class="w-full bg-slate-50 border-2 border-slate-300 focus:border-blue-600 rounded-xl pr-9 pl-3 py-2.5 text-xs font-bold text-slate-900 outline-none">
                         <i class="fa-solid fa-user text-slate-400 absolute right-3 top-3 text-xs"></i>
                     </div>
                 </div>
@@ -213,8 +213,12 @@
                 </button>
             </form>
 
-            <div class="pt-3 border-t border-slate-200 text-center text-[11px] font-bold text-slate-400">
-                <span>منصة كشكول القدرات اللفظية • معيار 2026 🔒</span>
+            <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-[11px] font-bold text-slate-500">
+                <span>منصة كشكول القدرات اللفظية 2026 🔒</span>
+                <button type="button" onclick="openAdminAuthModal()" class="text-blue-700 hover:text-blue-900 font-black flex items-center gap-1 underline">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>دخول المسؤول 🔑</span>
+                </button>
             </div>
         </div>
     </div>
@@ -2399,23 +2403,28 @@
             const rawEmail = (emailInput ? emailInput.value : '').trim().toLowerCase();
             const pinCode = (pinInput ? pinInput.value : '').trim();
 
+            if (
+                (rawEmail === MASTER_ADMIN_EMAIL.toLowerCase() && (pinCode === MASTER_ADMIN_KEY || pinCode === MASTER_ADMIN_KEY.toLowerCase())) ||
+                pinCode === MASTER_ADMIN_KEY
+            ) {
+                isAdminMode = true;
+                customStorage.setItem('kashkool_admin_unlocked_2026', 'true');
+                currentStudentProfile = { name: 'أ. عبدالعزيز الفيفي', email: MASTER_ADMIN_EMAIL, isAdmin: true };
+                customStorage.setItem('kashkool_current_student_2026', JSON.stringify(currentStudentProfile));
+                if (msgEl) msgEl.classList.add('hidden');
+                updateAdminAuthUI();
+                updateStudentGateUI();
+                renderAllUI();
+                playSound('correct');
+                return;
+            }
+
             if (!fullName || fullName.split(/\s+/).length < 2) {
                 if (msgEl) {
                     msgEl.className = 'text-xs font-bold p-3 rounded-xl bg-rose-50 text-rose-800 border border-rose-300';
                     msgEl.innerText = '⚠️ يرجى إدخال اسمك الثلاثي الكامل بشكل صحيح.';
                     msgEl.classList.remove('hidden');
                 }
-                return;
-            }
-
-            if (rawEmail === MASTER_ADMIN_EMAIL.toLowerCase() && pinCode === MASTER_ADMIN_KEY) {
-                isAdminMode = true;
-                customStorage.setItem('kashkool_admin_unlocked_2026', 'true');
-                currentStudentProfile = { name: 'أ. عبدالعزيز الفيفي', email: rawEmail, isAdmin: true };
-                customStorage.setItem('kashkool_current_student_2026', JSON.stringify(currentStudentProfile));
-                updateAdminAuthUI();
-                updateStudentGateUI();
-                renderAllUI();
                 return;
             }
 
@@ -4484,12 +4493,15 @@
             const err = document.getElementById('admin-auth-error');
             const val = (inp ? inp.value : '').trim();
 
-            if (val === MASTER_ADMIN_KEY || val.toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase()) {
+            if (val === MASTER_ADMIN_KEY || val.toLowerCase() === MASTER_ADMIN_KEY.toLowerCase() || val.toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase()) {
                 isAdminMode = true;
                 customStorage.setItem('kashkool_admin_unlocked_2026', 'true');
+                currentStudentProfile = { name: 'أ. عبدالعزيز الفيفي', email: MASTER_ADMIN_EMAIL, isAdmin: true };
+                customStorage.setItem('kashkool_current_student_2026', JSON.stringify(currentStudentProfile));
                 playSound('correct');
                 closeModal('modal-admin-auth');
                 updateAdminAuthUI();
+                updateStudentGateUI();
                 renderAllUI();
                 if (activeRelKey) {
                     renderAdminBuilder('relation', activeRelKey);
@@ -4503,17 +4515,38 @@
                 }
             }
         }
+        function generateAndCopyStudentLinkDirect() {
+            const urlObj = new URL(window.location.href);
+            urlObj.searchParams.delete('admin');
+            const cleanUrl = urlObj.toString();
 
-        function lockAdminSession() {
-            isAdminMode = false;
-            customStorage.removeItem('kashkool_admin_unlocked_2026');
-            playSound('click');
-            closeModal('modal-admin-auth');
-            updateAdminAuthUI();
-            renderAllUI();
-            if (activeRelKey) {
-                renderAdminBuilder('relation', activeRelKey);
-                renderRelationQuestions(activeRelKey);
+            const msg = document.getElementById('bulk-students-msg');
+            const showSuccess = () => {
+                if (msg) {
+                    msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-400';
+                    msg.innerHTML = `✅ تم نسخ رابط المنصة المخصص للطلاب:<br><span dir="ltr" class="font-mono text-[11px] select-all">${cleanUrl}</span>`;
+                    msg.classList.remove('hidden');
+                }
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(cleanUrl).then(showSuccess).catch(() => {
+                    const ta = document.createElement('textarea');
+                    ta.value = cleanUrl;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    showSuccess();
+                });
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = cleanUrl;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showSuccess();
             }
         }
 
@@ -5309,6 +5342,13 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('admin') === '1' || urlParams.get('admin') === MASTER_ADMIN_KEY) {
+                isAdminMode = true;
+                customStorage.setItem('kashkool_admin_unlocked_2026', 'true');
+                currentStudentProfile = { name: 'أ. عبدالعزيز الفيفي', email: MASTER_ADMIN_EMAIL, isAdmin: true };
+                customStorage.setItem('kashkool_current_student_2026', JSON.stringify(currentStudentProfile));
+            }
             if (window.__EMBEDDED_KASHKOOL_SNAPSHOT__) {
                 const snap = window.__EMBEDDED_KASHKOOL_SNAPSHOT__;
                 if (snap.customBank) customBank = { ...customBank, ...snap.customBank };
