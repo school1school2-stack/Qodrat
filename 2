@@ -1,0 +1,408 @@
+<!-- MODAL EDIT QUESTION -->
+    <div id="modal-edit-question" class="fixed inset-0 z-[130] hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-xl w-full border-4 border-amber-500 shadow-2xl modal-animate p-5 sm:p-6 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+                <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-amber-600"></i>
+                    <span>تعديل بيانات السؤال مباشرة ✏️</span>
+                </h3>
+                <button onclick="closeModal('modal-edit-question')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+            <div class="space-y-3 text-xs font-bold text-slate-700">
+                <div id="edit-q-section-label" class="inline-block bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1 rounded-full text-[11px] font-black"></div>
+                <div>
+                    <label class="block text-xs font-black text-slate-800 mb-1">نص السؤال / العلاقة / الكلمة الرئيسية:</label>
+                    <textarea id="edit-q-text" rows="3" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-extrabold text-slate-900"></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-700 mb-1">الخيار الأول (0):</label>
+                        <input id="edit-q-opt0" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-900">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-700 mb-1">الخيار الثاني (1):</label>
+                        <input id="edit-q-opt1" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-900">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-700 mb-1">الخيار الثالث (2):</label>
+                        <input id="edit-q-opt2" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-900">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-700 mb-1">الخيار الرابع (3):</label>
+                        <input id="edit-q-opt3" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-900">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-black text-slate-800 mb-1">الإجابة الصحيحة:</label>
+                        <select id="edit-q-ans" class="w-full bg-emerald-50 border border-emerald-400 rounded-xl px-3 py-2 text-xs font-black text-emerald-950">
+                            <option value="0">الخيار الأول (أ)</option>
+                            <option value="1">الخيار الثاني (ب)</option>
+                            <option value="2">الخيار الثالث (ج)</option>
+                            <option value="3">الخيار الرابع (د)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black text-slate-800 mb-1">التغذية الراجعة (الشرح):</label>
+                        <input id="edit-q-exp" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900">
+                    </div>
+                </div>
+                <div id="edit-q-status-msg" class="hidden text-xs font-bold p-2.5 rounded-xl"></div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+                    <button type="button" onclick="closeModal('modal-edit-question')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2 rounded-xl text-xs">إغلاق</button>
+                    <button type="button" onclick="saveEditedQuestion()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-5 py-2 rounded-xl text-xs shadow">حفظ التعديل واعتماده ✅</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ADMIN REPORTS -->
+    <div id="modal-admin-reports" class="fixed inset-0 z-[120] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto border-4 border-rose-600 shadow-2xl modal-animate p-5 sm:p-6 space-y-4">
+            <div class="sticky top-0 bg-white/95 backdrop-blur-md pb-3 border-b border-slate-200 flex justify-between items-center z-10">
+                <div class="flex items-center gap-2">
+                    <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 font-black flex items-center justify-center border-2 border-rose-400">
+                        <i class="fa-solid fa-bell"></i>
+                    </span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-slate-900">تنبيهات وبلاغات الطلاب لمراجعة الأسئلة 🔔</h3>
+                        <p class="text-xs text-slate-500 font-bold">اضغط على «تعديل السؤال» لتصحيحه فوراً أو «تمت المراجعة» لإغلاق التنبيه</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-admin-reports')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+            <div id="admin-reports-list" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- MODAL MISTAKES -->
+    <div id="modal-mistakes" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto border-4 border-orange-500 shadow-2xl modal-animate p-4 sm:p-6">
+            <div class="sticky top-0 bg-white/95 backdrop-blur-md pb-3 mb-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2 z-10">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-orange-100 text-orange-800 font-black flex items-center justify-center text-base border-2 border-orange-400">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-slate-900">قسم «أخطائي» للمراجعة والتصحيح 🎯</h3>
+                        <p class="text-xs text-slate-500 font-bold">أعد اختيار الإجابة الصحيحة لتعديل خطئك وإضافة الدرجة لنتيجتك</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="playSound('click'); clearResolvedMistakes()" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-400 px-3 py-1.5 rounded-xl text-xs font-black transition">
+                        تنظيف المُصحّحة ✨
+                    </button>
+                    <button onclick="playSound('click'); closeModal('modal-mistakes')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">✕</button>
+                </div>
+            </div>
+            <div id="mistakes-container" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- MODAL ADMIN AUTH -->
+    <div id="modal-admin-auth" class="fixed inset-0 z-[110] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full border-4 border-slate-800 shadow-2xl modal-animate p-6 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+                <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-amber-600"></i>
+                    <span>بوابة المسؤول الحصرية</span>
+                </h3>
+                <button onclick="closeModal('modal-admin-auth')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+            <div id="admin-auth-body" class="space-y-3 text-xs font-bold text-slate-700"></div>
+        </div>
+    </div>
+
+    <!-- MODAL GITHUB REPO SETTINGS -->
+    <div id="modal-github-repo" class="fixed inset-0 z-[115] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full border-4 border-indigo-600 shadow-2xl modal-animate p-5 sm:p-6 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+                <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-brands fa-github text-indigo-600 text-xl"></i>
+                    <span>ربط والحفظ في مستودع GitHub</span>
+                </h3>
+                <button onclick="closeModal('modal-github-repo')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+            <div class="space-y-3 text-xs font-bold text-slate-700">
+                <div class="bg-indigo-50 border border-indigo-200 text-indigo-950 p-3 rounded-xl leading-relaxed">
+                    يمكنك حفظ كل مصفوفة ونموذج تضيفه في <strong>السحابة فوراً</strong>، وأيضاً رفعه وحفظه مباشرة داخل ملف <code>index.html</code> في مستودعك لتظهر جميع النماذج للطلاب.
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-800 mb-1">اسم المالك (Owner)</label>
+                        <input id="gh-repo-owner" type="text" value="school1school2-stack" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-mono text-slate-900" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-800 mb-1">اسم المستودع (Repo)</label>
+                        <input id="gh-repo-name" type="text" value="Qodrat" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-mono text-slate-900" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-black text-slate-800 mb-1">الفرع / الملف</label>
+                        <input id="gh-repo-branch-file" type="text" value="main : index.html" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-mono text-slate-900" dir="ltr">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-black text-slate-800 mb-1">رمز الوصول الشخصي (GitHub Personal Access Token - صلاحية Contents Read & Write)</label>
+                    <input id="gh-repo-token" type="password" placeholder="github_pat_... أو ghp_..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono text-slate-900" dir="ltr">
+                </div>
+                <label class="flex items-center gap-2 bg-amber-50 border border-amber-300 p-2.5 rounded-xl cursor-pointer select-none">
+                    <input id="gh-auto-save-toggle" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded">
+                    <span class="text-xs font-black text-amber-950">حفظ تلقائي في المستودع مع السحابة كلما أضفت أو عدلت نموذجاً</span>
+                </label>
+                <div id="gh-repo-status-msg" class="hidden text-xs font-bold p-2.5 rounded-xl"></div>
+                <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-200">
+                    <button type="button" onclick="saveGitHubRepoSettings()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-4 py-2 rounded-xl text-xs transition shadow">
+                        حفظ إعدادات المستودع 💾
+                    </button>
+                    <button type="button" onclick="pushSnapshotToGitHubRepo()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-4 py-2 rounded-xl text-xs transition shadow">
+                        حفظ المصفوفات في المستودع الآن 🚀
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CLOUD HELP -->
+    <div id="modal-cloud-help" class="fixed inset-0 z-[120] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-xl w-full border-4 border-blue-600 shadow-2xl modal-animate p-5 sm:p-6 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+                <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-cloud-bolt text-blue-600"></i>
+                    <span>حالة الاتصال بالسحابة (Firebase • qodrat1)</span>
+                </h3>
+                <button onclick="closeModal('modal-cloud-help')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+            <div id="cloud-diag-box" class="bg-slate-900 text-amber-300 p-3.5 rounded-2xl text-xs font-mono leading-relaxed" dir="ltr">
+                Status: Checking connection...
+            </div>
+            <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 space-y-2 text-xs font-bold text-slate-800 leading-relaxed">
+                <p class="font-black text-emerald-950">تم ربط الكشكول ببيانات مشروعك الحقيقية ومسارات قواعد الأمان الخاصة بك ✅</p>
+                <p>المسار العام للبيانات: <code class="bg-white px-1.5 py-0.5 rounded border" dir="ltr">artifacts/qodrat1/public/data/kashkool_bank</code></p>
+                <p>مسار تقدم الطلاب: <code class="bg-white px-1.5 py-0.5 rounded border" dir="ltr">artifacts/qodrat1/users/{studentId}/progress/main</code></p>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="if(window.testCloudWrite) window.testCloudWrite();" class="bg-blue-600 hover:bg-blue-700 text-white font-black px-4 py-2 rounded-xl text-xs transition">اختبار الكتابة في السحابة الآن 🧪</button>
+                <button onclick="closeModal('modal-cloud-help')" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-4 py-2 rounded-xl text-xs transition">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PDF LIBRARY -->
+    <div id="modal-pdf-library" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-hidden shadow-2xl modal-animate flex flex-col">
+            <div class="bg-emerald-800 text-white p-5 flex justify-between items-center shrink-0">
+                <h3 class="text-lg font-black flex items-center gap-2"><i class="fa-solid fa-file-pdf text-emerald-300"></i> الملخصات والمذكرات القواعدية (8 ملفات PDF)</h3>
+                <button onclick="playSound('click'); closeModal('modal-pdf-library')" class="text-white hover:bg-emerald-700 p-2 rounded-xl text-lg transition"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 space-y-3.5 overflow-y-auto max-h-[70vh]">
+                <!-- 1. تأسيس استيعاب المقروء 2026 -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">تأسيس استيعاب المقروء 2026</h4>
+                            <p class="text-xs text-slate-500">تاسيس استعياب المقروء تيل 2026.pdf</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="previewPDF('تاسيس استعياب المقروء تيل 2026.pdf')" class="bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-eye"></i> معاينة</button>
+                        <a href="تاسيس استعياب المقروء تيل 2026.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
+                    </div>
+                </div>
+
+                <!-- 2. تأسيس المفردة الشاذة -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">تأسيس المفردة الشاذة</h4>
+                            <p class="text-xs text-slate-500">تاسيس المفردة الشاذة تيل.pdf</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="previewPDF('تاسيس المفردة الشاذة تيل.pdf')" class="bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-eye"></i> معاينة</button>
+                        <a href="تاسيس المفردة الشاذة تيل.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
+                    </div>
+                </div>
+
+                <!-- 3. تجميعات إكمال الجمل -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">تجميعات إكمال الجمل</h4>
+                            <p class="text-xs text-slate-500">تجميعات اكمال الجمل تيل.pdf</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="previewPDF('تجميعات اكمال الجمل تيل.pdf')" class="bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-eye"></i> معاينة</button>
+                        <a href="تجميعات اكمال الجمل تيل.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
+                    </div>
+                </div>
+
+                <!-- 4. تجميعات التناظر اللفظي -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">تجميعات التناظر اللفظي</h4>
+                            <p class="text-xs text-slate-500">تجميعات التناظر اللفظي.pdf</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="previewPDF('تجميعات التناظر اللفظي.pdf')" class="bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-eye"></i> معاينة</button>
+                        <a href="تجميعات التناظر اللفظي.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
+                    </div>
+                </div>
+
+                <!-- 5. تجميعات الخطأ السياقي -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">تجميعات الخطأ السياقي</h4>
+                            <p class="text-xs text-slate-500">تجميعات الخطأ السياقي تيل.pdf</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="previewPDF('تجميعات الخطأ السياقي تيل.pdf')" class="bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-eye"></i> معاينة</button>
+                        <a href="تجميعات الخطأ السياقي تيل.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
+                    </div>
+                </div>
+
+                <!-- 6. كتاب التأسيس إكمال الجمل -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">كتاب التأسيس إكمال الجمل</h4>
+                            <p class="text-xs text-slate-500">كتاب التاسيس اكمال الجمل تيل.pdf</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="previewPDF('كتاب التاسيس اكمال الجمل تيل.pdf')" class="bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-eye"></i> معاينة</button>
+                        <a href="كتاب التاسيس اكمال الجمل تيل.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
+                    </div>
+                </div>
+
+                <!-- 7. كتاب التأسيس التناظر اللفظي -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">كتاب التأسيس التناظر اللفظي</h4>
+                            <p class="text-xs text-slate-500">كتاب التاسيس التناظر اللفظي.pdf</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="previewPDF('كتاب التاسيس التناظر اللفظي.pdf')" class="bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-eye"></i> معاينة</button>
+                        <a href="كتاب التاسيس التناظر اللفظي.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
+                    </div>
+                </div>
+
+                <!-- 8. كتاب التأسيس الخطأ السياقي -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">كتاب التأسيس الخطأ السياقي</h4>
+                            <p class="text-xs text-slate-500">كتاب التاسيس الخطأ السياقي تيل.pdf</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="previewPDF('كتاب التاسيس الخطأ السياقي تيل.pdf')" class="bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-eye"></i> معاينة</button>
+                        <a href="كتاب التاسيس الخطأ السياقي تيل.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-100 px-6 py-4 flex justify-end items-center shrink-0">
+                <button onclick="closeModal('modal-pdf-library')" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-5 py-2 rounded-xl text-xs transition">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF Viewer Modal -->
+    <div id="modal-pdf-viewer" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-3xl max-w-5xl w-full h-[95vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="bg-emerald-800 text-white p-4 flex justify-between items-center shrink-0">
+                <h3 class="text-base font-black flex items-center gap-2"><i class="fa-solid fa-book-open text-emerald-300"></i> عارض مستندات الـ PDF</h3>
+                <button onclick="closeModal('modal-pdf-viewer')" class="text-white hover:bg-emerald-700 p-2 rounded-xl text-base transition"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="flex-1 bg-slate-100 p-2">
+                <iframe id="pdf-frame" src="" class="w-full h-full rounded-2xl border-0 bg-white"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL STUDENT GUIDE -->
+    <div id="modal-student-guide" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto border-4 border-amber-500 shadow-2xl modal-animate p-4 sm:p-6 space-y-5">
+            <div class="sticky top-0 bg-white/95 backdrop-blur-md pb-3 border-b border-slate-200 flex justify-between items-center z-10">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 font-black flex items-center justify-center text-lg border-2 border-amber-400">🧭</span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-slate-900">دليل الطالب الجديد 2026 - أسرار وفخاخ القدرات</h3>
+                        <p class="text-xs text-slate-500 font-bold">كل ما تحتاج معرفته قبل دخول الاختبار الفعلي</p>
+                    </div>
+                </div>
+                <button onclick="playSound('click'); closeModal('modal-student-guide')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">✕</button>
+            </div>
+            <div class="space-y-4 text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">
+                <div class="bg-blue-50 border-2 border-blue-200 rounded-xl p-4 space-y-2">
+                    <h4 class="font-black text-blue-900 text-sm sm:text-base flex items-center gap-2">
+                        <i class="fa-solid fa-scale-balanced text-blue-600"></i>
+                        1. الفرق بين القسم اللفظي والقسم الكمي
+                    </h4>
+                    <p class="text-slate-700">
+                        • <strong>القسم اللفظي:</strong> يقيس مهارات الفهم اللغوي، استيعاب النصوص، التناظر اللفظي، واكتشاف الأخطاء السياقية والارتباط المعنوي.<br>
+                        • <strong>القسم الكمي:</strong> يقيس المهارات الرياضية والهندسية، الحساب الذهني، وتحليل البيانات والإحصاء.
+                    </p>
+                </div>
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 space-y-3">
+                    <h4 class="font-black text-amber-900 text-sm sm:text-base flex items-center gap-2">
+                        <i class="fa-solid fa-laptop-file text-amber-600"></i>
+                        2. الفرق بين الاختبار الورقي والاختبار المحوسب
+                    </h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-amber-200/70 text-amber-950 font-black">
+                                    <th class="p-2 border border-amber-300">وجه المقارنة</th>
+                                    <th class="p-2 border border-amber-300">الاختبار الورقي</th>
+                                    <th class="p-2 border border-amber-300">الاختبار المحوسب</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-amber-200">
+                                    <td class="p-2 border border-amber-200 font-black">طريقة التظليل</td>
+                                    <td class="p-2 border border-amber-200">تظليل ورقة الإجابة بقلم الرصاص</td>
+                                    <td class="p-2 border border-amber-200">اختيار الخيار بالماوس على الشاشة</td>
+                                </tr>
+                                <tr class="border-b border-amber-200 bg-white/50">
+                                    <td class="p-2 border border-amber-200 font-black">عدد الفرص</td>
+                                    <td class="p-2 border border-amber-200">فرصتان فقط في السنة</td>
+                                    <td class="p-2 border border-amber-200">3 فرص متاحة طوال العام</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2 border border-amber-200 font-black">سرعة ظهور النتائج</td>
+                                    <td class="p-2 border border-amber-200">تستغرق من 3 إلى 4 أسابيع</td>
+                                    <td class="p-2 border border-amber-200">تظهر خلال 3 إلى 10 أيام عمل</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="bg-rose-50 border-2 border-rose-200 rounded-xl p-4 space-y-2">
+                    <h4 class="font-black text-rose-900 text-sm sm:text-base flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+                        3. أسرار وفخاخ القدرات (حذار من السقوط فيها!)
+                    </h4>
+                    <ul class="list-disc list-inside space-y-1.5 text-slate-700">
+                        <li><strong>نظام النماذج المتسلسلة:</strong> كل قسم وعلاقة مقسم إلى نماذج مسماة ومنظمة ليسهل عليك إتقان كل نموذج على حدة!</li>
+                        <li><strong>فخ العكس في التناظر:</strong> إذا بدأت العلاقة بـ (منجل : حصاد) كـ [أداة : وظيفة]، لا تقتنص (قطع : سكين) بل اختر (معول : هدم) لتطابق الترتيب!</li>
+                        <li><strong>ميزة قسم «أخطائي»:</strong> كل سؤال تخطئ فيه يُحفظ تلقائياً في قسم أخطائي لتراجعه وتعدّل إجابتك.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
