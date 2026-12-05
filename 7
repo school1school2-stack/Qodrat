@@ -1,0 +1,746 @@
+================ ربط والحفظ في مستودع GitHub ====================
+        const GH_REPO_STORAGE_KEY = 'kashkool_github_repo_cfg_v1';
+
+        function getGitHubRepoConfig() {
+            try {
+                const raw = localStorage.getItem(GH_REPO_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        owner: parsed.owner || 'school1school2-stack',
+                        repo: parsed.repo || 'Qodrat',
+                        branch: parsed.branch || 'main',
+                        path: parsed.path || 'index.html',
+                        token: parsed.token || '',
+                        autoSave: parsed.autoSave !== undefined ? Boolean(parsed.autoSave) : true
+                    };
+                }
+            } catch (e) {}
+            return {
+                owner: 'school1school2-stack',
+                repo: 'Qodrat',
+                branch: 'main',
+                path: 'index.html',
+                token: '',
+                autoSave: true
+            };
+        }
+
+        function openGitHubRepoModal() {
+            if (!isAdminLoggedIn()) {
+                openAdminAuthModal();
+                return;
+            }
+            const cfg = getGitHubRepoConfig();
+            const ownerInp = document.getElementById('gh-repo-owner');
+            const repoInp = document.getElementById('gh-repo-name');
+            const bfInp = document.getElementById('gh-repo-branch-file');
+            const tokInp = document.getElementById('gh-repo-token');
+            const autoChk = document.getElementById('gh-auto-save-toggle');
+            const msgBox = document.getElementById('gh-repo-status-msg');
+
+            if (ownerInp) ownerInp.value = cfg.owner;
+            if (repoInp) repoInp.value = cfg.repo;
+            if (bfInp) bfInp.value = `${cfg.branch} : ${cfg.path}`;
+            if (tokInp) tokInp.value = cfg.token;
+            if (autoChk) autoChk.checked = cfg.autoSave;
+            if (msgBox) msgBox.classList.add('hidden');
+
+            openModal('modal-github-repo');
+        }
+
+        function saveGitHubRepoSettings() {
+            const owner = (document.getElementById('gh-repo-owner').value || '').trim() || 'school1school2-stack';
+            const repo = (document.getElementById('gh-repo-name').value || '').trim() || 'Qodrat';
+            const bfRaw = (document.getElementById('gh-repo-branch-file').value || 'main : index.html').split(':');
+            const branch = (bfRaw[0] || 'main').trim();
+            const path = (bfRaw[1] || 'index.html').trim();
+            const token = (document.getElementById('gh-repo-token').value || '').trim();
+            const autoSave = Boolean(document.getElementById('gh-auto-save-toggle').checked);
+
+            localStorage.setItem(GH_REPO_STORAGE_KEY, JSON.stringify({ owner, repo, branch, path, token, autoSave }));
+            playSound('correct');
+
+            const msgBox = document.getElementById('gh-repo-status-msg');
+            if (msgBox) {
+                msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-400 block";
+                msgBox.innerText = "تم حفظ إعدادات مستودع GitHub بنجاح! ✅";
+            }
+        }
+
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) {
+                bin += String.fromCharCode(bytes[i]);
+            }
+            return btoa(bin);
+        }
+
+        function base64ToUtf8(b64) {
+            const cleanB64 = b64.replace(/\s+/g, '');
+            const bin = atob(cleanB64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) {
+                bytes[i] = bin.charCodeAt(i);
+            }
+            return new TextDecoder('utf-8').decode(bytes);
+        }
+
+        async function pushSnapshotToGitHubRepo(silentMode = false) {
+            const cfg = getGitHubRepoConfig();
+            const msgBox = document.getElementById('gh-repo-status-msg');
+
+            if (!cfg.token) {
+                if (!silentMode && msgBox) {
+                    msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-950 border border-rose-400 block";
+                    msgBox.innerText = "يرجى إدخال رمز الوصول الشخصي (GitHub Token) وحفظ الإعدادات أولاً!";
+                }
+                return { ok: false, error: "لم يتم إدخال رمز GitHub Token" };
+            }
+
+            if (!silentMode && msgBox) {
+                msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-blue-100 text-blue-950 border border-blue-400 block";
+                msgBox.innerText = "جاري الاتصال بمستودع GitHub وتحديث ملف index.html بالنماذج المتسلسلة...";
+            }
+
+            try {
+                const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}`;
+                const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}`, {
+                    headers: {
+                        "Authorization": `Bearer ${cfg.token}`,
+                        "Accept": "application/vnd.github+json"
+                    }
+                });
+
+                if (!getRes.ok) {
+                    const errData = await getRes.json().catch(() => ({}));
+                    throw new Error(errData.message || `HTTP ${getRes.status}`);
+                }
+
+                const fileMeta = await getRes.json();
+                const currentHtml = base64ToUtf8(fileMeta.content || '');
+
+                const cloudSnap = window.latestCloudDocSnapshot || {
+                    relations: {}, relationModels: {},
+                    completion: [], context: [], reading: [], odd: [], relationType: [],
+                    sectionModels: {}, baseModelNames: {}, hiddenBaseKeys: [],
+                    approvedStudents: approvedStudentsList,
+                    dailyChallenges: dailyChallengeDays,
+                    dailyChallengeCycleStartMs: dailyChallengeCycleStartMs
+                };
+                const snapJsonStr = JSON.stringify(cloudSnap);
+                const markerRegex = /\/\*__CLOUD_BAKED_SNAPSHOT_START__\*\/[\s\S]*?\/\*__CLOUD_BAKED_SNAPSHOT_END__\*\//;
+                const replacementBlock = `/*__CLOUD_BAKED_SNAPSHOT_START__*/\n        window.BAKED_CLOUD_SNAPSHOT = ${snapJsonStr};\n        /*__CLOUD_BAKED_SNAPSHOT_END__*/`;
+
+                let updatedHtml;
+                if (markerRegex.test(currentHtml)) {
+                    updatedHtml = currentHtml.replace(markerRegex, replacementBlock);
+                } else {
+                    updatedHtml = currentHtml.replace(
+                        'let realRelationsData =',
+                        `${replacementBlock}\n        let realRelationsData =`
+                    );
+                }
+
+                const putRes = await fetch(apiUrl, {
+                    method: "PUT",
+                    headers: {
+                        "Authorization": `Bearer ${cfg.token}`,
+                        "Accept": "application/vnd.github+json",
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        message: `تحديث نماذج ومصفوفات كشكول القدرات (${new Date().toLocaleDateString('en-CA')})`,
+                        content: utf8ToBase64(updatedHtml),
+                        sha: fileMeta.sha,
+                        branch: cfg.branch
+                    })
+                });
+
+                if (!putRes.ok) {
+                    const putErr = await putRes.json().catch(() => ({}));
+                    throw new Error(putErr.message || `HTTP ${putRes.status}`);
+                }
+
+                if (!silentMode) {
+                    playSound('correct');
+                    if (msgBox) {
+                        msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-400 block";
+                        msgBox.innerText = "تم حفظ النماذج في مستودع GitHub بنجاح! سيظهر التحديث تلقائياً في الموقع بعد ثوانٍ 🚀✅";
+                    }
+                }
+                return { ok: true };
+            } catch (err) {
+                if (!silentMode) {
+                    playSound('wrong');
+                    if (msgBox) {
+                        msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-950 border border-rose-400 block";
+                        msgBox.innerText = `تعذر الحفظ في المستودع: ${err.message}`;
+                    }
+                }
+                return { ok: false, error: err.message };
+            }
+        }
+
+        function openCloudHelpModal() {
+            const diagBox = document.getElementById('cloud-diag-box');
+            if (diagBox && window.getCloudDiagnosticsText) {
+                diagBox.innerText = window.getCloudDiagnosticsText();
+            }
+            openModal('modal-cloud-help');
+        }
+
+        function updateMistakesUI() {
+            const allMistakes = Array.from(mistakesMap.values());
+            const unresolvedCount = allMistakes.filter(m => !m.resolved).length;
+
+            const headerBadge = document.getElementById('header-mistakes-badge');
+            const cardBadge = document.getElementById('card-mistakes-count');
+            if (headerBadge) headerBadge.innerText = unresolvedCount;
+            if (cardBadge) cardBadge.innerText = `${unresolvedCount} أخطاء للمراجعة`;
+
+            const container = document.getElementById('mistakes-container');
+            if (!container) return;
+
+            if (allMistakes.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-orange-50/70 border-2 border-dashed border-orange-300 rounded-2xl p-8 text-center space-y-2">
+                        <div class="w-12 h-12 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-xl mx-auto">
+                            <i class="fa-solid fa-check-double"></i>
+                        </div>
+                        <h4 class="font-black text-slate-800 text-base">سجل أخطائك نظيف تماماً! 🎉</h4>
+                        <p class="text-xs text-slate-600 font-bold max-w-md mx-auto">
+                            أي سؤال تخطئ فيه أثناء التدريب في أي نموذج سينتقل تلقائياً إلى هنا لتتمكن من مراجعته وتعديل إجابتك.
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            allMistakes.forEach((m, index) => {
+                const card = document.createElement('div');
+                card.className = m.resolved
+                    ? 'p-4 bg-emerald-50/60 border-2 border-emerald-400 rounded-2xl space-y-3 transition'
+                    : 'p-4 bg-orange-50/50 border-2 border-orange-300 rounded-2xl space-y-3 transition';
+
+                const statusTag = m.resolved
+                    ? `<span class="bg-emerald-600 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full">تم تصحيح الخطأ ✓</span>`
+                    : `<span class="bg-orange-600 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full">بحاجة لإعادة المحاولة 🔄</span>`;
+
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                        <span class="text-xs font-black text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+                            ${index + 1}. القسم: ${m.section}
+                        </span>
+                        ${statusTag}
+                    </div>
+                    <p class="font-extrabold text-xs sm:text-sm text-slate-900 whitespace-pre-line">${m.qText}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 opts-box"></div>
+                    <div class="hidden exp-box p-3 rounded-xl text-xs font-bold leading-relaxed"></div>
+                `;
+
+                const optsBox = card.querySelector('.opts-box');
+                const expBox = card.querySelector('.exp-box');
+
+                if (m.resolved) {
+                    expBox.className = 'exp-box p-3 rounded-xl text-xs font-bold leading-relaxed bg-emerald-100/80 text-emerald-950 border border-emerald-300 block';
+                    expBox.innerHTML = `<strong>أحسنت! تم تعديل إجابتك بنجاح 🌟</strong> ${m.exp}`;
+                }
+
+                m.opts.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    if (m.resolved && idx === m.ans) {
+                        btn.className = 'text-right p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-100 text-emerald-950 font-black text-xs flex items-center justify-between';
+                        btn.innerHTML = `<span>${opt}</span><span class="icon"><i class="fa-solid fa-circle-check text-emerald-600"></i></span>`;
+                    } else {
+                        btn.className = 'text-right p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-orange-100/60 hover:border-orange-400 font-bold text-xs transition flex items-center justify-between';
+                        btn.innerHTML = `<span>${opt}</span><span class="icon"></span>`;
+                    }
+
+                    btn.onclick = () => {
+                        if (m.resolved) return;
+                        if (idx === m.ans) {
+                            playSound('correct');
+                            m.resolved = true;
+                            mistakesMap.set(m.key, m);
+
+                            if (!correctQuestionsSet.has(m.key)) {
+                                correctQuestionsSet.add(m.key);
+                                currentScore++;
+                                updateScoreDisplay();
+                            }
+
+                            if (typeof confetti === 'function') {
+                                confetti({ particleCount: 45, spread: 55, origin: { y: 0.7 } });
+                            }
+                            updateMistakesUI();
+                            if (window.cloudStorage && window.cloudStorage.saveUserProgress) {
+                                window.cloudStorage.saveUserProgress();
+                            }
+                        } else {
+                            playSound('wrong');
+                            btn.className = 'text-right p-2.5 rounded-xl border-2 border-red-500 bg-red-50 text-red-950 font-black text-xs flex items-center justify-between shake-anim';
+                            btn.querySelector('.icon').innerHTML = '<i class="fa-solid fa-circle-xmark text-red-600"></i>';
+                            expBox.className = 'exp-box p-3 rounded-xl text-xs font-bold leading-relaxed bg-red-100/80 text-red-950 border border-red-300 block';
+                            expBox.innerHTML = `<strong>محاولة غير صحيحة!</strong> تلميح: ${m.exp}`;
+                        }
+                    };
+                    optsBox.appendChild(btn);
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        function clearResolvedMistakes() {
+            for (const [key, val] of mistakesMap.entries()) {
+                if (val.resolved) {
+                    mistakesMap.delete(key);
+                }
+            }
+            updateMistakesUI();
+            if (window.cloudStorage && window.cloudStorage.saveUserProgress) {
+                window.cloudStorage.saveUserProgress();
+            }
+        }
+
+        function previewPDF(filename) {
+            playSound('click');
+            const frame = document.getElementById('pdf-frame');
+            if (frame) {
+                frame.src = filename;
+                openModal('modal-pdf-viewer');
+            }
+        }
+
+        function openModal(id) {
+            if (!relationModelsMap || Object.keys(relationModelsMap).length === 0) {
+                rebuildModelsHierarchyFromCloud(window.latestCloudDocSnapshot || {});
+            }
+            shuffleSectionOnOpen(id);
+            renderAllAdminPanels();
+            const el = document.getElementById(id);
+            if (el) { el.classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.add('hidden');
+                if (id === 'modal-pdf-viewer') {
+                    const frame = document.getElementById('pdf-frame');
+                    if (frame) frame.src = '';
+                }
+                if (id === 'modal-daily-challenge' && dcCountdownTimer) {
+                    clearInterval(dcCountdownTimer);
+                    dcCountdownTimer = null;
+                }
+                document.body.style.overflow = '';
+            }
+        }
+
+        window.onclick = function(e) {
+            if (e.target && e.target.classList.contains('fixed') && e.target.id && e.target.id !== 'student-login-gate') {
+                e.target.classList.add('hidden');
+                if (e.target.id === 'modal-pdf-viewer') {
+                    const frame = document.getElementById('pdf-frame');
+                    if (frame) frame.src = '';
+                }
+                document.body.style.overflow = '';
+            }
+        };
+
+        function buildRelationsCards() {
+            const grid = document.getElementById('relations-cards-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            Object.keys(realRelationsData).forEach(key => {
+                const rel = realRelationsData[key];
+                const modelsList = relationModelsMap[key] || [{ modelNum: 1, questions: rel.questions || [] }];
+                const mCount = modelsList.length;
+                const qCount = (rel.questions || []).length;
+                const badgeText = mCount > 1 ? `${mCount} نماذج (${qCount} سؤالاً)` : `${qCount} سؤالاً معتمداً`;
+
+                const card = document.createElement('div');
+                card.className = `${rel.themeClass} p-5 cursor-pointer flex flex-col justify-between`;
+                card.onclick = () => { playSound('click'); openRelationQuiz(key); };
+                card.innerHTML = `
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="w-8 h-8 rounded-full ${rel.badgeBg} font-black flex items-center justify-center text-sm border-2">
+                                <i class="${rel.icon}"></i>
+                            </span>
+                            <span class="text-xs font-black ${rel.tagBg} px-2.5 py-1 rounded-lg border">${badgeText}</span>
+                        </div>
+                        <h4 class="text-base font-black ${rel.titleColor}">${rel.name} ✳️</h4>
+                        <p class="text-xs text-slate-600 font-bold leading-relaxed">${rel.desc}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-black ${rel.linkColor}">
+                        <span>افتح الشرح والنماذج 📌</span>
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openRelationQuiz(relId) {
+            currentActiveRelId = relId;
+            const rel = realRelationsData[relId];
+            if (!rel) return;
+
+            const modelsList = relationModelsMap[relId] || [{ modelNum: 1, title: 'نموذج 1 (الأساسي)', questions: rel.questions }];
+            const activeIdx = activeRelationModelIndex[relId] || 0;
+            if (modelsList[activeIdx]) {
+                modelsList[activeIdx].questions = shuffleQuestionsAndOptionsList(modelsList[activeIdx].questions);
+            }
+
+            document.getElementById('rel-modal-title').innerText = rel.name;
+            document.getElementById('rel-intro-desc').innerText = rel.desc;
+            document.getElementById('rel-intro-example').innerText = rel.ex;
+
+            const introCard = document.getElementById('rel-intro-card');
+            const body = document.getElementById('rel-modal-body');
+            const adminBox = document.getElementById('admin-box-relation');
+            const tabsBox = document.getElementById('models-tabs-relation');
+            introCard.classList.remove('hidden');
+            body.classList.add('hidden');
+            if (tabsBox) tabsBox.classList.remove('hidden');
+
+            if (adminBox) {
+                if (isAdminLoggedIn()) {
+                    adminBox.classList.remove('hidden');
+                    adminBox.innerHTML = createAdminSectionPanelHTML('relation', rel.name);
+                } else {
+                    adminBox.classList.add('hidden');
+                    adminBox.innerHTML = '';
+                }
+            }
+
+            renderActiveRelationQuestions();
+            document.getElementById('relation-quiz-modal').classList.remove('hidden');
+        }
+
+        function renderActiveRelationQuestions() {
+            if (!currentActiveRelId) return;
+            const rel = realRelationsData[currentActiveRelId];
+            const body = document.getElementById('rel-modal-body');
+            if (!rel || !body) return;
+
+            const modelsList = relationModelsMap[currentActiveRelId] || [{ modelNum: 1, title: 'نموذج 1 (الأساسي)', questions: rel.questions }];
+            const activeIdx = activeRelationModelIndex[currentActiveRelId] || 0;
+            const currentModel = modelsList[activeIdx] || modelsList[0];
+
+            renderModelsSelectorBar('models-tabs-relation', modelsList, activeIdx, 'switchRelationModel', currentActiveRelId);
+
+            body.innerHTML = '';
+            (currentModel.questions || []).forEach((item, idx) => {
+                const qKey = getStableQuestionKey(`rel_${currentActiveRelId}`, item.q);
+                const qCard = document.createElement('div');
+                qCard.className = 'p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3';
+                qCard.innerHTML = `
+                    <div class="flex flex-wrap justify-between items-start gap-2">
+                        <p class="font-extrabold text-sm sm:text-base text-slate-900">${idx + 1}. ${item.q}</p>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" class="report-q-btn text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 px-2 py-1 rounded-lg font-black transition flex items-center gap-1" title="إرسال تنبيه للأستاذ لمراجعة السؤال">
+                                <i class="fa-solid fa-flag"></i><span>مراجعة</span>
+                            </button>
+                            ${isAdminLoggedIn() ? `
+                                <button type="button" class="edit-q-btn text-[11px] bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-400 px-2 py-1 rounded-lg font-black transition flex items-center gap-1">
+                                    <i class="fa-solid fa-pen"></i><span>تعديل</span>
+                                </button>
+                                <button type="button" class="delete-q-btn text-[11px] bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-400 px-2 py-1 rounded-lg font-black transition flex items-center gap-1" title="حذف هذا السؤال">
+                                    <i class="fa-solid fa-trash"></i><span>حذف</span>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 opts-box"></div>
+                    <div class="hidden exp-box p-3 rounded-lg text-xs font-bold leading-relaxed"></div>
+                `;
+                qCard.querySelector('.report-q-btn').onclick = () => openReportQuestionModal(qKey, `التناظر اللفظي (${rel.name} - ${currentModel.title})`, item);
+                const editBtn = qCard.querySelector('.edit-q-btn');
+                if (editBtn) editBtn.onclick = () => openEditQuestionModal(qKey, `التناظر اللفظي (${rel.name} - ${currentModel.title})`, item);
+                const delBtn = qCard.querySelector('.delete-q-btn');
+                if (delBtn) delBtn.onclick = () => confirmDeleteSingleQuestion(qKey, 'relation', currentActiveRelId, activeIdx, item);
+
+                const optsBox = qCard.querySelector('.opts-box');
+                const expBox = qCard.querySelector('.exp-box');
+
+                item.opts.forEach((opt, oIdx) => {
+                    const btn = document.createElement('button');
+                    if (correctQuestionsSet.has(qKey) && oIdx === item.ans) {
+                        btn.className = 'text-right p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-black text-xs flex items-center justify-between';
+                        btn.innerHTML = `<span>${opt}</span><span class="icon"><i class="fa-solid fa-circle-check text-emerald-600"></i></span>`;
+                        optsBox.classList.add('answered');
+                    } else {
+                        btn.className = 'text-right p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 hover:border-blue-400 font-bold text-xs transition flex items-center justify-between';
+                        btn.innerHTML = `<span>${opt}</span><span class="icon"></span>`;
+                    }
+
+                    btn.onclick = () => {
+                        if (optsBox.classList.contains('answered')) return;
+                        optsBox.classList.add('answered');
+
+                        if (oIdx === item.ans) {
+                            playSound('correct');
+                            btn.className = 'text-right p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-black text-xs flex items-center justify-between';
+                            btn.querySelector('.icon').innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i>';
+                            expBox.className = 'exp-box p-3 rounded-lg text-xs font-bold leading-relaxed bg-emerald-100/70 text-emerald-950 border border-emerald-300 block';
+                            expBox.innerHTML = `<strong>إجابة صحيحة! ✨</strong> ${item.exp}`;
+
+                            if (!correctQuestionsSet.has(qKey)) {
+                                correctQuestionsSet.add(qKey);
+                                currentScore++;
+                                updateScoreDisplay();
+                                if (typeof confetti === 'function') {
+                                    confetti({ particleCount: 30, spread: 45, origin: { y: 0.7 } });
+                                }
+                            }
+                            if (mistakesMap.has(qKey)) {
+                                const m = mistakesMap.get(qKey);
+                                m.resolved = true;
+                                mistakesMap.set(qKey, m);
+                                updateMistakesUI();
+                            }
+                            if (window.cloudStorage && window.cloudStorage.saveUserProgress) {
+                                window.cloudStorage.saveUserProgress();
+                            }
+                        } else {
+                            playSound('wrong');
+                            btn.className = 'text-right p-2.5 rounded-xl border-2 border-red-500 bg-red-50 text-red-950 font-black text-xs flex items-center justify-between shake-anim';
+                            btn.querySelector('.icon').innerHTML = '<i class="fa-solid fa-circle-xmark text-red-600"></i>';
+
+                            const allBtns = optsBox.querySelectorAll('button');
+                            if (allBtns[item.ans]) {
+                                allBtns[item.ans].className = 'text-right p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-black text-xs flex items-center justify-between';
+                                allBtns[item.ans].querySelector('.icon').innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i>';
+                            }
+
+                            expBox.className = 'exp-box p-3 rounded-lg text-xs font-bold leading-relaxed bg-red-100/70 text-red-950 border border-red-300 block';
+                            expBox.innerHTML = `<strong>إجابة خاطئة! (تمت إضافتها لقسم أخطائي)</strong> ${item.exp}`;
+
+                            recordMistake({
+                                key: qKey,
+                                section: `التناظر اللفظي (${rel.name} - ${currentModel.title})`,
+                                qText: item.q,
+                                opts: [...item.opts],
+                                ans: item.ans,
+                                exp: item.exp
+                            });
+                        }
+                    };
+                    optsBox.appendChild(btn);
+                });
+                body.appendChild(qCard);
+            });
+        }
+
+        function startRelQuizView() {
+            const introCard = document.getElementById('rel-intro-card');
+            const body = document.getElementById('rel-modal-body');
+            if (introCard) introCard.classList.add('hidden');
+            if (body) body.classList.remove('hidden');
+        }
+
+        function closeRelationQuiz() {
+            const modal = document.getElementById('relation-quiz-modal');
+            if (modal) modal.classList.add('hidden');
+            currentActiveRelId = null;
+        }
+
+        function renderQuestions(containerId, list, sectionLabel, prefix, modelMeta = null) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (!Array.isArray(list) || list.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center text-xs font-bold text-slate-500">
+                        لا توجد أسئلة في هذا النموذج حالياً.
+                    </div>
+                `;
+                return;
+            }
+
+            list.forEach((item, idx) => {
+                const displayTxt = item.q || item.text || (item.word ? `الكلمة الرئيسية: [${item.word}]` : '');
+                const rawHashInput = (prefix === 'odd' || prefix === 'rt')
+                    ? ((item.text || item.word || '') + JSON.stringify(item.opts || []))
+                    : (item.q || item.text || '');
+                const qKey = getStableQuestionKey(prefix, rawHashInput);
+
+                const card = document.createElement('div');
+                card.className = 'p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3';
+                card.innerHTML = `
+                    <div class="flex flex-wrap justify-between items-start gap-2">
+                        <p class="font-extrabold text-xs sm:text-sm text-slate-900 whitespace-pre-line">${idx + 1}. ${displayTxt}</p>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" class="report-q-btn text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 px-2 py-1 rounded-lg font-black transition flex items-center gap-1" title="إرسال تنبيه للأستاذ لمراجعة السؤال">
+                                <i class="fa-solid fa-flag"></i><span>مراجعة</span>
+                            </button>
+                            ${isAdminLoggedIn() ? `
+                                <button type="button" class="edit-q-btn text-[11px] bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-400 px-2 py-1 rounded-lg font-black transition flex items-center gap-1">
+                                    <i class="fa-solid fa-pen"></i><span>تعديل</span>
+                                </button>
+                                <button type="button" class="delete-q-btn text-[11px] bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-400 px-2 py-1 rounded-lg font-black transition flex items-center gap-1" title="حذف هذا السؤال">
+                                    <i class="fa-solid fa-trash"></i><span>حذف</span>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 opts-box"></div>
+                    <div class="hidden exp-box p-3 rounded-lg text-xs font-bold leading-relaxed"></div>
+                `;
+
+                qCardReportBind(card, qKey, sectionLabel, item, modelMeta);
+
+                const optsBox = card.querySelector('.opts-box');
+                const expBox = card.querySelector('.exp-box');
+
+                (item.opts || []).forEach((opt, oIdx) => {
+                    const btn = document.createElement('button');
+                    if (correctQuestionsSet.has(qKey) && oIdx === item.ans) {
+                        btn.className = 'text-right p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-black text-xs flex items-center justify-between';
+                        btn.innerHTML = `<span>${opt}</span><span class="icon"><i class="fa-solid fa-circle-check text-emerald-600"></i></span>`;
+                        optsBox.classList.add('answered');
+                    } else {
+                        btn.className = 'text-right p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-blue-50 hover:border-blue-400 font-bold text-xs transition flex items-center justify-between';
+                        btn.innerHTML = `<span>${opt}</span><span class="icon"></span>`;
+                    }
+
+                    btn.onclick = () => {
+                        if (optsBox.classList.contains('answered')) return;
+                        optsBox.classList.add('answered');
+
+                        if (oIdx === item.ans) {
+                            playSound('correct');
+                            btn.className = 'text-right p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-black text-xs flex items-center justify-between';
+                            btn.querySelector('.icon').innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i>';
+                            expBox.className = 'exp-box p-3 rounded-lg text-xs font-bold leading-relaxed bg-emerald-100/70 text-emerald-950 border border-emerald-300 block';
+                            expBox.innerHTML = `<strong>إجابة صحيحة! ✨</strong> ${item.exp || ''}`;
+
+                            if (!correctQuestionsSet.has(qKey)) {
+                                correctQuestionsSet.add(qKey);
+                                currentScore++;
+                                updateScoreDisplay();
+                                if (typeof confetti === 'function') {
+                                    confetti({ particleCount: 30, spread: 45, origin: { y: 0.7 } });
+                                }
+                            }
+                            if (mistakesMap.has(qKey)) {
+                                const m = mistakesMap.get(qKey);
+                                m.resolved = true;
+                                mistakesMap.set(qKey, m);
+                                updateMistakesUI();
+                            }
+                            if (window.cloudStorage && window.cloudStorage.saveUserProgress) {
+                                window.cloudStorage.saveUserProgress();
+                            }
+                        } else {
+                            playSound('wrong');
+                            btn.className = 'text-right p-2.5 rounded-xl border-2 border-red-500 bg-red-50 text-red-950 font-black text-xs flex items-center justify-between shake-anim';
+                            btn.querySelector('.icon').innerHTML = '<i class="fa-solid fa-circle-xmark text-red-600"></i>';
+
+                            const allBtns = optsBox.querySelectorAll('button');
+                            if (allBtns[item.ans]) {
+                                allBtns[item.ans].className = 'text-right p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-black text-xs flex items-center justify-between';
+                                allBtns[item.ans].querySelector('.icon').innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i>';
+                            }
+
+                            expBox.className = 'exp-box p-3 rounded-lg text-xs font-bold leading-relaxed bg-red-100/70 text-red-950 border border-red-300 block';
+                            expBox.innerHTML = `<strong>إجابة خاطئة! (تمت إضافتها لقسم أخطائي)</strong> ${item.exp || ''}`;
+
+                            recordMistake({
+                                key: qKey,
+                                section: sectionLabel,
+                                qText: displayTxt,
+                                opts: [...item.opts],
+                                ans: item.ans,
+                                exp: item.exp || ''
+                            });
+                        }
+                    };
+                    optsBox.appendChild(btn);
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        function qCardReportBind(card, qKey, sectionLabel, item, modelMeta = null) {
+            const repBtn = card.querySelector('.report-q-btn');
+            if (repBtn) repBtn.onclick = () => openReportQuestionModal(qKey, sectionLabel, item);
+            const editBtn = card.querySelector('.edit-q-btn');
+            if (editBtn) editBtn.onclick = () => openEditQuestionModal(qKey, sectionLabel, item);
+            const delBtn = card.querySelector('.delete-q-btn');
+            if (delBtn && modelMeta) {
+                delBtn.onclick = () => confirmDeleteSingleQuestion(qKey, modelMeta.sectionKey, modelMeta.relId, modelMeta.modelIdx, item);
+            }
+        }
+
+        function renderAll() {
+            buildRelationsCards();
+            renderSingleSectionWithModels('completion');
+            renderSingleSectionWithModels('context');
+            renderSingleSectionWithModels('reading');
+            renderSingleSectionWithModels('odd');
+            renderSingleSectionWithModels('relationType');
+            updateMistakesUI();
+        }
+
+        async function resetQuiz() {
+            if (!isAdminLoggedIn()) {
+                return;
+            }
+            correctQuestionsSet.clear();
+            mistakesMap.clear();
+            currentScore = 0;
+
+            studentQuestionReports = [];
+            updateAdminReportsBadge();
+            if (window.cloudStorage && window.cloudStorage.saveQuestionReports) {
+                await window.cloudStorage.saveQuestionReports([]);
+            }
+
+            randomizeAllQuestionsAndOptions();
+            recalculateTotalQuestions();
+            renderAll();
+            if (window.cloudStorage && window.cloudStorage.saveUserProgress) {
+                window.cloudStorage.saveUserProgress();
+            }
+            playSound('correct');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const ownerFlagKey = window.OWNER_DEVICE_FLAG_KEY || OWNER_DEVICE_FLAG_KEY;
+            if (
+                sessionStorage.getItem('kashkool_admin_auth') === '1' ||
+                localStorage.getItem(ownerFlagKey) === '1'
+            ) {
+                adminAuthenticated = true;
+                sessionStorage.setItem('kashkool_admin_auth', '1');
+                localStorage.setItem(ownerFlagKey, '1');
+            }
+            let initialSnap = window.BAKED_CLOUD_SNAPSHOT || null;
+            if (!initialSnap) {
+                try {
+                    const cachedBank = localStorage.getItem('kashkool_cloud_bank_cache_v1');
+                    if (cachedBank) initialSnap = JSON.parse(cachedBank);
+                } catch (e) {}
+            }
+            if (initialSnap && window.applyCloudQuestionsSnapshot) {
+                window.latestCloudDocSnapshot = initialSnap;
+                window.applyCloudQuestionsSnapshot(initialSnap);
+            } else {
+                rebuildModelsHierarchyFromCloud({});
+                recalculateTotalQuestions();
+                renderAll();
+            }
+            checkAndEnforceStudentGate();
+            updateDailyChallengeBannerStatus();
+            updateAdminHeaderUI();
+        });
+    </script>
