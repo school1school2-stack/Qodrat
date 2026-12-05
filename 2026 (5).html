@@ -510,170 +510,130 @@
             <div id="dc-progress-dashboard" class="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white rounded-2xl p-4 sm:p-5 border-2 border-amber-400 shadow-lg space-y-4">
                 <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-700 pb-3">
                     <div>
-                        <span class="text-[11px] font-black text-amber-300 block">بطاقة تقييم المستوى والتقدم اليومي 📊</span>
-                        <h4 id="dc-student-greeting" class="text-base sm:text-lg font-black text-white">أهلاً بك في تحدي اليوم!</h4>
+                        <span class="text-xs font-bold text-amber-300 block">لوحة الأداء والتطور الشخصي</span>
+                        <h4 id="dc-student-greeting" class="text-base font-black text-white">أهلاً بك في تحدي اليوم!</h4>
                     </div>
-                    <div id="dc-current-rank-badge" class="bg-amber-400 text-slate-950 font-black px-3.5 py-1.5 rounded-xl text-xs shadow">
-                        المستوى: بانتظار أول تحدٍ 🌟
+                    <span id="dc-current-rank-badge" class="bg-amber-400 text-slate-950 font-black px-3 py-1 rounded-full text-xs">المستوى: بانتظار أول تحدٍ 🌟</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                    <div class="bg-white/10 border border-white/15 rounded-xl p-3">
+                        <span class="block text-[11px] text-slate-300">الأيام المنجزة</span>
+                        <span id="dc-stat-days" class="text-lg font-black text-white">0</span>
+                    </div>
+                    <div class="bg-white/10 border border-white/15 rounded-xl p-3">
+                        <span class="block text-[11px] text-slate-300">آخر نتيجة</span>
+                        <span id="dc-stat-last" class="text-lg font-black text-emerald-400">- / 25</span>
+                    </div>
+                    <div class="bg-white/10 border border-white/15 rounded-xl p-3">
+                        <span class="block text-[11px] text-slate-300">متوسط الأداء</span>
+                        <span id="dc-stat-avg" class="text-lg font-black text-amber-300">0%</span>
+                    </div>
+                    <div class="bg-white/10 border border-white/15 rounded-xl p-3">
+                        <span class="block text-[11px] text-slate-300">مقارنة بالأمس</span>
+                        <span id="dc-stat-diff" class="text-xs sm:text-sm font-black text-cyan-300">بداية جديدة</span>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-                    <div class="bg-white/10 rounded-xl p-2.5 border border-white/10">
-                        <span class="block text-[10px] text-slate-300 font-bold">أيام التحدي المنجزة</span>
-                        <span id="dc-stat-days" class="text-lg font-black text-amber-300">0</span>
-                    </div>
-                    <div class="bg-white/10 rounded-xl p-2.5 border border-white/10">
-                        <span class="block text-[10px] text-slate-300 font-bold">آخر درجة (من 25)</span>
-                        <span id="dc-stat-last" class="text-lg font-black text-emerald-300">- / 25</span>
-                    </div>
-                    <div class="bg-white/10 rounded-xl p-2.5 border border-white/10">
-                        <span class="block text-[10px] text-slate-300 font-bold">متوسط الدرجات</span>
-                        <span id="dc-stat-avg" class="text-lg font-black text-cyan-300">0%</span>
-                    </div>
-                    <div class="bg-white/10 rounded-xl p-2.5 border border-white/10">
-                        <span class="block text-[10px] text-slate-300 font-bold">مقارنة بالأمس</span>
-                        <span id="dc-stat-diff" class="text-sm font-black text-amber-200">بداية جديدة</span>
-                    </div>
-                </div>
-
-                <div class="space-y-2">
-                    <div class="flex justify-between items-center text-[11px] font-bold text-slate-300">
-                        <span>مقارنة مستواك وحالاتك عبر الأيام:</span>
-                        <span>الدرجة الكاملة = 25 سؤالاً</span>
-                    </div>
-                    <div id="dc-history-chart" class="bg-slate-950/60 border border-slate-700 rounded-xl p-3 min-h-[90px] flex items-end gap-2 overflow-x-auto">
-                        <p class="text-xs text-slate-400 font-bold w-full text-center py-4">ستظهر هنا أعمدة المقارنة اليومية بمجرد إتمام أول تحدٍ (25 سؤالاً).</p>
-                    </div>
-                    <div id="dc-history-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"></div>
-                </div>
+                <div id="dc-history-chart" class="flex items-end gap-3 overflow-x-auto pt-2 pb-1"></div>
+                <div id="dc-history-list" class="space-y-2"></div>
             </div>
 
-            <!-- جدول جدولة وتوزيع مصفوفات الأسبوع في تحدي اليوم -->
-            <div id="dc-week-schedule-box" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
-                    <div>
-                        <h4 class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-1.5">
-                            <i class="fa-solid fa-calendar-week text-blue-600"></i>
-                            <span>جدول مصفوفات تحدي اليوم الموزعة على الأيام والتواريخ</span>
-                        </h4>
-                        <p class="text-[11px] text-slate-500 font-bold">تُفتح مصفوفة كل يوم تلقائياً في تاريخها المحدد، وتُحجب مصفوفات الأيام اللاحقة عن الطالب حتى يحين موعدها.</p>
-                    </div>
-                    <span id="dc-today-date-pill" class="bg-blue-100 text-blue-900 border border-blue-300 px-3 py-1 rounded-xl text-[11px] font-black"></span>
+            <!-- جدول الأيام المتاحة والسابقة (تُحذف/تُخفى منه أي تحديات مستقبلية تماماً عن الطالب) -->
+            <div id="dc-week-schedule-section" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <h4 id="dc-schedule-section-title" class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-calendar-days text-blue-600"></i>
+                        <span>سجل التحديات المتاحة والمنجزة</span>
+                    </h4>
+                    <span id="dc-today-date-pill" class="bg-blue-100 text-blue-900 border border-blue-300 text-[11px] font-black px-3 py-1 rounded-full"></span>
                 </div>
                 <div id="dc-week-schedule-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
             </div>
 
+            <!-- منطقة أسئلة تحدي اليوم -->
             <div id="dc-quiz-area" class="space-y-4"></div>
         </div>
     </div>
 
     <!-- MODAL APPROVED STUDENTS -->
-    <div id="modal-approved-students" class="fixed inset-0 z-[122] hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-approved-students" class="fixed inset-0 z-[115] hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto border-4 border-blue-600 shadow-2xl modal-animate p-5 sm:p-6 space-y-4">
-            <div class="sticky top-0 bg-white/95 backdrop-blur-md pb-3 border-b border-slate-200 flex justify-between items-center z-10">
-                <div class="flex items-center gap-2.5">
-                    <span class="w-10 h-10 rounded-xl bg-blue-100 text-blue-800 font-black flex items-center justify-center text-lg border-2 border-blue-400">
-                        <i class="fa-solid fa-users-gear"></i>
-                    </span>
-                    <div>
-                        <h3 class="text-base sm:text-lg font-black text-slate-900">إدارة الطلاب المعتمدين للدخول 🎓</h3>
-                        <p class="text-xs text-slate-500 font-bold">الصق قائمة أسماء وإيميلات طلابك دفعة واحدة (سطر اسم الطالب وسطر إيميله)</p>
-                    </div>
-                </div>
+            <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+                <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-users-gear text-blue-600"></i>
+                    <span>إدارة الطلاب المعتمدين (<span id="approved-students-count-label">0</span>)</span>
+                </h3>
                 <button onclick="closeModal('modal-approved-students')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
             </div>
 
-            <div class="bg-blue-50 border-2 border-blue-200 rounded-2xl p-4 space-y-3 text-xs font-bold text-slate-800">
+            <div class="bg-blue-50 border border-blue-200 p-3.5 rounded-2xl space-y-2.5 text-xs">
                 <div class="flex flex-wrap justify-between items-center gap-2">
-                    <span class="font-black text-blue-950">لصق دفعة جديدة من الطلاب (سطر اسم الطالب الثلاثي + سطر إيميله):</span>
-                    <button type="button" onclick="fillSampleStudentsList()" class="bg-white hover:bg-blue-100 text-blue-800 border border-blue-300 px-2.5 py-1 rounded-lg text-[11px] font-black">
-                        مثال توضيحي 🧪
-                    </button>
+                    <span class="font-black text-blue-950">إضافة طلاب جدد دفعة واحدة (الاسم في سطر والإيميل في السطر الذي يليه):</span>
+                    <div class="flex gap-1.5">
+                        <button type="button" onclick="fillSampleStudentsList()" class="bg-white border border-blue-300 text-blue-800 px-2.5 py-1 rounded-lg font-black text-[11px]">مثال توضيحي</button>
+                        <button type="button" onclick="generateAndCopyStudentLinkDirect()" class="bg-blue-600 text-white px-2.5 py-1 rounded-lg font-black text-[11px]">نسخ رابط الدخول</button>
+                    </div>
                 </div>
-                <textarea id="bulk-students-textarea" rows="6" placeholder="أحمد محمد علي السالم&#10;ahmed@example.com&#10;سارة عبدالله خالد الحربي&#10;sara@example.com" class="w-full bg-white border-2 border-blue-300 focus:border-blue-600 rounded-xl p-3 text-xs font-bold text-slate-900 outline-none leading-relaxed"></textarea>
+                <textarea id="bulk-students-textarea" rows="4" placeholder="محمد عبدالله علي الفيفي&#10;mohammed@example.com" class="w-full bg-white border border-blue-300 rounded-xl p-2.5 text-xs font-bold text-slate-900"></textarea>
                 <div id="bulk-students-msg" class="hidden text-xs font-bold p-2.5 rounded-xl"></div>
-                <div class="flex flex-wrap justify-between items-center gap-2">
-                    <button type="button" onclick="importApprovedStudentsBulk()" class="bg-blue-600 hover:bg-blue-700 text-white font-black px-5 py-2.5 rounded-xl text-xs shadow transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-user-plus"></i>
-                        <span>اعتماد وحفظ الطلاب في السحابة ☁️</span>
-                    </button>
-                    <button type="button" onclick="generateAndCopyStudentLinkDirect()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-4 py-2.5 rounded-xl text-xs shadow transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-link"></i>
-                        <span>نسخ رابط الموقع للطلاب 📋</span>
-                    </button>
+                <div class="flex justify-end">
+                    <button type="button" onclick="importApprovedStudentsBulk()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-5 py-2 rounded-xl text-xs shadow">اعتماد وحفظ في السحابة ☁️</button>
                 </div>
             </div>
 
-            <!-- أداة إعادة تعيين الرقم السري لطالب نسي رمزه -->
-            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-2.5 text-xs font-bold text-slate-800">
-                <h4 class="font-black text-amber-950 flex items-center gap-1.5">
-                    <i class="fa-solid fa-key text-amber-600"></i>
-                    <span>إعادة تعيين الرقم السري لطالب نسي رمزه:</span>
-                </h4>
+            <div class="bg-amber-50 border border-amber-300 p-3.5 rounded-2xl space-y-2 text-xs">
+                <span class="font-black text-amber-950 block">إعادة تعيين الرقم السري لطالب بالبريد الإلكتروني:</span>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input id="reset-pin-email-input" type="email" dir="ltr" placeholder="أدخل إيميل الطالب المعتمد..." class="bg-white border-2 border-amber-300 focus:border-amber-600 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900 outline-none">
-                    <input id="reset-pin-new-value" type="text" dir="ltr" placeholder="الرقم السري الجديد (4+ رموز) أو اتركه فارغاً للتصفير" class="bg-white border-2 border-amber-300 focus:border-amber-600 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900 outline-none">
-                    <button type="button" onclick="adminResetStudentPinByEmail()" class="bg-amber-600 hover:bg-amber-700 text-white font-black px-4 py-2 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-rotate"></i>
-                        <span>اعتماد الرقم السري الجديد 🔑</span>
-                    </button>
+                    <input id="reset-pin-email-input" type="email" dir="ltr" placeholder="student@example.com" class="bg-white border border-amber-300 rounded-xl px-2.5 py-1.5 text-xs font-mono">
+                    <input id="reset-pin-new-value" type="text" dir="ltr" placeholder="الرمز الجديد (أو اتركه فارغاً للتصفير)" class="bg-white border border-amber-300 rounded-xl px-2.5 py-1.5 text-xs font-mono">
+                    <button type="button" onclick="adminResetStudentPinByEmail()" class="bg-amber-600 hover:bg-amber-700 text-white font-black rounded-xl px-3 py-1.5 text-xs">تحديث / تصفير الرمز 🔑</button>
                 </div>
                 <div id="reset-pin-status-msg" class="hidden text-xs font-bold p-2 rounded-xl"></div>
             </div>
 
-            <div class="space-y-2">
-                <div class="flex justify-between items-center">
-                    <h4 class="text-xs sm:text-sm font-black text-slate-900">قائمة الطلاب المعتمدين وحالة دخولهم ومستواهم (<span id="approved-students-count-label">0</span>):</h4>
-                </div>
-                <div id="approved-students-list-container" class="space-y-2 max-h-[320px] overflow-y-auto pr-1"></div>
-            </div>
+            <div id="approved-students-list-container" class="space-y-2 max-h-[300px] overflow-y-auto"></div>
         </div>
     </div>
 
-    <!-- MODAL STUDENT PROGRESS INSPECTOR (FOR ADMIN) -->
-    <div id="modal-student-progress-view" class="fixed inset-0 z-[135] hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <!-- MODAL STUDENT PROGRESS INSPECTOR -->
+    <div id="modal-student-progress-view" class="fixed inset-0 z-[125] hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border-4 border-indigo-600 shadow-2xl modal-animate p-5 sm:p-6 space-y-4">
-            <div class="sticky top-0 bg-white/95 backdrop-blur-md pb-3 border-b border-slate-200 flex justify-between items-center z-10">
-                <div class="flex items-center gap-2.5">
-                    <span class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-800 font-black flex items-center justify-center text-lg border-2 border-indigo-400">
-                        <i class="fa-solid fa-chart-line"></i>
-                    </span>
-                    <div>
-                        <h3 id="inspector-student-title" class="text-base sm:text-lg font-black text-slate-900">تقرير مستوى وتقدم الطالب 📊</h3>
-                        <p id="inspector-student-email" class="text-xs font-mono text-blue-700 font-bold" dir="ltr"></p>
-                    </div>
+            <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+                <div>
+                    <h3 id="inspector-student-title" class="text-base sm:text-lg font-black text-slate-900">تقرير مستوى الطالب</h3>
+                    <p id="inspector-student-email" class="text-xs font-mono text-indigo-700 font-bold" dir="ltr"></p>
                 </div>
                 <button onclick="closeModal('modal-student-progress-view')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
             </div>
-            <div id="inspector-student-body" class="space-y-4 text-xs font-bold text-slate-800"></div>
+            <div id="inspector-student-body" class="space-y-3 text-xs font-bold"></div>
         </div>
     </div>
 
     <!-- MODAL REPORT QUESTION -->
-    <div id="modal-report-question" class="fixed inset-0 z-[125] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-lg w-full border-4 border-rose-500 shadow-2xl modal-animate p-5 sm:p-6 space-y-4">
+    <div id="modal-report-question" class="fixed inset-0 z-[125] hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full border-4 border-rose-500 shadow-2xl modal-animate p-5 sm:p-6 space-y-4">
             <div class="flex justify-between items-center border-b border-slate-200 pb-3">
-                <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
                     <i class="fa-solid fa-flag text-rose-600"></i>
-                    <span>طلب مراجعة وتصحيح هذا السؤال 🚩</span>
+                    <span>إرسال تنبيه لمراجعة السؤال</span>
                 </h3>
                 <button onclick="closeModal('modal-report-question')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
             </div>
-            <div class="space-y-3 text-xs font-bold text-slate-700">
-                <div id="report-q-preview" class="bg-slate-50 border border-slate-200 p-3 rounded-xl text-slate-900 font-extrabold whitespace-pre-line"></div>
+            <div id="report-q-preview" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-bold text-slate-800 whitespace-pre-line"></div>
+            <div class="space-y-2.5 text-xs">
                 <div>
-                    <label class="block text-xs font-black text-slate-800 mb-1">اسمك:</label>
-                    <input id="report-student-name" type="text" placeholder="مثال: أحمد محمد" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900">
+                    <label class="block font-black text-slate-800 mb-1">اسمك (اختياري):</label>
+                    <input id="report-student-name" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
                 </div>
                 <div>
-                    <label class="block text-xs font-black text-slate-800 mb-1">ما الملاحظة أو الخطأ الذي لاحظته؟ *</label>
-                    <textarea id="report-student-note" rows="3" placeholder="مثال: أعتقد أن الإجابة الصحيحة هي (ب) لأن العلاقة..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-bold text-slate-900 focus:border-rose-500 outline-none"></textarea>
+                    <label class="block font-black text-slate-800 mb-1">ملاحظتك حول السؤال أو الإجابة *</label>
+                    <textarea id="report-student-note" rows="3" placeholder="اكتب ملاحظتك للأستاذ هنا..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></textarea>
                 </div>
                 <div id="report-status-msg" class="hidden text-xs font-bold p-2.5 rounded-xl"></div>
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeModal('modal-report-question')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2 rounded-xl text-xs">إلغاء</button>
-                    <button type="button" onclick="submitStudentQuestionReport()" class="bg-rose-600 hover:bg-rose-700 text-white font-black px-5 py-2 rounded-xl text-xs shadow">إرسال التنبيه للأستاذ 🚀</button>
+                    <button type="button" onclick="closeModal('modal-report-question')" class="bg-slate-200 text-slate-800 font-bold px-4 py-2 rounded-xl">إلغاء</button>
+                    <button type="button" onclick="submitStudentQuestionReport()" class="bg-rose-600 hover:bg-rose-700 text-white font-black px-5 py-2 rounded-xl shadow">إرسال التنبيه 🔔</button>
                 </div>
             </div>
         </div>
@@ -876,7 +836,6 @@
                 <button onclick="playSound('click'); closeModal('modal-pdf-library')" class="text-white hover:bg-emerald-700 p-2 rounded-xl text-lg transition"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="p-6 space-y-3.5 overflow-y-auto max-h-[70vh]">
-                <!-- 1. تأسيس استيعاب المقروء 2026 -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
@@ -890,8 +849,6 @@
                         <a href="تاسيس استعياب المقروء تيل 2026.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
                     </div>
                 </div>
-
-                <!-- 2. تأسيس المفردة الشاذة -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
@@ -905,8 +862,6 @@
                         <a href="تاسيس المفردة الشاذة تيل.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
                     </div>
                 </div>
-
-                <!-- 3. تجميعات إكمال الجمل -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
@@ -920,8 +875,6 @@
                         <a href="تجميعات اكمال الجمل تيل.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
                     </div>
                 </div>
-
-                <!-- 4. تجميعات التناظر اللفظي -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
@@ -935,8 +888,6 @@
                         <a href="تجميعات التناظر اللفظي.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
                     </div>
                 </div>
-
-                <!-- 5. تجميعات الخطأ السياقي -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
@@ -950,8 +901,6 @@
                         <a href="تجميعات الخطأ السياقي تيل.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
                     </div>
                 </div>
-
-                <!-- 6. كتاب التأسيس إكمال الجمل -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
@@ -965,8 +914,6 @@
                         <a href="كتاب التاسيس اكمال الجمل تيل.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
                     </div>
                 </div>
-
-                <!-- 7. كتاب التأسيس التناظر اللفظي -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
@@ -980,8 +927,6 @@
                         <a href="كتاب التاسيس التناظر اللفظي.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
                     </div>
                 </div>
-
-                <!-- 8. كتاب التأسيس الخطأ السياقي -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
@@ -1972,12 +1917,13 @@
 
         // متغيرات الحالة الديناميكية والنماذج المتسلسلة
         let realRelationsData = JSON.parse(JSON.stringify(baseRelationsData));
-        let completionData = JSON.parse(JSON.stringify(baseCompletionData));
-        let contextData = JSON.parse(JSON.stringify(baseContextData));
-        let readingData = JSON.parse(JSON.stringify(baseReadingData));
-        let oddData = JSON.parse(JSON.stringify(baseOddData));
-        let relationTypeData = JSON.parse(JSON.stringify(baseRelationTypeData));
+        let completionData = [...baseCompletionData];
+        let contextData = [...baseContextData];
+        let readingData = [...baseReadingData];
+        let oddData = [...baseOddData];
+        let relationTypeData = [...baseRelationTypeData];
 
+        let relationModelsMap = {};
         let sectionModelsMap = {
             completion: [],
             context: [],
@@ -1985,8 +1931,7 @@
             odd: [],
             relationType: []
         };
-        let relationModelsMap = {};
-
+        let activeRelationModelIndex = {};
         let activeModelIndexMap = {
             completion: 0,
             context: 0,
@@ -1994,115 +1939,329 @@
             odd: 0,
             relationType: 0
         };
-        let activeRelationModelIndex = {};
+
+        let currentScore = 0;
+        let totalQuestions = 400;
+        let currentActiveRelId = null;
+
+        let adminAuthenticated = false;
+        const ADMIN_EMAIL = "aztlaztl1512@gmail.com";
+        const ADMIN_PASS = "Aa@123456";
+        const OWNER_DEVICE_FLAG_KEY = "kashkool_owner_device_verified_v1";
+        let secretAdminClickCount = 0;
+        let secretAdminClickTimer = null;
+
+        function isAdminLoggedIn() {
+            return adminAuthenticated === true || sessionStorage.getItem('kashkool_admin_auth') === '1';
+        }
+
+        let correctQuestionsSet = new Set();
+        const mistakesMap = new Map();
 
         let cloudQuestionOverrides = {};
         let studentQuestionReports = [];
         let activeReportPayload = null;
         let activeEditPayload = null;
+
         let approvedStudentsList = [];
         let currentStudentSession = null;
+
         let dailyChallengeDays = [];
-        let dailyChallengeCycleStartMs = 0;
+        let dailyChallengeCycleStartMs = Number(localStorage.getItem('kashkool_dc_cycle_start_v1')) || 0;
         let currentDailyAnswers = {};
+        let adminSelectedDailySlotIndex = null;
         let dcCountdownTimer = null;
+        const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
 
-        let currentScore = 0;
-        let totalQuestions = 400;
-        let currentActiveRelId = null;
-        let correctQuestionsSet = new Set();
-        let mistakesMap = new Map();
+        // أدوات التاريخ والأيام العربية لجدولة مصفوفات الأسبوع تلقائياً
+        const ARABIC_WEEK_DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
-        const ADMIN_EMAIL = "t486739@rb.moe.gov.sa";
-        const ADMIN_PASS = "Aztlg1512";
-        const OWNER_DEVICE_FLAG_KEY = window.OWNER_DEVICE_FLAG_KEY || "kashkool_owner_device_admin_v1";
-        window.OWNER_DEVICE_FLAG_KEY = OWNER_DEVICE_FLAG_KEY;
-        let adminAuthenticated = false;
-        let secretAdminClickCount = 0;
-        let secretAdminClickTimer = null;
-
-        function isAdminLoggedIn() {
-            return adminAuthenticated === true;
+        function toLocalDateIsoKey(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
         }
 
-        function applyOverridesToQuestionItem(prefix, item) {
-            if (!cloudQuestionOverrides || typeof cloudQuestionOverrides !== 'object') return item;
-            if (prefix === 'odd') {
-                const k = getStableQuestionKey('odd', item.text + JSON.stringify(item.opts));
-                return cloudQuestionOverrides[k] ? { ...item, ...cloudQuestionOverrides[k] } : item;
-            }
-            if (prefix === 'rt') {
-                const k = getStableQuestionKey('rt', item.word + JSON.stringify(item.opts));
-                return cloudQuestionOverrides[k] ? { ...item, ...cloudQuestionOverrides[k] } : item;
-            }
-            const rawText = item.q || item.text || '';
-            const k = getStableQuestionKey(prefix, rawText);
-            return cloudQuestionOverrides[k] ? { ...item, ...cloudQuestionOverrides[k] } : item;
+        function formatArabicDayAndDate(dateObj) {
+            const dayName = ARABIC_WEEK_DAYS[dateObj.getDay()];
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const y = dateObj.getFullYear();
+            return {
+                dayName,
+                dateKey: `${y}-${m}-${d}`,
+                formattedNum: `${y}/${m}/${d}`,
+                fullLabel: `${dayName} • ${y}/${m}/${d}`
+            };
         }
 
-        // بناء هيكل النماذج المتسلسلة مع دعم تسمية النموذج الأساسي والنماذج الإضافية وحذف الأسئلة منه
-        function rebuildModelsHierarchyFromCloud(cloudData) {
-            const baseModelNames = (cloudData && cloudData.baseModelNames && typeof cloudData.baseModelNames === 'object')
-                ? cloudData.baseModelNames
-                : {};
-            const hiddenBaseKeys = new Set(
-                (cloudData && Array.isArray(cloudData.hiddenBaseKeys)) ? cloudData.hiddenBaseKeys : []
-            );
+        function getNextMidnightTimestamp(fromMs = Date.now()) {
+            const dt = new Date(fromMs);
+            const nextMid = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + 1, 0, 0, 0, 0);
+            return nextMid.getTime();
+        }
 
-            // 1. بناء نماذج العلاقات (r1 .. r30)
-            relationModelsMap = {};
-            Object.keys(baseRelationsData).forEach(rKey => {
-                const baseQs = (baseRelationsData[rKey].questions || [])
-                    .filter(q => !hiddenBaseKeys.has(getStableQuestionKey(`rel_${rKey}`, q.q)))
-                    .map(q => shuffleQuestionOptions(applyOverridesToQuestionItem(`rel_${rKey}`, q)));
+        function formatRemainingDuration(ms) {
+            if (ms <= 0) return "00 : 00 : 00";
+            const totalSec = Math.floor(ms / 1000);
+            const hrs = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+            const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+            const secs = String(totalSec % 60).padStart(2, '0');
+            return `${hrs} : ${mins} : ${secs}`;
+        }
 
-                const baseTitle = baseModelNames[`rel_${rKey}`] || "نموذج 1 (الأساسي)";
-                const modelsList = [
-                    {
-                        modelNum: 1,
-                        cloudModelIndex: -1,
-                        title: baseTitle,
-                        questions: shuffleArray(baseQs)
+        function getStudentDailyStorageKey() {
+            const emailKey = currentStudentSession && currentStudentSession.email
+                ? currentStudentSession.email.trim().toLowerCase()
+                : 'guest';
+            return `kashkool_daily_challenge_v2_${emailKey}`;
+        }
+
+        function getStudentDailyState() {
+            try {
+                const raw = localStorage.getItem(getStudentDailyStorageKey());
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        completedDays: Array.isArray(parsed.completedDays) ? parsed.completedDays : [],
+                        completedDateKeys: Array.isArray(parsed.completedDateKeys) ? parsed.completedDateKeys : [],
+                        lastCompletedDateKey: parsed.lastCompletedDateKey || '',
+                        lastCompletedTimestamp: Number(parsed.lastCompletedTimestamp) || 0
+                    };
+                }
+            } catch (e) {}
+            return {
+                completedDays: [],
+                completedDateKeys: [],
+                lastCompletedDateKey: '',
+                lastCompletedTimestamp: 0
+            };
+        }
+
+        function saveStudentDailyState(stateObj) {
+            try {
+                localStorage.setItem(getStudentDailyStorageKey(), JSON.stringify(stateObj));
+            } catch (e) {}
+        }
+
+        function generateDailyChallengeQuestionsPool(seedOffset = 0) {
+            const pool = [];
+            Object.values(realRelationsData).forEach(rel => {
+                (rel.questions || []).forEach(q => {
+                    pool.push({
+                        section: `التناظر (${rel.name})`,
+                        qText: q.q,
+                        opts: [...q.opts],
+                        ans: q.ans,
+                        exp: q.exp || ''
+                    });
+                });
+            });
+            completionData.forEach(q => pool.push({ section: 'إكمال الجمل', qText: q.text, opts: [...q.opts], ans: q.ans, exp: q.exp || '' }));
+            contextData.forEach(q => pool.push({ section: 'الخطأ السياقي', qText: q.text, opts: [...q.opts], ans: q.ans, exp: q.exp || '' }));
+            readingData.forEach(q => pool.push({ section: 'استيعاب المقروء', qText: q.text, opts: [...q.opts], ans: q.ans, exp: q.exp || '' }));
+            oddData.forEach(q => pool.push({ section: 'المفردة الشاذة', qText: q.text, opts: [...q.opts], ans: q.ans, exp: q.exp || '' }));
+            relationTypeData.forEach(q => pool.push({ section: 'الارتباط اللفظي', qText: `الكلمة الرئيسية: [${q.word}]`, opts: [...q.opts], ans: q.ans, exp: q.exp || '' }));
+
+            return shuffleArray(pool).slice(0, 25).map(item => shuffleQuestionOptions(item));
+        }
+
+        function updateDailyChallengeBannerStatus() {
+            const chip = document.getElementById('daily-challenge-status-chip');
+            const sub = document.getElementById('daily-challenge-banner-sub');
+            if (!chip || !sub) return;
+
+            const resolution = resolveTodayDailyChallengeEntry();
+            const state = getStudentDailyState();
+            const doneCount = (state.completedDays || []).length;
+
+            if (!isAdminLoggedIn() && (resolution.alreadySolvedToday || resolution.status === 'waiting_future')) {
+                chip.className = "text-[10px] bg-amber-600 text-white px-2.5 py-0.5 rounded-full";
+                chip.innerText = "مكتمل لليوم ✓";
+                sub.innerText = doneCount > 0
+                    ? `أنجزت (${doneCount}) تحديات يومية حتى الآن. اضغط لاستعراض لوحة مستواك وتقدمك!`
+                    : "أنجزت تحديات اليوم المتاحة. اضغط لمتابعة لوحة مستواك!";
+            } else {
+                chip.className = "text-[10px] bg-emerald-600 text-white px-2.5 py-0.5 rounded-full";
+                chip.innerText = "متاح الآن 🔥";
+                sub.innerText = doneCount > 0
+                    ? `أنجزت (${doneCount}) أيام سابقة — تحدي اليوم الجديد جاهز الآن لاختبار مستواك!`
+                    : "اختبر نفسك في 25 سؤالاً يومياً، وتابع تطور مستواك ومقارنة أدائك بين كل يوم وآخر.";
+            }
+        }
+
+        function openDailyChallengeModal() {
+            updateDailyChallengeBannerStatus();
+            renderDailyChallengeModalContent();
+            openModal('modal-daily-challenge');
+        }
+
+        function copyDailyDayMatrix(slotIndex) {
+            const entries = getScheduledDailyChallengeEntries();
+            const entry = entries.find(e => e.slotIndex === slotIndex);
+            if (!entry) return;
+            const jsonStr = JSON.stringify(entry.questions, null, 2);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(jsonStr);
+            }
+            playSound('correct');
+            const msg = document.getElementById('dc-slot-publish-msg');
+            if (msg) {
+                msg.className = "text-xs font-bold p-2.5 rounded-xl bg-blue-100 text-blue-950 border border-blue-400 block";
+                msg.innerText = `تم نسخ مصفوفة (${entry.label}) المكونة من ${entry.questions.length} سؤالاً بنجاح! 📋✅`;
+            }
+        }
+
+        function openEditDailyChallengeQuestionModal(slotIndex, qIdx) {
+            if (!isAdminLoggedIn()) return;
+            const entries = getScheduledDailyChallengeEntries();
+            const entry = entries.find(e => e.slotIndex === slotIndex);
+            if (!entry || !entry.questions[qIdx]) return;
+
+            const qObj = entry.questions[qIdx];
+            playSound('click');
+            activeEditPayload = {
+                isDailyChallenge: true,
+                isNewDailyQuestion: false,
+                slotIndex,
+                qIdx,
+                sectionName: `تحدي اليوم (${entry.label})`,
+                fieldType: 'qText',
+                reportIdToResolve: null
+            };
+
+            document.getElementById('edit-q-section-label').innerText = `تعديل سؤال في: تحدي اليوم (${entry.label})`;
+            document.getElementById('edit-q-text').value = qObj.qText || '';
+            const opts = Array.isArray(qObj.opts) ? qObj.opts : ['', '', '', ''];
+            document.getElementById('edit-q-opt0').value = opts[0] || '';
+            document.getElementById('edit-q-opt1').value = opts[1] || '';
+            document.getElementById('edit-q-opt2').value = opts[2] || '';
+            document.getElementById('edit-q-opt3').value = opts[3] || '';
+            document.getElementById('edit-q-ans').value = String(typeof qObj.ans === 'number' ? qObj.ans : 0);
+            document.getElementById('edit-q-exp').value = qObj.exp || '';
+            document.getElementById('edit-q-status-msg').classList.add('hidden');
+            openModal('modal-edit-question');
+        }
+
+        function normalizeSingleDailyQuestionList(rawList) {
+            if (!Array.isArray(rawList)) return [];
+            const normalized = [];
+            for (const item of rawList) {
+                if (!item || typeof item !== 'object') continue;
+                if (!Array.isArray(item.opts) || item.opts.length !== 4) continue;
+                if (typeof item.ans !== 'number' || item.ans < 0 || item.ans > 3) continue;
+                const qText = (item.qText || item.q || item.text || (item.word ? `الكلمة الرئيسية: [${item.word}]` : '')).trim();
+                if (!qText) continue;
+                normalized.push({
+                    section: String(item.section || 'تحدي اليوم').trim(),
+                    qText,
+                    opts: item.opts.map(String),
+                    ans: item.ans,
+                    exp: String(item.exp || 'إجابة معتمدة.').trim()
+                });
+            }
+            return normalized;
+        }
+
+        // تحليل نص المصفوفات المدخلة من المسؤول (يدعم مصفوفة يوم واحد أو مصفوفة مصفوفات لأيام الأسبوع)
+        function parseDailyChallengeMatricesInput(rawText) {
+            let cleaned = String(rawText || '').trim();
+            if (!cleaned) throw new Error("يرجى لصق المصفوفة أولاً!");
+            cleaned = cleaned.replace(/^\s*(const|let|var)\s+\w+\s*=\s*/, '').replace(/;\s*$/, '').trim();
+
+            let parsed;
+            try {
+                parsed = JSON.parse(cleaned);
+            } catch (e) {
+                throw new Error("تأكد من أن الصيغة JSON صحيحة تبدأ بـ [ وتنتهي بـ ] مع علامات تنصيص مزدوجة.");
+            }
+
+            if (!Array.isArray(parsed) || parsed.length === 0) {
+                throw new Error("يجب أن تحتوي المصفوفة على عناصر صالحة.");
+            }
+
+            // الحالة 1: مصفوفة من المصفوفات [[...], [...], ...] أو [{ questions: [...] }, ...] لعدة أيام دفعة واحدة
+            const isMultiDayArray = parsed.every(el => Array.isArray(el) || (el && typeof el === 'object' && Array.isArray(el.questions)));
+            if (isMultiDayArray) {
+                const daysBatches = [];
+                parsed.forEach((dayBlock, idx) => {
+                    const rawQs = Array.isArray(dayBlock) ? dayBlock : dayBlock.questions;
+                    const qs = normalizeSingleDailyQuestionList(rawQs);
+                    if (qs.length === 0) {
+                        throw new Error(`المصفوفة رقم (${idx + 1}) لا تحتوي على أسئلة صالحة مكتملة الخيارات.`);
                     }
+                    daysBatches.push(qs);
+                });
+                return daysBatches;
+            }
+
+            // الحالة 2: مصفوفة واحدة ليوم واحد [{...}, {...}]
+            const singleDayQs = normalizeSingleDailyQuestionList(parsed);
+            if (singleDayQs.length === 0) {
+                throw new Error("لم يتم العثور على أسئلة صالحة! تأكد من وجود نص السؤال، 4 خيارات opts، ورقم الإجابة ans من 0 إلى 3.");
+            }
+            return [singleDayQs];
+        }
+
+        function applyOverrideToQuestionObj(qKey, item) {
+            const ov = cloudQuestionOverrides[qKey];
+            if (!ov) return item;
+            return { ...item, ...ov };
+        }
+
+        // بناء هرمية النماذج المتسلسلة مع دعم تسمية النموذج الأساسي وحذف الأسئلة المفردة
+        function rebuildModelsHierarchyFromCloud(cloudData = {}) {
+            const hiddenSet = new Set(Array.isArray(cloudData.hiddenBaseKeys) ? cloudData.hiddenBaseKeys : []);
+            const baseNames = (cloudData.baseModelNames && typeof cloudData.baseModelNames === 'object') ? cloudData.baseModelNames : {};
+
+            Object.keys(baseRelationsData).forEach(relId => {
+                const baseRel = baseRelationsData[relId];
+                const baseTitle = baseNames[`rel_${relId}`] || 'نموذج 1 (الأساسي)';
+                const baseQs = (baseRel.questions || [])
+                    .map(q => applyOverrideToQuestionObj(getStableQuestionKey(`rel_${relId}`, q.q), q))
+                    .filter(q => !hiddenSet.has(getStableQuestionKey(`rel_${relId}`, q.q)));
+
+                const modelsList = [
+                    { modelNum: 1, title: baseTitle, isBase: true, questions: baseQs }
                 ];
 
-                const cloudRelModels = (cloudData && cloudData.relationModels && Array.isArray(cloudData.relationModels[rKey]))
-                    ? cloudData.relationModels[rKey]
+                const savedModels = (cloudData.relationModels && Array.isArray(cloudData.relationModels[relId]))
+                    ? cloudData.relationModels[relId]
                     : [];
 
-                if (cloudRelModels.length > 0) {
-                    cloudRelModels.forEach((mObj, idx) => {
-                        const qs = (Array.isArray(mObj.questions) ? mObj.questions : []).map(q =>
-                            shuffleQuestionOptions(applyOverridesToQuestionItem(`rel_${rKey}`, q))
+                if (savedModels.length > 0) {
+                    savedModels.forEach((m, idx) => {
+                        const qs = (Array.isArray(m.questions) ? m.questions : []).map(q =>
+                            applyOverrideToQuestionObj(getStableQuestionKey(`rel_${relId}`, q.q), q)
                         );
                         modelsList.push({
                             modelNum: idx + 2,
-                            cloudModelIndex: idx,
-                            title: mObj.title || `نموذج ${idx + 2}`,
-                            questions: shuffleArray(qs)
+                            title: m.title || `نموذج ${idx + 2}`,
+                            isBase: false,
+                            questions: qs
                         });
                     });
-                } else if (cloudData && cloudData.relations && Array.isArray(cloudData.relations[rKey]) && cloudData.relations[rKey].length > 0) {
-                    const legacyQs = cloudData.relations[rKey].map(q =>
-                        shuffleQuestionOptions(applyOverridesToQuestionItem(`rel_${rKey}`, q))
+                } else if (cloudData.relations && Array.isArray(cloudData.relations[relId]) && cloudData.relations[relId].length > 0) {
+                    const legacyQs = cloudData.relations[relId].map(q =>
+                        applyOverrideToQuestionObj(getStableQuestionKey(`rel_${relId}`, q.q), q)
                     );
                     modelsList.push({
                         modelNum: 2,
-                        cloudModelIndex: 0,
-                        title: "نموذج 2",
-                        questions: shuffleArray(legacyQs)
+                        title: 'نموذج 2',
+                        isBase: false,
+                        questions: legacyQs
                     });
                 }
 
-                relationModelsMap[rKey] = modelsList;
-                if (activeRelationModelIndex[rKey] === undefined || activeRelationModelIndex[rKey] >= modelsList.length) {
-                    activeRelationModelIndex[rKey] = 0;
+                relationModelsMap[relId] = modelsList;
+                if (activeRelationModelIndex[relId] === undefined || activeRelationModelIndex[relId] >= modelsList.length) {
+                    activeRelationModelIndex[relId] = 0;
                 }
-                realRelationsData[rKey].questions = modelsList.flatMap(m => m.questions);
+                realRelationsData[relId].questions = modelsList.flatMap(m => m.questions);
             });
 
-            // 2. بناء نماذج الأقسام الخمسة
-            const sectionConfigs = [
+            const secConfigs = [
                 { key: 'completion', prefix: 'comp', baseArr: baseCompletionData },
                 { key: 'context', prefix: 'ctx', baseArr: baseContextData },
                 { key: 'reading', prefix: 'read', baseArr: baseReadingData },
@@ -2110,50 +2269,45 @@
                 { key: 'relationType', prefix: 'rt', baseArr: baseRelationTypeData }
             ];
 
-            sectionConfigs.forEach(cfg => {
-                const baseQs = cfg.baseArr
-                    .filter(item => {
-                        const rawMain = item.text || item.word || '';
-                        const hashBase = (cfg.prefix === 'odd' || cfg.prefix === 'rt') ? (rawMain + JSON.stringify(item.opts)) : rawMain;
-                        return !hiddenBaseKeys.has(getStableQuestionKey(cfg.prefix, hashBase));
-                    })
-                    .map(item => shuffleQuestionOptions(applyOverridesToQuestionItem(cfg.prefix, item)));
+            secConfigs.forEach(cfg => {
+                const getRawKeyStr = (item) => (cfg.key === 'odd' || cfg.key === 'relationType')
+                    ? ((item.text || item.word || '') + JSON.stringify(item.opts || []))
+                    : (item.q || item.text || '');
 
-                const baseTitle = baseModelNames[`sec_${cfg.key}`] || "نموذج 1 (الأساسي)";
+                const baseTitle = baseNames[`sec_${cfg.key}`] || 'نموذج 1 (الأساسي)';
+                const baseQs = cfg.baseArr
+                    .map(q => applyOverrideToQuestionObj(getStableQuestionKey(cfg.prefix, getRawKeyStr(q)), q))
+                    .filter(q => !hiddenSet.has(getStableQuestionKey(cfg.prefix, getRawKeyStr(q))));
+
                 const modelsList = [
-                    {
-                        modelNum: 1,
-                        cloudModelIndex: -1,
-                        title: baseTitle,
-                        questions: shuffleArray(baseQs)
-                    }
+                    { modelNum: 1, title: baseTitle, isBase: true, questions: baseQs }
                 ];
 
-                const cloudSecModels = (cloudData && cloudData.sectionModels && Array.isArray(cloudData.sectionModels[cfg.key]))
+                const savedModels = (cloudData.sectionModels && Array.isArray(cloudData.sectionModels[cfg.key]))
                     ? cloudData.sectionModels[cfg.key]
                     : [];
 
-                if (cloudSecModels.length > 0) {
-                    cloudSecModels.forEach((mObj, idx) => {
-                        const qs = (Array.isArray(mObj.questions) ? mObj.questions : []).map(item =>
-                            shuffleQuestionOptions(applyOverridesToQuestionItem(cfg.prefix, item))
+                if (savedModels.length > 0) {
+                    savedModels.forEach((m, idx) => {
+                        const qs = (Array.isArray(m.questions) ? m.questions : []).map(q =>
+                            applyOverrideToQuestionObj(getStableQuestionKey(cfg.prefix, getRawKeyStr(q)), q)
                         );
                         modelsList.push({
                             modelNum: idx + 2,
-                            cloudModelIndex: idx,
-                            title: mObj.title || `نموذج ${idx + 2}`,
-                            questions: shuffleArray(qs)
+                            title: m.title || `نموذج ${idx + 2}`,
+                            isBase: false,
+                            questions: qs
                         });
                     });
-                } else if (cloudData && Array.isArray(cloudData[cfg.key]) && cloudData[cfg.key].length > 0) {
-                    const legacyQs = cloudData[cfg.key].map(item =>
-                        shuffleQuestionOptions(applyOverridesToQuestionItem(cfg.prefix, item))
+                } else if (Array.isArray(cloudData[cfg.key]) && cloudData[cfg.key].length > 0) {
+                    const legacyQs = cloudData[cfg.key].map(q =>
+                        applyOverrideToQuestionObj(getStableQuestionKey(cfg.prefix, getRawKeyStr(q)), q)
                     );
                     modelsList.push({
                         modelNum: 2,
-                        cloudModelIndex: 0,
-                        title: "نموذج 2",
-                        questions: shuffleArray(legacyQs)
+                        title: 'نموذج 2',
+                        isBase: false,
+                        questions: legacyQs
                     });
                 }
 
@@ -2161,263 +2315,253 @@
                 if (activeModelIndexMap[cfg.key] === undefined || activeModelIndexMap[cfg.key] >= modelsList.length) {
                     activeModelIndexMap[cfg.key] = 0;
                 }
-            });
 
-            completionData = sectionModelsMap.completion.flatMap(m => m.questions);
-            contextData = sectionModelsMap.context.flatMap(m => m.questions);
-            readingData = sectionModelsMap.reading.flatMap(m => m.questions);
-            oddData = sectionModelsMap.odd.flatMap(m => m.questions);
-            relationTypeData = sectionModelsMap.relationType.flatMap(m => m.questions);
+                const flatAll = modelsList.flatMap(m => m.questions);
+                if (cfg.key === 'completion') completionData = flatAll;
+                else if (cfg.key === 'context') contextData = flatAll;
+                else if (cfg.key === 'reading') readingData = flatAll;
+                else if (cfg.key === 'odd') oddData = flatAll;
+                else if (cfg.key === 'relationType') relationTypeData = flatAll;
+            });
         }
 
-        // رسم شريط التنقل بين النماذج المتسلسلة + أزرار التحكم للمسؤول
-        function renderModelsSelectorBar(containerId, modelsList, activeIdx, onSelectCallbackName, sectionKeyForAdmin) {
-            const container = document.getElementById(containerId);
-            if (!container) return;
+        function randomizeAllQuestionsAndOptions() {
+            Object.keys(relationModelsMap).forEach(relId => {
+                (relationModelsMap[relId] || []).forEach(m => {
+                    m.questions = shuffleQuestionsAndOptionsList(m.questions);
+                });
+                realRelationsData[relId].questions = (relationModelsMap[relId] || []).flatMap(m => m.questions);
+            });
+            Object.keys(sectionModelsMap).forEach(secKey => {
+                (sectionModelsMap[secKey] || []).forEach(m => {
+                    m.questions = shuffleQuestionsAndOptionsList(m.questions);
+                });
+            });
+            completionData = (sectionModelsMap.completion || []).flatMap(m => m.questions);
+            contextData = (sectionModelsMap.context || []).flatMap(m => m.questions);
+            readingData = (sectionModelsMap.reading || []).flatMap(m => m.questions);
+            oddData = (sectionModelsMap.odd || []).flatMap(m => m.questions);
+            relationTypeData = (sectionModelsMap.relationType || []).flatMap(m => m.questions);
+        }
+
+        function shuffleSectionOnOpen(modalId) {
+            const modalToSec = {
+                'modal-completion': 'completion',
+                'modal-context': 'context',
+                'modal-reading': 'reading',
+                'modal-odd': 'odd',
+                'modal-relation-type': 'relationType'
+            };
+            const secKey = modalToSec[modalId];
+            if (secKey && sectionModelsMap[secKey]) {
+                const idx = activeModelIndexMap[secKey] || 0;
+                if (sectionModelsMap[secKey][idx]) {
+                    sectionModelsMap[secKey][idx].questions = shuffleQuestionsAndOptionsList(sectionModelsMap[secKey][idx].questions);
+                }
+                renderSingleSectionWithModels(secKey);
+            }
+        }
+
+        // رسم شريط النماذج المتسلسلة مع أدوات التسمية والحذف للمسؤول
+        function renderModelsSelectorBar(containerId, modelsList, activeIdx, onSelectFnName, extraArg = '') {
+            const box = document.getElementById(containerId);
+            if (!box) return;
 
             if (!Array.isArray(modelsList) || modelsList.length === 0) {
-                container.innerHTML = '';
+                box.innerHTML = '';
                 return;
             }
 
-            const totalModels = modelsList.length;
+            const safeExtra = extraArg ? `'${extraArg}', ` : '';
             const currentModel = modelsList[activeIdx] || modelsList[0];
 
-            let tabsHtml = modelsList.map((m, idx) => {
-                const isActive = idx === activeIdx;
-                const activeCls = isActive
-                    ? 'bg-blue-600 text-white border-blue-800 shadow-md scale-[1.02]'
+            const tabsHtml = modelsList.map((m, idx) => {
+                const isSelected = idx === activeIdx;
+                const activeClasses = isSelected
+                    ? 'bg-blue-600 text-white border-blue-700 shadow-md scale-[1.02]'
                     : 'bg-white hover:bg-blue-50 text-slate-800 border-slate-300';
-                const badgeCls = isActive
-                    ? 'bg-amber-300 text-slate-950'
-                    : 'bg-slate-100 text-slate-700';
-
                 return `
-                    <button type="button" onclick="playSound('click'); ${onSelectCallbackName}(${idx}, '${sectionKeyForAdmin}')"
-                        class="px-3.5 py-2 rounded-xl border-2 text-xs font-black transition flex items-center gap-2 shrink-0 ${activeCls}">
-                        <i class="fa-solid ${isActive ? 'fa-folder-open' : 'fa-folder'}"></i>
+                    <button type="button" onclick="playSound('click'); ${onSelectFnName}(${safeExtra}${idx})"
+                        class="px-3.5 py-2 rounded-xl border-2 text-xs font-black transition flex items-center gap-1.5 shrink-0 ${activeClasses}">
+                        <i class="fa-solid ${isSelected ? 'fa-folder-open text-amber-300' : 'fa-folder text-blue-600'}"></i>
                         <span>${m.title}</span>
-                        <span class="text-[10px] px-2 py-0.5 rounded-full font-black ${badgeCls}">${m.questions.length} سؤالاً</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded-full ${isSelected ? 'bg-blue-800 text-blue-100' : 'bg-slate-100 text-slate-600'}">${(m.questions || []).length}</span>
                     </button>
                 `;
             }).join('');
 
-            const isRel = sectionKeyForAdmin.startsWith('r') && sectionKeyForAdmin !== 'reading' && sectionKeyForAdmin !== 'relationType';
-            const adminTargetType = isRel ? 'relation' : sectionKeyForAdmin;
-            const adminRelIdArg = isRel ? sectionKeyForAdmin : '';
+            const secKeyForAdmin = extraArg ? 'relation' : containerId.replace('models-tabs-', '');
+            const relIdForAdmin = extraArg || '';
 
-            const adminControlsHtml = isAdminLoggedIn() ? `
-                <div class="pt-2.5 border-t border-blue-200/80 flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-[11px] font-black text-indigo-950 flex items-center gap-1">
-                        <i class="fa-solid fa-sliders text-indigo-600"></i>
-                        <span>إدارة النموذج المحدد (${currentModel.title}):</span>
-                    </span>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <button type="button" onclick="promptRenameActiveModel('${adminTargetType}', '${adminRelIdArg}', ${activeIdx})"
-                            class="bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 px-2.5 py-1 rounded-lg text-[11px] font-black transition flex items-center gap-1">
-                            <i class="fa-solid fa-pen-to-square"></i>
-                            <span>تغيير اسم النموذج</span>
+            const adminModelControls = isAdminLoggedIn() ? `
+                <div class="pt-2.5 mt-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-[11px] font-black text-slate-700">تسمية النموذج الحالي:</span>
+                        <input id="rename-model-inp-${secKeyForAdmin}-${activeIdx}" type="text" value="${currentModel.title.replace(/"/g, '&quot;')}"
+                            class="bg-white border border-slate-300 focus:border-blue-600 rounded-lg px-2.5 py-1 text-xs font-bold text-slate-900 outline-none w-44 sm:w-56">
+                        <button type="button" onclick="renameActiveModel('${secKeyForAdmin}', '${relIdForAdmin}', ${activeIdx})"
+                            class="bg-blue-600 hover:bg-blue-700 text-white font-black px-3 py-1 rounded-lg text-[11px] transition shadow-sm">
+                            حفظ الاسم ✏️
                         </button>
-                        <button type="button" onclick="focusAddQuestionsToActiveModel('${adminTargetType}', '${adminRelIdArg}', ${activeIdx})"
-                            class="bg-emerald-100 hover:bg-emerald-200 text-emerald-950 border border-emerald-400 px-2.5 py-1 rounded-lg text-[11px] font-black transition flex items-center gap-1">
-                            <i class="fa-solid fa-plus-circle"></i>
-                            <span>إضافة أسئلة لهذا النموذج</span>
-                        </button>
-                        ${activeIdx > 0 ? `
-                            <button type="button" onclick="confirmDeleteActiveModel('${adminTargetType}', '${adminRelIdArg}', ${activeIdx})"
-                                class="bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-400 px-2.5 py-1 rounded-lg text-[11px] font-black transition flex items-center gap-1">
-                                <i class="fa-solid fa-trash-can"></i>
-                                <span>حذف النموذج</span>
-                            </button>
-                        ` : ''}
                     </div>
+                    ${activeIdx > 0 ? `
+                        <button type="button" onclick="confirmDeleteActiveModel('${secKeyForAdmin}', '${relIdForAdmin}', ${activeIdx})"
+                            class="bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 font-black px-3 py-1 rounded-lg text-[11px] transition flex items-center gap-1">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>حذف هذا النموذج بالكامل</span>
+                        </button>
+                    ` : `<span class="text-[10px] text-slate-400 font-bold">النموذج الأساسي (يمكنك إعادة تسميته أو حذف أي سؤال بداخله)</span>`}
                 </div>
             ` : '';
 
-            container.innerHTML = `
-                <div class="bg-gradient-to-l from-blue-50 via-slate-50 to-amber-50/70 border-2 border-blue-300 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="bg-blue-600 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full">
-                                النماذج (${totalModels})
-                            </span>
-                            <span class="text-xs font-black text-slate-800">
-                                المعروض حالياً: <span class="text-blue-700">${currentModel.title}</span> (${currentModel.questions.length} سؤالاً)
-                            </span>
-                        </div>
-                        <span class="text-[11px] font-bold text-slate-500">اختر النموذج للتدرب على أسئلته</span>
+            box.innerHTML = `
+                <div class="bg-slate-100/90 border-2 border-slate-200 rounded-2xl p-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-layer-group text-blue-600"></i>
+                            <span>اختر النموذج التدريبي (${modelsList.length} ${modelsList.length === 1 ? 'نموذج' : 'نماذج متسلسلة'}):</span>
+                        </span>
+                        <span class="text-[11px] font-bold text-slate-500">المعروض حالياً: <strong class="text-blue-700">${currentModel.title}</strong></span>
                     </div>
                     <div class="flex items-center gap-2 overflow-x-auto pb-1">
                         ${tabsHtml}
                     </div>
-                    ${adminControlsHtml}
+                    ${adminModelControls}
                 </div>
             `;
         }
 
-        function switchSectionModel(modelIdx, sectionKey) {
-            if (!sectionModelsMap[sectionKey]) return;
-            activeModelIndexMap[sectionKey] = modelIdx;
-            const modelObj = sectionModelsMap[sectionKey][modelIdx];
-            if (modelObj) {
-                modelObj.questions = shuffleQuestionsAndOptionsList(modelObj.questions);
-            }
-            renderSingleSectionWithModels(sectionKey);
-            renderAllAdminPanels();
-        }
-
-        function switchRelationModel(modelIdx, relId) {
-            const targetRelId = relId || currentActiveRelId;
-            if (!targetRelId || !relationModelsMap[targetRelId]) return;
-            activeRelationModelIndex[targetRelId] = modelIdx;
-            const modelObj = relationModelsMap[targetRelId][modelIdx];
-            if (modelObj) {
-                modelObj.questions = shuffleQuestionsAndOptionsList(modelObj.questions);
-            }
-            renderActiveRelationQuestions();
-            renderAllAdminPanels();
-        }
-
-        function renderSingleSectionWithModels(sectionKey) {
-            const meta = {
-                completion: { tabsId: 'models-tabs-completion', listId: 'completion-questions', label: 'إكمال الجمل', prefix: 'comp' },
-                context: { tabsId: 'models-tabs-context', listId: 'context-questions', label: 'الخطأ السياقي', prefix: 'ctx' },
-                reading: { tabsId: 'models-tabs-reading', listId: 'reading-questions', label: 'استيعاب المقروء', prefix: 'read' },
-                odd: { tabsId: 'models-tabs-odd', listId: 'odd-questions', label: 'المفردة الشاذة', prefix: 'odd' },
-                relationType: { tabsId: 'models-tabs-relationType', listId: 'relation-type-questions', label: 'الارتباط اللفظي', prefix: 'rt' }
-            }[sectionKey];
-
-            if (!meta) return;
-            const models = sectionModelsMap[sectionKey] || [];
-            const activeIdx = activeModelIndexMap[sectionKey] || 0;
-            const currentModel = models[activeIdx] || { modelNum: 1, title: 'نموذج 1', questions: [] };
-
-            renderModelsSelectorBar(meta.tabsId, models, activeIdx, 'switchSectionModel', sectionKey);
-            renderQuestions(meta.listId, currentModel.questions, `${meta.label} - ${currentModel.title}`, meta.prefix, {
-                sectionKey,
-                relId: '',
-                modelIdx: activeIdx
-            });
-        }
-
-        // ==================== دوال المسؤول لإدارة النماذج ====================
-
-        async function promptRenameActiveModel(sectionKey, relId, modelIdx) {
+        async function renameActiveModel(sectionKey, relId, modelIdx) {
             if (!isAdminLoggedIn()) return;
-            const targetRel = relId || currentActiveRelId;
-            const models = (sectionKey === 'relation' && targetRel)
-                ? (relationModelsMap[targetRel] || [])
-                : (sectionModelsMap[sectionKey] || []);
-            const currentModel = models[modelIdx];
-            if (!currentModel) return;
-
-            const newTitle = prompt("أدخل الاسم الجديد للنموذج:", currentModel.title);
-            if (newTitle === null) return;
-            const trimmed = newTitle.trim();
-            if (!trimmed) return;
+            const inp = document.getElementById(`rename-model-inp-${sectionKey}-${modelIdx}`);
+            const newTitle = (inp && inp.value ? inp.value : '').trim();
+            if (!newTitle) return;
 
             if (window.cloudStorage && window.cloudStorage.renameModelInCloud) {
-                const res = await window.cloudStorage.renameModelInCloud(sectionKey, targetRel, modelIdx, trimmed);
+                const res = await window.cloudStorage.renameModelInCloud(sectionKey, relId, modelIdx, newTitle);
                 if (res && res.ok) {
                     playSound('correct');
-                    renderAllAdminPanels();
                     const ghCfg = getGitHubRepoConfig();
                     if (ghCfg.autoSave && ghCfg.token) {
                         await pushSnapshotToGitHubRepo(true);
                     }
-                } else {
-                    playSound('wrong');
-                    alert("تعذر تغيير اسم النموذج: " + (res ? res.error : ''));
                 }
             }
         }
 
-        function focusAddQuestionsToActiveModel(sectionKey, relId, modelIdx) {
-            if (!isAdminLoggedIn()) return;
-            const modeSel = document.getElementById(`matrix-target-mode-${sectionKey}`);
-            if (modeSel) {
-                modeSel.value = "append_current";
-            }
-            const ta = document.getElementById(`matrix-input-${sectionKey}`);
-            const msgBox = document.getElementById(`matrix-msg-${sectionKey}`);
-            if (ta) {
-                ta.focus();
-                ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-            if (msgBox) {
-                msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-950/90 text-emerald-200 border border-emerald-500 block";
-                msgBox.innerText = "وضع الإضافة داخل النموذج الحالي مفعل ✅ الصق مصفوفة الأسئلة في المربع واضغط زر الاعتماد.";
-            }
-            playSound('click');
-        }
-
         async function confirmDeleteActiveModel(sectionKey, relId, modelIdx) {
             if (!isAdminLoggedIn() || modelIdx <= 0) return;
-            const targetRel = relId || currentActiveRelId;
-            const models = (sectionKey === 'relation' && targetRel)
-                ? (relationModelsMap[targetRel] || [])
-                : (sectionModelsMap[sectionKey] || []);
-            const currentModel = models[modelIdx];
-            if (!currentModel) return;
-
-            const okConfirm = confirm(`هل أنت متأكد من حذف «${currentModel.title}» وجميع أسئلته (${currentModel.questions.length} سؤالاً) نهائياً؟`);
-            if (!okConfirm) return;
-
             if (window.cloudStorage && window.cloudStorage.deleteModelFromCloud) {
-                const res = await window.cloudStorage.deleteModelFromCloud(sectionKey, targetRel, modelIdx);
+                const res = await window.cloudStorage.deleteModelFromCloud(sectionKey, relId, modelIdx);
                 if (res && res.ok) {
-                    if (sectionKey === 'relation' && targetRel) {
-                        activeRelationModelIndex[targetRel] = 0;
-                        renderActiveRelationQuestions();
-                    } else {
-                        activeModelIndexMap[sectionKey] = 0;
-                        renderSingleSectionWithModels(sectionKey);
-                    }
-                    renderAllAdminPanels();
                     playSound('correct');
+                    if (sectionKey === 'relation' && relId) {
+                        activeRelationModelIndex[relId] = Math.max(0, modelIdx - 1);
+                    } else {
+                        activeModelIndexMap[sectionKey] = Math.max(0, modelIdx - 1);
+                    }
                     const ghCfg = getGitHubRepoConfig();
                     if (ghCfg.autoSave && ghCfg.token) {
                         await pushSnapshotToGitHubRepo(true);
                     }
-                } else {
-                    playSound('wrong');
-                    alert("تعذر حذف النموذج: " + (res ? res.error : ''));
                 }
             }
         }
 
         async function confirmDeleteSingleQuestion(qKey, sectionKey, relId, modelIdx, questionItem) {
             if (!isAdminLoggedIn()) return;
-            const qPreview = (questionItem.q || questionItem.text || questionItem.word || '').slice(0, 80);
-            const okConfirm = confirm(`هل تريد حذف هذا السؤال من النموذج نهائياً؟\n\n«${qPreview}»`);
-            if (!okConfirm) return;
-
             if (window.cloudStorage && window.cloudStorage.deleteQuestionFromModelInCloud) {
-                const res = await window.cloudStorage.deleteQuestionFromModelInCloud(
-                    sectionKey,
-                    relId || currentActiveRelId,
-                    modelIdx,
-                    qKey,
-                    questionItem
-                );
+                const res = await window.cloudStorage.deleteQuestionFromModelInCloud(sectionKey, relId, modelIdx, qKey, questionItem);
                 if (res && res.ok) {
                     playSound('correct');
                     const ghCfg = getGitHubRepoConfig();
                     if (ghCfg.autoSave && ghCfg.token) {
                         await pushSnapshotToGitHubRepo(true);
                     }
-                } else {
-                    playSound('wrong');
-                    alert("تعذر حذف السؤال: " + (res ? res.error : ''));
                 }
             }
         }
 
+        function switchSectionModel(sectionKey, modelIdx) {
+            if (!sectionModelsMap[sectionKey]) return;
+            activeModelIndexMap[sectionKey] = modelIdx;
+            if (sectionModelsMap[sectionKey][modelIdx]) {
+                sectionModelsMap[sectionKey][modelIdx].questions = shuffleQuestionsAndOptionsList(sectionModelsMap[sectionKey][modelIdx].questions);
+            }
+            renderSingleSectionWithModels(sectionKey);
+            renderAllAdminPanels();
+        }
+
+        function switchRelationModel(relId, modelIdx) {
+            if (!relationModelsMap[relId]) return;
+            activeRelationModelIndex[relId] = modelIdx;
+            if (relationModelsMap[relId][modelIdx]) {
+                relationModelsMap[relId][modelIdx].questions = shuffleQuestionsAndOptionsList(relationModelsMap[relId][modelIdx].questions);
+            }
+            renderActiveRelationQuestions();
+            renderAllAdminPanels();
+        }
+
+        function renderSingleSectionWithModels(sectionKey) {
+            const cfgMap = {
+                completion: { tabsId: 'models-tabs-completion', listId: 'completion-questions', label: 'إكمال الجمل', prefix: 'comp' },
+                context: { tabsId: 'models-tabs-context', listId: 'context-questions', label: 'الخطأ السياقي', prefix: 'ctx' },
+                reading: { tabsId: 'models-tabs-reading', listId: 'reading-questions', label: 'استيعاب المقروء', prefix: 'read' },
+                odd: { tabsId: 'models-tabs-odd', listId: 'odd-questions', label: 'المفردة الشاذة', prefix: 'odd' },
+                relationType: { tabsId: 'models-tabs-relationType', listId: 'relation-type-questions', label: 'الارتباط اللفظي', prefix: 'rt' }
+            };
+            const cfg = cfgMap[sectionKey];
+            if (!cfg) return;
+
+            const modelsList = sectionModelsMap[sectionKey] || [];
+            const activeIdx = activeModelIndexMap[sectionKey] || 0;
+            const currentModel = modelsList[activeIdx] || { title: 'نموذج 1', questions: [] };
+
+            renderModelsSelectorBar(cfg.tabsId, modelsList, activeIdx, 'switchSectionModel', sectionKey);
+            renderQuestions(cfg.listId, currentModel.questions, `${cfg.label} (${currentModel.title})`, cfg.prefix, {
+                sectionKey,
+                relId: null,
+                modelIdx: activeIdx
+            });
+        }
+
+        function recalculateTotalQuestions() {
+            let sum = 0;
+            Object.values(realRelationsData).forEach(rel => { sum += (rel.questions || []).length; });
+            sum += completionData.length + contextData.length + readingData.length + oddData.length + relationTypeData.length;
+            totalQuestions = sum;
+            updateScoreDisplay();
+            updateSectionBadges();
+        }
+
+        function updateSectionBadges() {
+            const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
+            const formatSecBadge = (secKey, qLen) => {
+                const mCount = (sectionModelsMap[secKey] || []).length;
+                return mCount > 1 ? `${mCount} نماذج (${qLen} سؤالاً)` : `${qLen} سؤالاً معتمداً`;
+            };
+            let relQTotal = 0;
+            Object.values(realRelationsData).forEach(r => { relQTotal += (r.questions || []).length; });
+            setTxt('badge-count-analogy', `30 علاقة (${relQTotal} سؤالاً)`);
+            setTxt('badge-count-completion', formatSecBadge('completion', completionData.length));
+            setTxt('badge-count-context', formatSecBadge('context', contextData.length));
+            setTxt('badge-count-reading', formatSecBadge('reading', readingData.length));
+            setTxt('badge-count-odd', formatSecBadge('odd', oddData.length));
+            setTxt('badge-count-rt', formatSecBadge('relationType', relationTypeData.length));
+        }
+
+        function updateScoreDisplay() {
+            const scoreEl = document.getElementById('score');
+            if (scoreEl) scoreEl.innerText = `${currentScore} / ${totalQuestions}`;
+        }
+
         function recordMistake(mistakeObj) {
+            if (!mistakeObj || !mistakeObj.key) return;
             if (!mistakesMap.has(mistakeObj.key)) {
                 mistakesMap.set(mistakeObj.key, {
                     ...mistakeObj,
-                    resolved: false
+                    resolved: false,
+                    timestamp: Date.now()
                 });
             } else {
                 const existing = mistakesMap.get(mistakeObj.key);
@@ -2430,198 +2574,7 @@
             }
         }
 
-        function randomizeAllQuestionsAndOptions() {
-            Object.keys(relationModelsMap).forEach(rKey => {
-                if (Array.isArray(relationModelsMap[rKey])) {
-                    relationModelsMap[rKey].forEach(m => {
-                        m.questions = shuffleQuestionsAndOptionsList(m.questions);
-                    });
-                    realRelationsData[rKey].questions = relationModelsMap[rKey].flatMap(m => m.questions);
-                }
-            });
-
-            Object.keys(sectionModelsMap).forEach(sKey => {
-                if (Array.isArray(sectionModelsMap[sKey])) {
-                    sectionModelsMap[sKey].forEach(m => {
-                        m.questions = shuffleQuestionsAndOptionsList(m.questions);
-                    });
-                }
-            });
-
-            completionData = (sectionModelsMap.completion || []).flatMap(m => m.questions);
-            contextData = (sectionModelsMap.context || []).flatMap(m => m.questions);
-            readingData = (sectionModelsMap.reading || []).flatMap(m => m.questions);
-            oddData = (sectionModelsMap.odd || []).flatMap(m => m.questions);
-            relationTypeData = (sectionModelsMap.relationType || []).flatMap(m => m.questions);
-        }
-
-        function shuffleSectionOnOpen(modalId) {
-            if (modalId === 'modal-analogy') {
-                Object.keys(relationModelsMap).forEach(rKey => {
-                    if (Array.isArray(relationModelsMap[rKey])) {
-                        relationModelsMap[rKey].forEach(m => {
-                            m.questions = shuffleQuestionsAndOptionsList(m.questions);
-                        });
-                        realRelationsData[rKey].questions = relationModelsMap[rKey].flatMap(m => m.questions);
-                    }
-                });
-                buildRelationsCards();
-            } else if (modalId === 'modal-completion') {
-                renderSingleSectionWithModels('completion');
-            } else if (modalId === 'modal-context') {
-                renderSingleSectionWithModels('context');
-            } else if (modalId === 'modal-reading') {
-                renderSingleSectionWithModels('reading');
-            } else if (modalId === 'modal-odd') {
-                renderSingleSectionWithModels('odd');
-            } else if (modalId === 'modal-relation-type') {
-                renderSingleSectionWithModels('relationType');
-            }
-        }
-
-        function recalculateTotalQuestions() {
-            let relTotal = 0;
-            Object.keys(realRelationsData).forEach(k => {
-                relTotal += (realRelationsData[k].questions || []).length;
-            });
-            totalQuestions = relTotal + completionData.length + contextData.length + readingData.length + oddData.length + relationTypeData.length;
-            updateScoreDisplay();
-
-            const bAnalogy = document.getElementById('badge-count-analogy');
-            if (bAnalogy) bAnalogy.innerText = `${Object.keys(realRelationsData).length} علاقة (${relTotal} سؤالاً)`;
-
-            const formatSecBadge = (secKey, totalCount) => {
-                const mCount = (sectionModelsMap[secKey] || []).length || 1;
-                return mCount > 1 ? `${mCount} نماذج (${totalCount} سؤالاً)` : `${totalCount} سؤالاً معتمداً`;
-            };
-
-            const bComp = document.getElementById('badge-count-completion');
-            if (bComp) bComp.innerText = formatSecBadge('completion', completionData.length);
-            const bCtx = document.getElementById('badge-count-context');
-            if (bCtx) bCtx.innerText = formatSecBadge('context', contextData.length);
-            const bRead = document.getElementById('badge-count-reading');
-            if (bRead) bRead.innerText = formatSecBadge('reading', readingData.length);
-            const bOdd = document.getElementById('badge-count-odd');
-            if (bOdd) bOdd.innerText = formatSecBadge('odd', oddData.length);
-            const bRt = document.getElementById('badge-count-rt');
-            if (bRt) bRt.innerText = formatSecBadge('relationType', relationTypeData.length);
-        }
-
-        function updateScoreDisplay() {
-            const scoreEl = document.getElementById('score');
-            if (scoreEl) scoreEl.innerText = `${currentScore} / ${totalQuestions}`;
-        }
-
-        function getStudentDailyStorageKey() {
-            const emailKey = (currentStudentSession && currentStudentSession.email)
-                ? currentStudentSession.email.trim().toLowerCase()
-                : 'guest';
-            return `kashkool_daily_state_v1_${emailKey}`;
-        }
-
-        // ==================== مساعدات التاريخ والتوزيع التسلسلي لأيام الأسبوع ====================
-        const ARABIC_WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-
-        function toLocalDateIsoKey(dateObj) {
-            const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${y}-${m}-${day}`;
-        }
-
-        function formatArabicDayAndDate(dateObj) {
-            const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
-            const dayName = ARABIC_WEEKDAYS[d.getDay()];
-            const formattedNum = d.toLocaleDateString('ar-SA', { year: 'numeric', month: '2-digit', day: '2-digit' });
-            return {
-                dayName,
-                dateKey: toLocalDateIsoKey(d),
-                formattedNum,
-                fullLabel: `${dayName} (${formattedNum})`
-            };
-        }
-
-        function getNextMidnightTimestamp(fromMs = Date.now()) {
-            const d = new Date(fromMs);
-            return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 0, 0, 0).getTime();
-        }
-
-        function formatRemainingDuration(ms) {
-            const safeMs = Math.max(0, Number(ms) || 0);
-            const hours = Math.floor(safeMs / 3600000);
-            const mins = Math.floor((safeMs % 3600000) / 60000);
-            const secs = Math.floor((safeMs % 60000) / 1000);
-            return `${String(hours).padStart(2, '0')}س : ${String(mins).padStart(2, '0')}د : ${String(secs).padStart(2, '0')}ث`;
-        }
-
-        // تحويل مصفوفة أسئلة خام (سواء كانت مصفوفة واحدة أو مصفوفة مصفوفات لأيام الأسبوع) إلى قائمة أسئلة منظمة
-        function normalizeSingleDailyQuestionList(rawList) {
-            if (!Array.isArray(rawList)) return [];
-            const out = [];
-            rawList.forEach(item => {
-                if (!item || typeof item !== 'object') return;
-                if (!Array.isArray(item.opts) || item.opts.length !== 4) return;
-                const ansNum = typeof item.ans === 'number' ? item.ans : parseInt(item.ans, 10);
-                if (isNaN(ansNum) || ansNum < 0 || ansNum > 3) return;
-                const qText = item.qText || item.q || item.text || (item.word ? `الكلمة الرئيسية: [${item.word}]` : '');
-                if (!String(qText || '').trim()) return;
-                out.push({
-                    section: String(item.section || 'تحدي اليوم').trim(),
-                    qText: String(qText).trim(),
-                    opts: item.opts.map(String),
-                    ans: ansNum,
-                    exp: String(item.exp || 'إجابة معتمدة.').trim()
-                });
-            });
-            return out;
-        }
-
-        // تحليل نص الإدخال للمسؤول: يدعم لصق مصفوفة يوم واحد [...] أو عدة مصفوفات [[...],[...]] أو مصفوفات متتالية مفصولة
-        function parseDailyChallengeMatricesInput(rawText) {
-            const trimmed = String(rawText || '').trim();
-            if (!trimmed) throw new Error("يرجى لصق مصفوفة أو عدة مصفوفات أسئلة أولاً.");
-
-            let cleaned = trimmed
-                .replace(/^\s*(const|let|var)\s+[\w\u0600-\u06FF]+\s*=\s*/i, '')
-                .replace(/;\s*$/, '')
-                .trim();
-
-            // إذا لصق المسؤول عدة مصفوفات متجاورة مثل [ {...} ] , [ {...} ] أو [ {...} ] [ {...} ]
-            if (!cleaned.startsWith('[[')) {
-                const candidateWrapped = `[${cleaned.replace(/\]\s*,?\s*\[/g, '],[')}]`;
-                try {
-                    const testWrapped = JSON.parse(candidateWrapped);
-                    if (Array.isArray(testWrapped) && testWrapped.length > 1 && Array.isArray(testWrapped[0])) {
-                        cleaned = candidateWrapped;
-                    }
-                } catch (e) {}
-            }
-
-            const parsed = JSON.parse(cleaned);
-            if (!Array.isArray(parsed) || parsed.length === 0) {
-                throw new Error("يجب أن تكون البيانات مصفوفة JSON صالحة.");
-            }
-
-            const batches = [];
-            if (Array.isArray(parsed[0])) {
-                parsed.forEach((subArr, idx) => {
-                    const normalized = normalizeSingleDailyQuestionList(subArr);
-                    if (normalized.length === 0) {
-                        throw new Error(`المصفوفة رقم (${idx + 1}) لا تحتوي على أسئلة صالحة (تأكد من opts من 4 خيارات و ans من 0 إلى 3).`);
-                    }
-                    batches.push(normalized);
-                });
-            } else {
-                const normalized = normalizeSingleDailyQuestionList(parsed);
-                if (normalized.length === 0) {
-                    throw new Error("لم يتم العثور على أسئلة صالحة في المصفوفة.");
-                }
-                batches.push(normalized);
-            }
-
-            return batches;
-        }
+        // ==================== نظام تحدي اليوم التفاعلي (إخفاء تام للمستقبل عن الطالب) ====================
 
         // الحصول على مصفوفات الأيام المجدولة مع ضمان وجود اليوم والتاريخ التسلسلي لكل مصفوفة
         function getScheduledDailyChallengeEntries() {
@@ -2630,7 +2583,6 @@
             baseDate.setHours(0, 0, 0, 0);
 
             return list.map((entry, idx) => {
-                // إذا كان للمصفوفة تاريخ مخزن مسبقاً نحافظ على تسلسله أو نربطه بموضعه في الجدول
                 let targetDate;
                 if (entry && entry.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(entry.dateKey)) {
                     const [yy, mm, dd] = entry.dateKey.split('-').map(Number);
@@ -2647,19 +2599,21 @@
                     dayName: info.dayName,
                     formattedNum: info.formattedNum,
                     label: `${info.dayName} • ${info.formattedNum}`,
+                    published: entry && entry.published !== false,
                     questions: qs
                 };
             });
         }
 
-        // إيجاد مصفوفة اليوم الحالي (أو أحدث مصفوفة حان تاريخها ولم تُحل بعد، أو أقرب مصفوفة قادمة)
+        // إيجاد مصفوفة اليوم الحالي أو السابقة غير المنجزة (مع عدم كشف أي بيانات مستقبلية أو غير منشورة للطالب)
         function resolveTodayDailyChallengeEntry() {
             const entries = getScheduledDailyChallengeEntries();
+            const publishedEntries = entries.filter(e => e.published !== false);
             const todayKey = toLocalDateIsoKey(new Date());
             const state = getStudentDailyState();
             const solvedKeys = new Set(state.completedDateKeys || []);
 
-            const exactToday = entries.find(e => e.dateKey === todayKey);
+            const exactToday = publishedEntries.find(e => e.dateKey === todayKey);
             if (exactToday) {
                 return {
                     status: 'available',
@@ -2669,7 +2623,7 @@
                 };
             }
 
-            const pastUnfinished = entries.filter(e => e.dateKey < todayKey && !solvedKeys.has(e.dateKey));
+            const pastUnfinished = publishedEntries.filter(e => e.dateKey < todayKey && !solvedKeys.has(e.dateKey));
             if (pastUnfinished.length > 0) {
                 return {
                     status: 'available',
@@ -2679,7 +2633,7 @@
                 };
             }
 
-            const futureEntries = entries.filter(e => e.dateKey > todayKey);
+            const futureEntries = publishedEntries.filter(e => e.dateKey > todayKey);
             if (futureEntries.length > 0) {
                 return {
                     status: 'waiting_future',
@@ -2690,265 +2644,309 @@
             }
 
             return {
-                status: entries.length > 0 ? 'all_past_completed' : 'no_matrices',
+                status: publishedEntries.length > 0 ? 'all_past_completed' : 'no_matrices',
                 allEntries: entries,
                 alreadySolvedToday: false
             };
         }
-
-        function getStudentDailyState() {
-            try {
-                const raw = localStorage.getItem(getStudentDailyStorageKey());
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    return {
-                        completedDays: Array.isArray(parsed.completedDays) ? parsed.completedDays : [],
-                        completedDateKeys: Array.isArray(parsed.completedDateKeys) ? parsed.completedDateKeys : [],
-                        lastCompletedDateKey: parsed.lastCompletedDateKey || '',
-                        lastCompletedTimestamp: Number(parsed.lastCompletedTimestamp) || 0
-                    };
-                }
-            } catch (e) {}
-            return { completedDays: [], completedDateKeys: [], lastCompletedDateKey: '', lastCompletedTimestamp: 0 };
-        }
-
-        function saveStudentDailyState(state) {
-            try {
-                localStorage.setItem(getStudentDailyStorageKey(), JSON.stringify(state));
-            } catch (e) {}
-        }
-
-        function updateDailyChallengeBannerStatus() {
-            const chip = document.getElementById('daily-challenge-status-chip');
-            const sub = document.getElementById('daily-challenge-banner-sub');
-            if (!chip || !sub) return;
-
-            const todayInfo = formatArabicDayAndDate(new Date());
-            const resolution = resolveTodayDailyChallengeEntry();
-            const state = getStudentDailyState();
-
-            if (isAdminLoggedIn()) {
-                chip.className = "text-[10px] bg-indigo-600 text-white px-2.5 py-0.5 rounded-full";
-                chip.innerText = `جدولة الأسبوع (${resolution.allEntries.length}) 📅`;
-                sub.innerText = `اليوم: ${todayInfo.fullLabel} • أضف مصفوفات الأسبوع مرة واحدة لتتوزع تلقائياً على الأيام والتواريخ.`;
-                return;
-            }
-
-            if (resolution.status === 'available' && !resolution.alreadySolvedToday) {
-                chip.className = "text-[10px] bg-emerald-600 text-white px-2.5 py-0.5 rounded-full";
-                chip.innerText = `متاح (${resolution.entry.dayName}) 🔥`;
-                sub.innerText = `مصفوفة تحدي ${resolution.entry.label} جاهزة للحل الآن (${resolution.entry.questions.length} سؤالاً).`;
-            } else if (resolution.status === 'available' && resolution.alreadySolvedToday) {
-                const remMs = getNextMidnightTimestamp(Date.now()) - Date.now();
-                chip.className = "text-[10px] bg-amber-600 text-white px-2.5 py-0.5 rounded-full";
-                chip.innerText = `أُنجز • غداً ${formatRemainingDuration(remMs).split(' : ')[0]}س ⏳`;
-                sub.innerText = `أتممت تحدي ${resolution.entry.label}! مصفوفة الغد ستُفتح تلقائياً عند منتصف الليل.`;
-            } else if (resolution.status === 'waiting_future') {
-                const [yy, mm, dd] = resolution.nextEntry.dateKey.split('-').map(Number);
-                const targetMidnight = new Date(yy, mm - 1, dd, 0, 0, 0, 0).getTime();
-                const remMs = Math.max(0, targetMidnight - Date.now());
-                chip.className = "text-[10px] bg-amber-600 text-white px-2.5 py-0.5 rounded-full";
-                chip.innerText = `يُفتح ${resolution.nextEntry.dayName} ⏳`;
-                sub.innerText = `المصفوفة القادمة (${resolution.nextEntry.label}) محجوبة حتى موعدها • المتبقي: ${formatRemainingDuration(remMs)}.`;
-            } else {
-                chip.className = "text-[10px] bg-slate-600 text-white px-2.5 py-0.5 rounded-full";
-                chip.innerText = `${todayInfo.dayName} 📅`;
-                sub.innerText = `أنجزت (${state.completedDays.length}) تحديات حتى الآن • بانتظار إضافة مصفوفة جديدة من الأستاذ.`;
-            }
-        }
-
-        function generateDailyChallengeQuestionsPool(dayIndex = 0) {
-            const entries = getScheduledDailyChallengeEntries();
-            if (entries[dayIndex] && Array.isArray(entries[dayIndex].questions) && entries[dayIndex].questions.length > 0) {
-                return entries[dayIndex].questions.map(q => shuffleQuestionOptions(q));
-            }
-
-            const allPool = [];
-            Object.keys(realRelationsData).forEach(rKey => {
-                const rel = realRelationsData[rKey];
-                (rel.questions || []).forEach(q => {
-                    allPool.push({
-                        section: `التناظر (${rel.name})`,
-                        qText: q.q,
-                        opts: [...q.opts],
-                        ans: q.ans,
-                        exp: q.exp || ''
-                    });
-                });
-            });
-            completionData.forEach(item => allPool.push({ section: 'إكمال الجمل', qText: item.text, opts: [...item.opts], ans: item.ans, exp: item.exp || '' }));
-            contextData.forEach(item => allPool.push({ section: 'الخطأ السياقي', qText: item.text, opts: [...item.opts], ans: item.ans, exp: item.exp || '' }));
-            readingData.forEach(item => allPool.push({ section: 'استيعاب المقروء', qText: item.text, opts: [...item.opts], ans: item.ans, exp: item.exp || '' }));
-            oddData.forEach(item => allPool.push({ section: 'المفردة الشاذة', qText: item.text, opts: [...item.opts], ans: item.ans, exp: item.exp || '' }));
-            relationTypeData.forEach(item => allPool.push({ section: 'الارتباط اللفظي', qText: `الكلمة الرئيسية: [${item.word}]`, opts: [...item.opts], ans: item.ans, exp: item.exp || '' }));
-
-            return shuffleArray(allPool).slice(0, 25).map(q => shuffleQuestionOptions(q));
-        }
-
-        function openDailyChallengeModal() {
-            renderDailyChallengeModalContent();
-            openModal('modal-daily-challenge');
-        }
-
-        // رسم جدول أيام الأسبوع والتواريخ الموزعة (مع إخفاء محتوى الأيام المستقبلية عن الطالب)
+        // رسم جدول الأيام: للطالب تُحذف وتُخفى تماماً أي تحديات مستقبلية (isFuture) أو غير منشورة
         function renderWeekScheduleCards(resolution) {
+            const sectionEl = document.getElementById('dc-week-schedule-section');
+            const titleEl = document.getElementById('dc-schedule-section-title');
             const todayPill = document.getElementById('dc-today-date-pill');
             const listBox = document.getElementById('dc-week-schedule-list');
             const todayInfo = formatArabicDayAndDate(new Date());
             if (todayPill) todayPill.innerText = `اليوم: ${todayInfo.fullLabel}`;
             if (!listBox) return;
 
-            const entries = resolution.allEntries || [];
+            if (titleEl) {
+                titleEl.innerHTML = isAdminLoggedIn()
+                    ? `<i class="fa-solid fa-calendar-days text-blue-600"></i><span>نماذج تحدي اليوم المجدولة (اختر أي نموذج لفتحه وتعديله أو حذفه أو نشره للطلاب)</span>`
+                    : `<i class="fa-solid fa-calendar-check text-blue-600"></i><span>التحديات المتاحة والسابقة المنجزة</span>`;
+            }
+
+            const allEntries = resolution.allEntries || [];
+            // تصفية صارمة: للطالب تُعرض فقط النماذج المنشورة التي حل تاريخها أو سابقة
+            const visibleEntries = isAdminLoggedIn()
+                ? allEntries
+                : allEntries.filter(entry => entry.published !== false && entry.dateKey <= todayInfo.dateKey);
+
             const state = getStudentDailyState();
             const solvedKeys = new Set(state.completedDateKeys || []);
 
-            if (entries.length === 0) {
+            if (visibleEntries.length === 0) {
+                if (!isAdminLoggedIn() && sectionEl) {
+                    sectionEl.classList.add('hidden');
+                    return;
+                }
+                if (sectionEl) sectionEl.classList.remove('hidden');
                 listBox.innerHTML = `
                     <div class="col-span-full bg-white border border-dashed border-slate-300 rounded-xl p-4 text-center text-xs font-bold text-slate-500">
-                        لا توجد مصفوفات أسبوعية مجدولة في السحابة حتى الآن. يمكن للمسؤول إضافة مصفوفة واحدة أو عدة مصفوفات أسبوعية دفعة واحدة من اللوحة أعلاه.
+                        لا توجد نماذج مجدولة في تحدي اليوم حالياً. أضف مصفوفة واحدة أو عدة مصفوفات من اللوحة أعلاه لبدء التعديل والنشر.
                     </div>
                 `;
                 return;
             }
 
-            listBox.innerHTML = entries.map((entry, idx) => {
+            if (sectionEl) sectionEl.classList.remove('hidden');
+
+            listBox.innerHTML = visibleEntries.map((entry) => {
                 const isToday = entry.dateKey === todayInfo.dateKey;
                 const isPast = entry.dateKey < todayInfo.dateKey;
                 const isFuture = entry.dateKey > todayInfo.dateKey;
                 const isSolved = solvedKeys.has(entry.dateKey);
-
-                // الطالب لا يرى تفاصيل مصفوفات المستقبل ولا يستطيع فتحها قبل تاريخها
-                if (isFuture && !isAdminLoggedIn()) {
-                    return `
-                        <div class="bg-slate-100 border-2 border-slate-300 rounded-xl p-3 space-y-1.5 opacity-85">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-black text-slate-700">${entry.dayName} • ${entry.formattedNum}</span>
-                                <span class="bg-slate-300 text-slate-800 text-[10px] font-black px-2 py-0.5 rounded-full">مغلق حتى موعده 🔒</span>
-                            </div>
-                            <p class="text-[11px] font-bold text-slate-500">سيُفتح هذا التحدي تلقائياً عند حلول تاريخ ${entry.formattedNum}.</p>
-                        </div>
-                    `;
-                }
+                const isAdminSelected = isAdminLoggedIn() && adminSelectedDailySlotIndex === entry.slotIndex;
+                const isPublished = entry.published !== false;
 
                 let badgeHtml = `<span class="bg-blue-100 text-blue-900 text-[10px] font-black px-2 py-0.5 rounded-full">مجدول</span>`;
                 let cardBorder = "bg-white border-slate-200";
-                if (isToday && !isSolved) {
-                    badgeHtml = `<span class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">متاح اليوم 🔥</span>`;
+                if (isAdminSelected) {
+                    badgeHtml = `<span class="bg-indigo-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">مفتوح للتعديل ✏️</span>`;
+                    cardBorder = "bg-indigo-50 border-indigo-600 shadow-md";
+                } else if (!isPublished && isAdminLoggedIn()) {
+                    badgeHtml = `<span class="bg-amber-200 text-amber-950 text-[10px] font-black px-2 py-0.5 rounded-full">مسودة (غير منشور) 📝</span>`;
+                    cardBorder = "bg-amber-50/70 border-amber-400";
+                } else if (isToday && !isSolved) {
+                    badgeHtml = `<span class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">منشور ومتاح اليوم 🔥</span>`;
                     cardBorder = "bg-emerald-50/70 border-emerald-400";
                 } else if (isSolved) {
                     badgeHtml = `<span class="bg-blue-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">مكتمل ✓</span>`;
                     cardBorder = "bg-blue-50/60 border-blue-300";
                 } else if (isPast && !isSolved) {
-                    badgeHtml = `<span class="bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">فائت / متاح</span>`;
+                    badgeHtml = `<span class="bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">منشور ومتاح</span>`;
                     cardBorder = "bg-amber-50/60 border-amber-300";
                 } else if (isFuture && isAdminLoggedIn()) {
-                    badgeHtml = `<span class="bg-indigo-100 text-indigo-900 text-[10px] font-black px-2 py-0.5 rounded-full">قادم (مخفي عن الطالب) 👁️</span>`;
-                    cardBorder = "bg-indigo-50/50 border-indigo-300";
+                    badgeHtml = `<span class="bg-purple-100 text-purple-900 text-[10px] font-black px-2 py-0.5 rounded-full">مجدول مستقبلي 🗓️</span>`;
+                    cardBorder = "bg-purple-50/50 border-purple-300";
                 }
 
-                const adminDeleteBtn = isAdminLoggedIn()
-                    ? `<button type="button" onclick="deleteScheduledDailyDay(${idx})" class="text-[10px] bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 px-2 py-0.5 rounded-lg font-black">حذف المصفوفة</button>`
-                    : '';
+                const adminControlsHtml = isAdminLoggedIn() ? `
+                    <div class="flex flex-wrap items-center gap-1 pt-2 mt-1.5 border-t border-slate-200">
+                        <button type="button" onclick="selectDailyDayForAdmin(${entry.slotIndex})" class="text-[10px] bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-lg font-black transition flex items-center gap-1">
+                            <i class="fa-solid fa-folder-open"></i><span>فتح وتعديل</span>
+                        </button>
+                        <button type="button" onclick="publishDailyChallengeSlotToStudents(${entry.slotIndex}, ${!isPublished})" class="text-[10px] ${isPublished ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-950 border border-emerald-400' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} px-2 py-1 rounded-lg font-black transition">
+                            ${isPublished ? 'منشور للطلاب ✓' : 'نشر للطلاب 🚀'}
+                        </button>
+                        <button type="button" onclick="deleteScheduledDailyDay(${entry.slotIndex})" class="text-[10px] bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 px-2 py-1 rounded-lg font-black transition">حذف 🗑️</button>
+                    </div>
+                ` : '';
 
                 return `
-                    <div class="${cardBorder} border-2 rounded-xl p-3 space-y-1.5">
+                    <div class="${cardBorder} border-2 rounded-xl p-3 space-y-1 transition">
                         <div class="flex items-center justify-between gap-1">
-                            <span class="text-xs font-black text-slate-900">${entry.dayName} • ${entry.formattedNum}</span>
+                            <span class="text-xs font-black text-slate-900">نموذج ${entry.dayNumber} • ${entry.dayName} (${entry.formattedNum})</span>
                             ${badgeHtml}
                         </div>
-                        <div class="flex items-center justify-between text-[11px] font-bold text-slate-600 pt-0.5">
-                            <span>${entry.questions.length} سؤالاً</span>
-                            ${adminDeleteBtn}
+                        <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+                            <span>عدد الأسئلة: ${entry.questions.length} سؤالاً</span>
                         </div>
+                        ${adminControlsHtml}
                     </div>
                 `;
             }).join('');
         }
 
-        // إضافة مصفوفة واحدة أو عدة مصفوفات دفعة واحدة وتوزيعها تسلسلياً على الأيام والتواريخ
+        function selectDailyDayForAdmin(slotIndex) {
+            if (!isAdminLoggedIn()) return;
+            adminSelectedDailySlotIndex = slotIndex;
+            playSound('click');
+            renderDailyChallengeModalContent();
+            const quizArea = document.getElementById('dc-quiz-area');
+            if (quizArea) {
+                quizArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
         async function submitDailyChallengeMatrices() {
             if (!isAdminLoggedIn()) return;
             const ta = document.getElementById('admin-dc-matrices-input');
             const msgBox = document.getElementById('admin-dc-status-msg');
             if (!ta || !msgBox) return;
 
-            const raw = ta.value.trim();
             let batches;
             try {
-                batches = parseDailyChallengeMatricesInput(raw);
+                batches = parseDailyChallengeMatricesInput(ta.value);
             } catch (err) {
                 playSound('wrong');
                 msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-rose-950/90 text-rose-200 border border-rose-500 block";
-                msgBox.innerText = `خطأ في المصفوفة: ${err.message}`;
+                msgBox.innerText = err.message;
                 return;
             }
 
-            const existing = Array.isArray(dailyChallengeDays) ? [...dailyChallengeDays] : [];
-            const baseDate = new Date();
-            baseDate.setHours(0, 0, 0, 0);
+            const existingList = Array.isArray(dailyChallengeDays) ? JSON.parse(JSON.stringify(dailyChallengeDays)) : [];
+            let nextStartDate = new Date();
+            nextStartDate.setHours(0, 0, 0, 0);
 
-            // نبدأ التوزيع من تاريخ آخر مصفوفة مضافة + يوم، أو من اليوم إذا لم توجد مصفوفات سابقة
-            let nextStartDate = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), 0, 0, 0, 0);
-            if (existing.length > 0) {
-                const lastEntry = existing[existing.length - 1];
+            if (existingList.length > 0) {
+                const lastEntry = existingList[existingList.length - 1];
                 if (lastEntry && lastEntry.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(lastEntry.dateKey)) {
                     const [yy, mm, dd] = lastEntry.dateKey.split('-').map(Number);
-                    nextStartDate = new Date(yy, mm - 1, dd + 1, 0, 0, 0, 0);
-                } else {
-                    nextStartDate = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + existing.length, 0, 0, 0, 0);
+                    const lastDt = new Date(yy, mm - 1, dd, 0, 0, 0, 0);
+                    const tomorrowDt = new Date(nextStartDate.getFullYear(), nextStartDate.getMonth(), nextStartDate.getDate() + 1, 0, 0, 0, 0);
+                    nextStartDate = lastDt >= nextStartDate
+                        ? new Date(lastDt.getFullYear(), lastDt.getMonth(), lastDt.getDate() + 1, 0, 0, 0, 0)
+                        : tomorrowDt;
                 }
             }
 
-            const addedLabels = [];
-            batches.forEach((qsBatch, offset) => {
-                const slotDate = new Date(nextStartDate.getFullYear(), nextStartDate.getMonth(), nextStartDate.getDate() + offset, 0, 0, 0, 0);
-                const info = formatArabicDayAndDate(slotDate);
-                existing.push({
-                    dayNumber: existing.length + 1,
+            const firstNewSlotIndex = existingList.length;
+            batches.forEach((qs, bIdx) => {
+                const slotDt = new Date(nextStartDate.getFullYear(), nextStartDate.getMonth(), nextStartDate.getDate() + bIdx, 0, 0, 0, 0);
+                const info = formatArabicDayAndDate(slotDt);
+                existingList.push({
                     dateKey: info.dateKey,
                     dayName: info.dayName,
-                    label: `${info.dayName} • ${info.formattedNum}`,
-                    questions: qsBatch,
+                    published: false,
+                    questions: qs,
                     createdAt: Date.now()
                 });
-                addedLabels.push(`${info.dayName} (${info.formattedNum})`);
             });
 
-            dailyChallengeDays = existing;
-            msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-blue-950/90 text-blue-200 border border-blue-500 block";
-            msgBox.innerText = `جاري توزيع (${batches.length}) مصفوفة وتسميتها وحفظها في السحابة...`;
+            dailyChallengeDays = existingList;
+            adminSelectedDailySlotIndex = firstNewSlotIndex;
 
             if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
-                const res = await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
-                if (res && !res.ok) {
-                    playSound('wrong');
-                    msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-rose-950/90 text-rose-200 border border-rose-500 block";
-                    msgBox.innerText = `تعذر الحفظ في السحابة: ${res.error}`;
-                    return;
-                }
+                await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
             }
 
             ta.value = '';
             playSound('correct');
             updateDailyChallengeBannerStatus();
             renderDailyChallengeModalContent();
+
             const updatedMsgBox = document.getElementById('admin-dc-status-msg');
             if (updatedMsgBox) {
                 updatedMsgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-950/90 text-emerald-200 border border-emerald-500 block";
-                updatedMsgBox.innerText = `تمت إضافة وتوزيع (${batches.length}) مصفوفة تسلسلياً بنجاح: [${addedLabels.join(' ⬅️ ')}] ✅`;
+                updatedMsgBox.innerText = `تم إضافة (${batches.length}) نموذج/نماذج كمسودة جاهزة للمراجعة والتعديل بالأسفل، ثم اضغط «حفظ ونشر للطلاب»! ✅`;
+            }
+        }
+
+        async function updateDailyChallengeSlotDate(slotIndex) {
+            if (!isAdminLoggedIn()) return;
+            const dateInp = document.getElementById(`dc-admin-date-input-${slotIndex}`);
+            const msgBox = document.getElementById('dc-slot-publish-msg');
+            if (!dateInp || !dateInp.value) return;
+
+            const newDateKey = dateInp.value;
+            const [yy, mm, dd] = newDateKey.split('-').map(Number);
+            const dt = new Date(yy, mm - 1, dd, 0, 0, 0, 0);
+            const info = formatArabicDayAndDate(dt);
+
+            const list = Array.isArray(dailyChallengeDays) ? JSON.parse(JSON.stringify(dailyChallengeDays)) : [];
+            if (!list[slotIndex]) return;
+            list[slotIndex].dateKey = info.dateKey;
+            list[slotIndex].dayName = info.dayName;
+
+            dailyChallengeDays = list;
+            if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
+                await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
+            }
+            playSound('correct');
+            updateDailyChallengeBannerStatus();
+            renderDailyChallengeModalContent();
+            const refreshedMsg = document.getElementById('dc-slot-publish-msg');
+            if (refreshedMsg) {
+                refreshedMsg.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-400 block";
+                refreshedMsg.innerText = `تم تحديث تاريخ النموذج إلى (${info.fullLabel}) وحفظه في السحابة ✅`;
+            }
+        }
+
+        async function publishDailyChallengeSlotToStudents(slotIndex, publishState = true) {
+            if (!isAdminLoggedIn()) return;
+            const list = Array.isArray(dailyChallengeDays) ? JSON.parse(JSON.stringify(dailyChallengeDays)) : [];
+            if (!list[slotIndex]) return;
+
+            list[slotIndex].published = Boolean(publishState);
+            list[slotIndex].publishedAt = Date.now();
+            dailyChallengeDays = list;
+
+            if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
+                await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
+            }
+
+            let ghNote = "";
+            const ghCfg = getGitHubRepoConfig();
+            if (ghCfg.autoSave && ghCfg.token) {
+                const ghRes = await pushSnapshotToGitHubRepo(true);
+                ghNote = ghRes && ghRes.ok ? " + وتم التحديث في GitHub 🐙" : "";
+            }
+
+            playSound('correct');
+            updateDailyChallengeBannerStatus();
+            renderDailyChallengeModalContent();
+
+            const refreshedMsg = document.getElementById('dc-slot-publish-msg');
+            if (refreshedMsg) {
+                refreshedMsg.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-400 block";
+                refreshedMsg.innerText = publishState
+                    ? `تم حفظ التعديلات ونشر النموذج رسمياً للطلاب في السحابة${ghNote}! 🚀✅`
+                    : `تم تحويل النموذج إلى مسودة (مخفي عن الطلاب حتى تعيد نشره). 📝`;
             }
         }
 
         async function deleteScheduledDailyDay(slotIndex) {
             if (!isAdminLoggedIn()) return;
-            const list = Array.isArray(dailyChallengeDays) ? [...dailyChallengeDays] : [];
-            if (slotIndex < 0 || slotIndex >= list.length) return;
+            const list = Array.isArray(dailyChallengeDays) ? JSON.parse(JSON.stringify(dailyChallengeDays)) : [];
+            if (!list[slotIndex]) return;
+
             list.splice(slotIndex, 1);
             dailyChallengeDays = list;
+
+            if (adminSelectedDailySlotIndex !== null) {
+                if (dailyChallengeDays.length === 0) adminSelectedDailySlotIndex = null;
+                else if (adminSelectedDailySlotIndex >= dailyChallengeDays.length) adminSelectedDailySlotIndex = dailyChallengeDays.length - 1;
+            }
+
             if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
                 await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
             }
+            playSound('correct');
+            updateDailyChallengeBannerStatus();
+            renderDailyChallengeModalContent();
+        }
+
+        function openAddQuestionToDailySlotModal(slotIndex) {
+            if (!isAdminLoggedIn()) return;
+            const entries = getScheduledDailyChallengeEntries();
+            const entry = entries.find(e => e.slotIndex === slotIndex);
+            if (!entry) return;
+
             playSound('click');
+            activeEditPayload = {
+                isDailyChallenge: true,
+                isNewDailyQuestion: true,
+                slotIndex,
+                qIdx: entry.questions.length,
+                sectionName: `تحدي اليوم (${entry.label})`,
+                fieldType: 'qText',
+                reportIdToResolve: null
+            };
+
+            document.getElementById('edit-q-section-label').innerText = `إضافة سؤال جديد إلى: تحدي اليوم (${entry.label})`;
+            document.getElementById('edit-q-text').value = '';
+            document.getElementById('edit-q-opt0').value = 'أ) ';
+            document.getElementById('edit-q-opt1').value = 'ب) ';
+            document.getElementById('edit-q-opt2').value = 'ج) ';
+            document.getElementById('edit-q-opt3').value = 'د) ';
+            document.getElementById('edit-q-ans').value = '0';
+            document.getElementById('edit-q-exp').value = '';
+            document.getElementById('edit-q-status-msg').classList.add('hidden');
+            openModal('modal-edit-question');
+        }
+
+        async function deleteDailyChallengeQuestion(slotIndex, qIdx) {
+            if (!isAdminLoggedIn()) return;
+            const list = Array.isArray(dailyChallengeDays) ? JSON.parse(JSON.stringify(dailyChallengeDays)) : [];
+            if (!list[slotIndex] || !Array.isArray(list[slotIndex].questions)) return;
+
+            list[slotIndex].questions.splice(qIdx, 1);
+            dailyChallengeDays = list;
+
+            if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
+                await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
+            }
+            playSound('correct');
             updateDailyChallengeBannerStatus();
             renderDailyChallengeModalContent();
         }
@@ -3043,7 +3041,6 @@
                 if (diffEl) diffEl.innerText = 'بداية جديدة';
             }
 
-            // لوحة المسؤول لإضافة مصفوفات الأسبوع مرة واحدة وتتوزع وتتسمى تسلسلياً باليوم والتاريخ
             if (adminPanel) {
                 if (isAdminLoggedIn()) {
                     adminPanel.classList.remove('hidden');
@@ -3056,7 +3053,7 @@
                                         <span>إضافة مصفوفات الأسبوع دفعة واحدة (توزيع وتسمية تلقائية باليوم والتاريخ) 📅</span>
                                     </h4>
                                     <p class="text-[11px] text-slate-300 font-bold mt-0.5">
-                                        الصق مصفوفة واحدة أو عدة مصفوفات متتالية <code class="text-emerald-300">[[...], [...]]</code> لتأخذ كل واحدة تلقائياً اليوم والتاريخ التالي ولن تُفتح للطالب إلا في تاريخها.
+                                        الصق مصفوفة واحدة أو عدة مصفوفات متتالية <code class="text-emerald-300">[[...], [...]]</code> لتأخذ كل واحدة تلقائياً اليوم والتاريخ التالي ولن تظهر للطالب إلا في تاريخها.
                                     </p>
                                 </div>
                                 <button type="button" onclick="fillSampleDailyWeekMatrices()" class="bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 px-3 py-1.5 rounded-xl text-[11px] font-black transition">
@@ -3093,18 +3090,15 @@
                 dcCountdownTimer = null;
             }
 
-            // إذا أنهى الطالب تحدي اليوم الحالي أو ينتظر مصفوفة الغد القادمة: نعرض عداد الوقت المتبقي ولا نفتح مصفوفة الغد
+            // إذا أنهى الطالب تحدي اليوم الحالي أو لا يوجد تحدٍ لليوم (المستقبلي محذوف من شاشته)
             if (!isAdminLoggedIn() && (resolution.alreadySolvedToday || resolution.status === 'waiting_future')) {
-                let targetOpenMs = getNextMidnightTimestamp(Date.now());
-                let boxTitle = "أتممت تحدي اليوم بنجاح! 🎉";
-                let boxDesc = "تم تسجيل درجتك بنجاح. لا تُفتح مصفوفة اليوم التالي إلا في تاريخها، وإليك الوقت المتبقي على فتحها:";
-
-                if (resolution.status === 'waiting_future' && resolution.nextEntry) {
-                    const [yy, mm, dd] = resolution.nextEntry.dateKey.split('-').map(Number);
-                    targetOpenMs = new Date(yy, mm - 1, dd, 0, 0, 0, 0).getTime();
-                    boxTitle = `مصفوفة (${resolution.nextEntry.label}) محجوبة حتى موعدها 🔒`;
-                    boxDesc = `تُفتح هذه المصفوفة تلقائياً عند دخول تاريخ ${resolution.nextEntry.label}. الوقت المتبقي على فتحها:`;
-                }
+                const targetOpenMs = getNextMidnightTimestamp(Date.now());
+                const boxTitle = resolution.alreadySolvedToday
+                    ? "أتممت تحدي اليوم بنجاح! 🎉"
+                    : "لا يوجد تحدٍ إضافي متاح في الوقت الحالي ✨";
+                const boxDesc = resolution.alreadySolvedToday
+                    ? "تم تسجيل درجتك في سجل إنجازاتك. الوقت المتبقي لبداية اليوم الجديد:"
+                    : "لقد أنجزت كافة التحديات المتاحة حتى تاريخ اليوم. الوقت المتبقي لبداية اليوم الجديد:";
 
                 if (alertEl) {
                     alertEl.className = "rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3";
@@ -3138,33 +3132,108 @@
 
             if (alertEl) alertEl.classList.add('hidden');
 
-            const activeEntry = resolution.entry || null;
+            const allEntries = resolution.allEntries || [];
+            let activeEntry = resolution.entry || null;
+            if (isAdminLoggedIn() && allEntries.length > 0) {
+                if (adminSelectedDailySlotIndex !== null && allEntries[adminSelectedDailySlotIndex]) {
+                    activeEntry = allEntries[adminSelectedDailySlotIndex];
+                } else if (!activeEntry) {
+                    activeEntry = allEntries[0];
+                    adminSelectedDailySlotIndex = 0;
+                } else {
+                    adminSelectedDailySlotIndex = activeEntry.slotIndex;
+                }
+            }
+
             const questions = activeEntry
-                ? activeEntry.questions.map(q => shuffleQuestionOptions(q))
+                ? (isAdminLoggedIn() ? [...activeEntry.questions] : activeEntry.questions.map(q => shuffleQuestionOptions(q)))
                 : generateDailyChallengeQuestionsPool(completed.length);
             const activeLabel = activeEntry ? activeEntry.label : `اليوم ${completed.length + 1}`;
             const activeDateKey = activeEntry ? activeEntry.dateKey : toLocalDateIsoKey(new Date());
+            const activeSlotIndex = activeEntry ? activeEntry.slotIndex : -1;
+            const activeIsPublished = activeEntry ? (activeEntry.published !== false) : true;
 
             currentDailyAnswers = {};
 
             if (!quizArea) return;
             if (!questions || questions.length === 0) {
                 quizArea.innerHTML = `
-                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center text-xs font-bold text-slate-600">
-                        لا توجد أسئلة متاحة للتحدي حالياً.
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center space-y-3 text-xs font-bold text-slate-600">
+                        <p>لا توجد أسئلة في هذا النموذج حالياً.</p>
+                        ${isAdminLoggedIn() && activeSlotIndex >= 0 ? `
+                            <div class="flex flex-wrap justify-center gap-2">
+                                <button type="button" onclick="openAddQuestionToDailySlotModal(${activeSlotIndex})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-black">
+                                    + إضافة سؤال جديد للنموذج
+                                </button>
+                                <button type="button" onclick="deleteScheduledDailyDay(${activeSlotIndex})" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl font-black">
+                                    حذف النموذج الفارغ 🗑️
+                                </button>
+                            </div>
+                        ` : ''}
                     </div>
                 `;
                 return;
             }
 
+            const adminSlotToolbar = (isAdminLoggedIn() && activeSlotIndex >= 0) ? `
+                <div class="bg-indigo-50 border-2 border-indigo-400 rounded-2xl p-4 space-y-3 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-200 pb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="font-black text-indigo-950 text-xs sm:text-sm">
+                                إدارة النموذج المفتوح: نموذج ${activeEntry.dayNumber} (${activeLabel})
+                            </span>
+                            <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full ${activeIsPublished ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'}">
+                                ${activeIsPublished ? 'منشور للطلاب ✓' : 'مسودة غير منشورة 📝'}
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <input id="dc-admin-date-input-${activeSlotIndex}" type="date" value="${activeDateKey}" class="bg-white border border-indigo-300 rounded-xl px-2.5 py-1 text-xs font-mono font-bold text-slate-900">
+                            <button type="button" onclick="updateDailyChallengeSlotDate(${activeSlotIndex})" class="bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-black px-3 py-1.5 rounded-xl transition">
+                                حفظ التاريخ 📅
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="openAddQuestionToDailySlotModal(${activeSlotIndex})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black px-3 py-1.5 rounded-xl shadow-sm transition flex items-center gap-1">
+                                <i class="fa-solid fa-plus"></i><span>إضافة سؤال</span>
+                            </button>
+                            <button type="button" onclick="copyDailyDayMatrix(${activeSlotIndex})" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-black px-3 py-1.5 rounded-xl shadow-sm transition flex items-center gap-1">
+                                <i class="fa-regular fa-copy"></i><span>نسخ المصفوفة</span>
+                            </button>
+                            <button type="button" onclick="deleteScheduledDailyDay(${activeSlotIndex})" class="bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 text-xs font-black px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+                                <i class="fa-solid fa-trash-can"></i><span>حذف النموذج</span>
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${activeIsPublished ? `
+                                <button type="button" onclick="publishDailyChallengeSlotToStudents(${activeSlotIndex}, false)" class="bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 text-xs font-black px-3 py-1.5 rounded-xl transition">
+                                    إيقاف النشر (مسودة)
+                                </button>
+                            ` : ''}
+                            <button type="button" onclick="publishDailyChallengeSlotToStudents(${activeSlotIndex}, true)" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow-md transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>حفظ ونشر النموذج للطلاب 🚀</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="dc-slot-publish-msg" class="hidden"></div>
+                </div>
+            ` : '';
+
             quizArea.innerHTML = `
+                ${adminSlotToolbar}
                 <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
-                    <span class="font-black text-amber-950 text-sm">مصفوفة تحدي (${activeLabel}) • أجب عن الأسئلة (${questions.length} سؤالاً) ثم اعتمد النتيجة:</span>
-                    <span id="dc-answered-counter" class="bg-blue-600 text-white text-xs font-black px-3 py-1 rounded-full">تم حل: 0 / ${questions.length}</span>
+                    <span class="font-black text-amber-950 text-sm">مصفوفة تحدي (${activeLabel}) • (${questions.length} سؤالاً):</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="dc-answered-counter" class="bg-blue-600 text-white text-xs font-black px-3 py-1 rounded-full">تم حل: 0 / ${questions.length}</span>
+                    </div>
                 </div>
                 <div id="dc-questions-list" class="space-y-4"></div>
                 <div id="dc-submit-bar" class="bg-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-                    <span class="text-xs font-bold text-slate-300">عند الانتهاء اضغط على زر اعتماد الدرجة لحفظ مستواك وتشغيل عداد مصفوفة الغد.</span>
+                    <span class="text-xs font-bold text-slate-300">عند الانتهاء اضغط على زر اعتماد الدرجة لحفظ مستواك وإتمام تحدي اليوم.</span>
                     <button type="button" id="dc-finish-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-6 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg transition">
                         اعتماد نتيجة تحدي اليوم 🏆
                     </button>
@@ -3173,12 +3242,24 @@
 
             const listContainer = document.getElementById('dc-questions-list');
             questions.forEach((item, idx) => {
+                const adminQBtns = (isAdminLoggedIn() && activeSlotIndex >= 0) ? `
+                    <button type="button" onclick="openEditDailyChallengeQuestionModal(${activeSlotIndex}, ${idx})" class="text-[11px] bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-400 px-2 py-1 rounded-lg font-black transition flex items-center gap-1">
+                        <i class="fa-solid fa-pen"></i><span>تعديل</span>
+                    </button>
+                    <button type="button" onclick="deleteDailyChallengeQuestion(${activeSlotIndex}, ${idx})" class="text-[11px] bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-400 px-2 py-1 rounded-lg font-black transition flex items-center gap-1">
+                        <i class="fa-solid fa-trash"></i><span>حذف</span>
+                    </button>
+                ` : '';
+
                 const card = document.createElement('div');
                 card.className = 'p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3';
                 card.innerHTML = `
                     <div class="flex flex-wrap justify-between items-center gap-2">
                         <span class="text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full">${item.section}</span>
-                        <span class="text-[11px] font-bold text-slate-400">سؤال ${idx + 1} من ${questions.length}</span>
+                        <div class="flex items-center gap-1.5">
+                            ${adminQBtns}
+                            <span class="text-[11px] font-bold text-slate-400">سؤال ${idx + 1} من ${questions.length}</span>
+                        </div>
                     </div>
                     <p class="font-extrabold text-xs sm:text-sm text-slate-900 whitespace-pre-line">${idx + 1}. ${item.qText}</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 opts-box"></div>
@@ -3519,6 +3600,43 @@
                 msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-900 border border-rose-300';
                 msg.innerText = 'يرجى التأكد من تعبئة نص السؤال وجميع الخيارات الأربعة.';
                 msg.classList.remove('hidden');
+                return;
+            }
+
+            if (activeEditPayload.isDailyChallenge) {
+                const { slotIndex, qIdx, isNewDailyQuestion } = activeEditPayload;
+                const list = Array.isArray(dailyChallengeDays) ? JSON.parse(JSON.stringify(dailyChallengeDays)) : [];
+                if (list[slotIndex] && Array.isArray(list[slotIndex].questions)) {
+                    if (isNewDailyQuestion) {
+                        list[slotIndex].questions.push({
+                            section: 'تحدي اليوم',
+                            qText: newMainText,
+                            opts: newOpts,
+                            ans: newAns,
+                            exp: newExp
+                        });
+                    } else if (list[slotIndex].questions[qIdx]) {
+                        list[slotIndex].questions[qIdx] = {
+                            ...list[slotIndex].questions[qIdx],
+                            qText: newMainText,
+                            opts: newOpts,
+                            ans: newAns,
+                            exp: newExp
+                        };
+                    }
+                    dailyChallengeDays = list;
+                    if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
+                        await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
+                    }
+                    playSound('correct');
+                    msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300';
+                    msg.innerText = isNewDailyQuestion
+                        ? 'تمت إضافة السؤال الجديد إلى نموذج تحدي اليوم وحفظه في السحابة ✅'
+                        : 'تم حفظ تعديل سؤال تحدي اليوم في السحابة بنجاح ✅';
+                    msg.classList.remove('hidden');
+                    renderDailyChallengeModalContent();
+                    setTimeout(() => closeModal('modal-edit-question'), 800);
+                }
                 return;
             }
 
@@ -4041,6 +4159,19 @@
             if (window.cloudStorage && window.cloudStorage.resetStudentProgressByEmail) {
                 const res = await window.cloudStorage.resetStudentProgressByEmail(email, includeDailyChallenge);
                 if (res && res.ok) {
+                    // إذا كان الطالب نفسه مسجلاً على هذا الجهاز، نحدث حالته المحلية فوراً
+                    if (currentStudentSession && currentStudentSession.email && currentStudentSession.email.toLowerCase() === email.toLowerCase()) {
+                        correctQuestionsSet.clear();
+                        mistakesMap.clear();
+                        currentScore = 0;
+                        if (includeDailyChallenge) {
+                            saveStudentDailyState({ completedDays: [], completedDateKeys: [], lastCompletedDateKey: '', lastCompletedTimestamp: 0 });
+                            updateDailyChallengeBannerStatus();
+                        }
+                        localStorage.removeItem('kashkool_user_progress_v1');
+                        updateScoreDisplay();
+                        renderAll();
+                    }
                     playSound('correct');
                     await openStudentProgressInspector(email);
                 } else {
@@ -5881,8 +6012,8 @@ ${jsonStr}
                     correctKeys: [],
                     mistakes: [],
                     dailyProgress: includeDailyChallenge
-                        ? { completedDays: [], lastCompletedTimestamp: 0 }
-                        : (existingData.dailyProgress || { completedDays: [], lastCompletedTimestamp: 0 }),
+                        ? { completedDays: [], completedDateKeys: [], lastCompletedDateKey: '', lastCompletedTimestamp: 0 }
+                        : (existingData.dailyProgress || { completedDays: [], completedDateKeys: [], lastCompletedDateKey: '', lastCompletedTimestamp: 0 }),
                     studentEmail: String(email || '').trim().toLowerCase(),
                     studentName: existingData.studentName || '',
                     adminResetAt: Date.now(),
