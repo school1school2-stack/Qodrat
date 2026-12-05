@@ -195,12 +195,8 @@
                 </button>
             </form>
 
-            <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-[11px] font-bold text-slate-500">
-                <span>هل أنت مشرف الكشكول؟</span>
-                <button type="button" onclick="playSound('click'); openAdminAuthModal()" class="text-slate-800 hover:text-blue-700 font-black underline flex items-center gap-1">
-                    <i class="fa-solid fa-shield-halved text-amber-600"></i>
-                    <span>دخول المسؤول</span>
-                </button>
+            <div class="pt-3 border-t border-slate-200 text-center text-[11px] font-bold text-slate-400">
+                <span>منصة كشكول القدرات اللفظية • معيار 2026 🔒</span>
             </div>
         </div>
     </div>
@@ -208,7 +204,7 @@
     <!-- Header -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-slate-300 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap justify-between items-center gap-3">
-            <div class="flex items-center gap-3">
+            <div onclick="handleSecretAdminTrigger()" class="flex items-center gap-3 cursor-pointer select-none" title="كشكول المذاكرة التفاعلي">
                 <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-sm border-2 border-blue-800">
                     <i class="fa-solid fa-pen-ruler"></i>
                 </div>
@@ -250,9 +246,9 @@
                     <span id="admin-reports-badge" class="bg-rose-600 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
                 </button>
 
-                <button id="admin-auth-btn" onclick="playSound('click'); openAdminAuthModal()" title="دخول المسؤول لإدارة الأسئلة" class="bg-slate-800 hover:bg-slate-900 text-amber-300 border border-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm">
-                    <i id="admin-auth-icon" class="fa-solid fa-lock"></i>
-                    <span id="admin-auth-label" class="hidden md:inline">المسؤول</span>
+                <button id="admin-auth-btn" onclick="playSound('click'); openAdminAuthModal()" title="لوحة تحكم المسؤول" class="hidden bg-emerald-700 hover:bg-emerald-800 text-white border border-emerald-500 px-2.5 py-1.5 rounded-xl text-xs font-black transition items-center gap-1.5 shadow-sm">
+                    <i id="admin-auth-icon" class="fa-solid fa-unlock-keyhole"></i>
+                    <span id="admin-auth-label" class="hidden md:inline">وضع المسؤول مفعل</span>
                 </button>
 
                 <div class="text-right pl-1 border-r border-amber-300 pr-2">
@@ -594,12 +590,48 @@
                 </div>
             </div>
 
+            <!-- أداة إعادة تعيين الرقم السري لطالب نسي رمزه -->
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-2.5 text-xs font-bold text-slate-800">
+                <h4 class="font-black text-amber-950 flex items-center gap-1.5">
+                    <i class="fa-solid fa-key text-amber-600"></i>
+                    <span>إعادة تعيين الرقم السري لطالب نسي رمزه:</span>
+                </h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input id="reset-pin-email-input" type="email" dir="ltr" placeholder="أدخل إيميل الطالب المعتمد..." class="bg-white border-2 border-amber-300 focus:border-amber-600 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900 outline-none">
+                    <input id="reset-pin-new-value" type="text" dir="ltr" placeholder="الرقم السري الجديد (4+ رموز) أو اتركه فارغاً للتصفير" class="bg-white border-2 border-amber-300 focus:border-amber-600 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900 outline-none">
+                    <button type="button" onclick="adminResetStudentPinByEmail()" class="bg-amber-600 hover:bg-amber-700 text-white font-black px-4 py-2 rounded-xl text-xs shadow transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>اعتماد الرقم السري الجديد 🔑</span>
+                    </button>
+                </div>
+                <div id="reset-pin-status-msg" class="hidden text-xs font-bold p-2 rounded-xl"></div>
+            </div>
+
             <div class="space-y-2">
                 <div class="flex justify-between items-center">
-                    <h4 class="text-xs sm:text-sm font-black text-slate-900">قائمة الطلاب المعتمدين وحالة دخولهم (<span id="approved-students-count-label">0</span>):</h4>
+                    <h4 class="text-xs sm:text-sm font-black text-slate-900">قائمة الطلاب المعتمدين وحالة دخولهم ومستواهم (<span id="approved-students-count-label">0</span>):</h4>
                 </div>
                 <div id="approved-students-list-container" class="space-y-2 max-h-[320px] overflow-y-auto pr-1"></div>
             </div>
+        </div>
+    </div>
+
+    <!-- MODAL STUDENT PROGRESS INSPECTOR (FOR ADMIN) -->
+    <div id="modal-student-progress-view" class="fixed inset-0 z-[135] hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border-4 border-indigo-600 shadow-2xl modal-animate p-5 sm:p-6 space-y-4">
+            <div class="sticky top-0 bg-white/95 backdrop-blur-md pb-3 border-b border-slate-200 flex justify-between items-center z-10">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-800 font-black flex items-center justify-center text-lg border-2 border-indigo-400">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </span>
+                    <div>
+                        <h3 id="inspector-student-title" class="text-base sm:text-lg font-black text-slate-900">تقرير مستوى وتقدم الطالب 📊</h3>
+                        <p id="inspector-student-email" class="text-xs font-mono text-blue-700 font-bold" dir="ltr"></p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-student-progress-view')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+            <div id="inspector-student-body" class="space-y-4 text-xs font-bold text-slate-800"></div>
         </div>
     </div>
 
@@ -1966,6 +1998,18 @@
         let correctQuestionsSet = new Set();
         let mistakesMap = new Map();
 
+        const ADMIN_EMAIL = "t486739@rb.moe.gov.sa";
+        const ADMIN_PASS = "Aztlg1512";
+        const OWNER_DEVICE_FLAG_KEY = window.OWNER_DEVICE_FLAG_KEY || "kashkool_owner_device_admin_v1";
+        window.OWNER_DEVICE_FLAG_KEY = OWNER_DEVICE_FLAG_KEY;
+        let adminAuthenticated = false;
+        let secretAdminClickCount = 0;
+        let secretAdminClickTimer = null;
+
+        function isAdminLoggedIn() {
+            return adminAuthenticated === true;
+        }
+
         function applyOverridesToQuestionItem(prefix, item) {
             if (!cloudQuestionOverrides || typeof cloudQuestionOverrides !== 'object') return item;
             if (prefix === 'odd') {
@@ -2001,7 +2045,7 @@
                 const modelsList = [
                     {
                         modelNum: 1,
-                        cloudModelIndex: -1, // -1 يعني النموذج الأساسي
+                        cloudModelIndex: -1,
                         title: baseTitle,
                         questions: shuffleArray(baseQs)
                     }
@@ -2111,7 +2155,7 @@
             relationTypeData = sectionModelsMap.relationType.flatMap(m => m.questions);
         }
 
-        // رسم شريط التنقل بين النماذج المتسلسلة + أزرار التحكم للمسؤول (تغيير اسم النموذج / إضافة أسئلة له / حذف النموذج)
+        // رسم شريط التنقل بين النماذج المتسلسلة + أزرار التحكم للمسؤول
         function renderModelsSelectorBar(containerId, modelsList, activeIdx, onSelectCallbackName, sectionKeyForAdmin) {
             const container = document.getElementById(containerId);
             if (!container) return;
@@ -2241,7 +2285,7 @@
             });
         }
 
-        // ==================== دوال المسؤول لإدارة النماذج (تسمية، إضافة لنموذج محدد، حذف نموذج، حذف سؤال) ====================
+        // ==================== دوال المسؤول لإدارة النماذج ====================
 
         async function promptRenameActiveModel(sectionKey, relId, modelIdx) {
             if (!isAdminLoggedIn()) return;
@@ -2779,19 +2823,28 @@
 
             if (pinInput.length < 4) {
                 msg.className = 'text-xs font-bold p-3 rounded-xl bg-rose-100 text-rose-900 border border-rose-300';
-                msg.innerText = 'يرجى اختيار رقم سري مكون من 4 رموز أو أرقام على الأقل.';
+                msg.innerText = 'يجب أن يتكون الرقم السري من 4 أرقام أو أحرف على الأقل.';
                 msg.classList.remove('hidden');
                 return;
             }
 
             btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري التحقق من اعتماد الإيميل...</span>';
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري التحقق من السحابة...</span>';
 
             if (window.cloudStorage && window.cloudStorage.fetchLatestApprovedStudents) {
                 await window.cloudStorage.fetchLatestApprovedStudents();
             }
 
-            const studentIdx = (approvedStudentsList || []).findIndex(
+            if (!Array.isArray(approvedStudentsList) || approvedStudentsList.length === 0) {
+                btn.disabled = false;
+                btn.innerHTML = '<span>تحقق ودخول الكشكول 🚀</span>';
+                msg.className = 'text-xs font-bold p-3 rounded-xl bg-amber-100 text-amber-950 border border-amber-400';
+                msg.innerText = 'لم يتم اعتماد قائمة الطلاب في السحابة بعد أو تعذر الوصول لقاعدة البيانات. يرجى التواصل مع الأستاذ عبدالعزيز الفيفي.';
+                msg.classList.remove('hidden');
+                return;
+            }
+
+            const studentIdx = approvedStudentsList.findIndex(
                 s => String(s.email || '').trim().toLowerCase() === emailInput
             );
 
@@ -2799,7 +2852,7 @@
                 btn.disabled = false;
                 btn.innerHTML = '<span>تحقق ودخول الكشكول 🚀</span>';
                 msg.className = 'text-xs font-bold p-3 rounded-xl bg-rose-100 text-rose-950 border border-rose-300';
-                msg.innerText = 'عذراً! هذا البريد الإلكتروني غير مدرج في قائمة الطلاب المعتمدين لدى الأستاذ. لا يُسمح بالدخول إلا للإيميلات المعتمدة.';
+                msg.innerText = 'عذراً! هذا البريد الإلكتروني غير مدرج في قائمة الطلاب المعتمدين لدى الأستاذ.';
                 msg.classList.remove('hidden');
                 playSound('wrong');
                 return;
@@ -2807,15 +2860,7 @@
 
             const studentRecord = approvedStudentsList[studentIdx];
 
-            if (!studentRecord.pin) {
-                studentRecord.pin = pinInput;
-                studentRecord.registeredName = nameInput;
-                studentRecord.firstLoginAt = new Date().toLocaleString('ar-SA');
-                approvedStudentsList[studentIdx] = studentRecord;
-                if (window.cloudStorage && window.cloudStorage.saveApprovedStudents) {
-                    await window.cloudStorage.saveApprovedStudents(approvedStudentsList);
-                }
-            } else if (String(studentRecord.pin) !== pinInput) {
+            if (studentRecord.pin && String(studentRecord.pin) !== pinInput) {
                 btn.disabled = false;
                 btn.innerHTML = '<span>تحقق ودخول الكشكول 🚀</span>';
                 msg.className = 'text-xs font-bold p-3 rounded-xl bg-rose-100 text-rose-950 border border-rose-300';
@@ -2825,152 +2870,295 @@
                 return;
             }
 
-            currentStudentSession = {
-                email: emailInput,
-                name: nameInput,
-                pin: pinInput
-            };
-            localStorage.setItem('kashkool_student_session_v1', JSON.stringify(currentStudentSession));
+            if (!studentRecord.pin) {
+                studentRecord.pin = pinInput;
+                studentRecord.registeredName = nameInput;
+                studentRecord.firstLoginAt = new Date().toLocaleString('ar-SA');
+                approvedStudentsList[studentIdx] = studentRecord;
+                if (window.cloudStorage && window.cloudStorage.saveApprovedStudents) {
+                    await window.cloudStorage.saveApprovedStudents(approvedStudentsList);
+                }
+            }
 
-            loadStudentDailyProgressFromLocal();
+            currentStudentSession = {
+                name: nameInput,
+                email: emailInput
+            };
+            try {
+                localStorage.setItem('kashkool_student_session_v1', JSON.stringify(currentStudentSession));
+            } catch (err) {}
+
+            btn.disabled = false;
+            btn.innerHTML = '<span>تحقق ودخول الكشكول 🚀</span>';
+            msg.classList.add('hidden');
+            playSound('correct');
+            checkAndEnforceStudentGate();
+            updateDailyChallengeBannerStatus();
             if (window.cloudStorage && window.cloudStorage.loadUserProgress) {
                 await window.cloudStorage.loadUserProgress();
             }
-
-            playSound('correct');
-            msg.className = 'text-xs font-bold p-3 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300';
-            msg.innerText = `مرحباً بك يا ${nameInput}! تم التحقق واعتماد دخولك بنجاح ✅`;
-            msg.classList.remove('hidden');
-
-            setTimeout(() => {
-                btn.disabled = false;
-                btn.innerHTML = '<span>تحقق ودخول الكشكول 🚀</span>';
-                checkAndEnforceStudentGate();
-                updateDailyChallengeBannerStatus();
-            }, 700);
         }
 
         function studentLogout() {
-            playSound('click');
-            localStorage.removeItem('kashkool_student_session_v1');
             currentStudentSession = null;
-            const pill = document.getElementById('header-student-pill');
-            if (pill) {
-                pill.classList.add('hidden');
-                pill.classList.remove('flex');
-            }
+            try {
+                localStorage.removeItem('kashkool_student_session_v1');
+            } catch (e) {}
+            playSound('click');
             checkAndEnforceStudentGate();
-            updateDailyChallengeBannerStatus();
         }
 
-        function openApprovedStudentsModal() {
+        async function openApprovedStudentsModal() {
             if (!isAdminLoggedIn()) {
                 openAdminAuthModal();
                 return;
             }
+            if (window.cloudStorage && window.cloudStorage.fetchLatestApprovedStudents) {
+                await window.cloudStorage.fetchLatestApprovedStudents();
+            }
             renderApprovedStudentsList();
+            const msg = document.getElementById('bulk-students-msg');
+            if (msg) msg.classList.add('hidden');
+            const resetMsg = document.getElementById('reset-pin-status-msg');
+            if (resetMsg) resetMsg.classList.add('hidden');
             openModal('modal-approved-students');
         }
 
         function fillSampleStudentsList() {
-            document.getElementById('bulk-students-textarea').value =
-`أحمد محمد علي السالم
-ahmed.salem@example.com
-سارة عبدالله خالد الحربي
-sara.alharbi@example.com
-فيصل عبدالعزيز سعد القحطاني
-faisal.qahtani@example.com`;
+            const ta = document.getElementById('bulk-students-textarea');
+            if (ta) {
+                ta.value = "محمد عبدالله علي الفيفي\nmohammed.faifi@example.com\nسارة خالد سعد القحطاني\nsara.qahtani@example.com";
+                ta.focus();
+            }
+            playSound('click');
         }
 
         async function importApprovedStudentsBulk() {
             if (!isAdminLoggedIn()) return;
-            const raw = (document.getElementById('bulk-students-textarea').value || '').trim();
+            const ta = document.getElementById('bulk-students-textarea');
             const msg = document.getElementById('bulk-students-msg');
+            const raw = (ta && ta.value ? ta.value : '').trim();
+
             if (!raw) {
                 msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-900 border border-rose-300';
-                msg.innerText = 'يرجى لصق أسماء وإيميلات الطلاب أولاً (سطر الاسم وسطر الإيميل).';
+                msg.innerText = 'يرجى لصق أسماء وإيميلات الطلاب في المربع أولاً.';
                 msg.classList.remove('hidden');
                 return;
             }
 
             const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            let addedCount = 0;
-            let updatedCount = 0;
+            const parsedEntries = [];
 
-            let pendingName = '';
             for (let i = 0; i < lines.length; i++) {
                 const line = lines[i];
                 if (emailRegex.test(line)) {
-                    const email = line.toLowerCase();
-                    const studentName = pendingName || email.split('@')[0];
-                    const existingIdx = approvedStudentsList.findIndex(s => s.email.toLowerCase() === email);
-                    if (existingIdx !== -1) {
-                        approvedStudentsList[existingIdx].name = studentName;
-                        updatedCount++;
-                    } else {
-                        approvedStudentsList.push({
-                            email,
-                            name: studentName,
-                            pin: '',
-                            addedAt: new Date().toLocaleDateString('ar-SA')
-                        });
-                        addedCount++;
-                    }
-                    pendingName = '';
-                } else {
-                    pendingName = line;
+                    const prevLine = i > 0 && !emailRegex.test(lines[i - 1]) ? lines[i - 1] : line.split('@')[0];
+                    parsedEntries.push({ name: prevLine, email: line.toLowerCase() });
+                } else if (i + 1 < lines.length && emailRegex.test(lines[i + 1])) {
+                    parsedEntries.push({ name: line, email: lines[i + 1].toLowerCase() });
+                    i++;
                 }
             }
 
-            if (addedCount === 0 && updatedCount === 0) {
-                msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-amber-100 text-amber-950 border border-amber-300';
-                msg.innerText = 'لم يتم العثور على إيميلات صحيحة! تأكد أن كل طالب له سطر للاسم وسطر تحته لإيميله الصحيح.';
+            if (parsedEntries.length === 0) {
+                msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-900 border border-rose-300';
+                msg.innerText = 'لم يتم التعرف على بريد إلكتروني صحيح! تأكد من وضع اسم الطالب في سطر وإيميله في السطر الذي يليه.';
                 msg.classList.remove('hidden');
                 return;
             }
 
+            let addedCount = 0;
+            let updatedCount = 0;
+
+            parsedEntries.forEach(entry => {
+                const existingIdx = approvedStudentsList.findIndex(s => s.email.toLowerCase() === entry.email);
+                if (existingIdx !== -1) {
+                    approvedStudentsList[existingIdx].name = entry.name;
+                    updatedCount++;
+                } else {
+                    approvedStudentsList.push({
+                        name: entry.name,
+                        email: entry.email,
+                        pin: '',
+                        registeredName: '',
+                        addedAt: new Date().toLocaleString('ar-SA')
+                    });
+                    addedCount++;
+                }
+            });
+
+            updateApprovedStudentsBadge();
             if (window.cloudStorage && window.cloudStorage.saveApprovedStudents) {
-                const saveRes = await window.cloudStorage.saveApprovedStudents(approvedStudentsList);
-                if (saveRes && !saveRes.ok) {
-                    msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-950 border border-rose-300';
-                    msg.innerText = `تنبيه سحابي: ${saveRes.error}`;
+                const res = await window.cloudStorage.saveApprovedStudents(approvedStudentsList);
+                if (res && !res.ok) {
+                    msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-900 border border-rose-300';
+                    msg.innerText = `تعذر الحفظ في السحابة: ${res.error}`;
                     msg.classList.remove('hidden');
                     return;
                 }
             }
 
-            document.getElementById('bulk-students-textarea').value = '';
-            updateApprovedStudentsBadge();
-            renderApprovedStudentsList();
+            if (ta) ta.value = '';
             playSound('correct');
-
             msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300';
-            msg.innerText = `تم اعتماد وحفظ (${addedCount}) طالب جديد وتحديث (${updatedCount}) في السحابة بنجاح ✅`;
+            msg.innerText = `تم اعتماد وحفظ القائمة في السحابة بنجاح ✅ (جديد: ${addedCount}، محدث: ${updatedCount}، الإجمالي: ${approvedStudentsList.length})`;
             msg.classList.remove('hidden');
+            renderApprovedStudentsList();
         }
 
         async function removeApprovedStudent(email) {
             if (!isAdminLoggedIn()) return;
             approvedStudentsList = approvedStudentsList.filter(s => s.email.toLowerCase() !== email.toLowerCase());
+            updateApprovedStudentsBadge();
             if (window.cloudStorage && window.cloudStorage.saveApprovedStudents) {
                 await window.cloudStorage.saveApprovedStudents(approvedStudentsList);
             }
-            updateApprovedStudentsBadge();
             renderApprovedStudentsList();
         }
 
-        async function resetStudentPin(email) {
-            if (!isAdminLoggedIn()) return;
+        async function resetStudentPin(email, customNewPin = '') {
+            if (!isAdminLoggedIn()) return false;
             const idx = approvedStudentsList.findIndex(s => s.email.toLowerCase() === email.toLowerCase());
             if (idx !== -1) {
-                approvedStudentsList[idx].pin = '';
+                approvedStudentsList[idx].pin = customNewPin ? String(customNewPin).trim() : '';
                 if (window.cloudStorage && window.cloudStorage.saveApprovedStudents) {
                     await window.cloudStorage.saveApprovedStudents(approvedStudentsList);
                 }
                 renderApprovedStudentsList();
                 playSound('correct');
+                return true;
             }
+            return false;
+        }
+
+        async function adminResetStudentPinByEmail() {
+            if (!isAdminLoggedIn()) return;
+            const emailInp = document.getElementById('reset-pin-email-input');
+            const newPinInp = document.getElementById('reset-pin-new-value');
+            const msg = document.getElementById('reset-pin-status-msg');
+            const targetEmail = (emailInp.value || '').trim().toLowerCase();
+            const newPinVal = (newPinInp.value || '').trim();
+
+            if (!targetEmail) {
+                msg.className = 'text-xs font-bold p-2 rounded-xl bg-rose-100 text-rose-900 border border-rose-300';
+                msg.innerText = 'يرجى إدخال البريد الإلكتروني للطالب أولاً.';
+                msg.classList.remove('hidden');
+                return;
+            }
+
+            if (newPinVal && newPinVal.length < 4) {
+                msg.className = 'text-xs font-bold p-2 rounded-xl bg-rose-100 text-rose-900 border border-rose-300';
+                msg.innerText = 'الرقم السري الجديد يجب أن يتكون من 4 رموز أو أرقام على الأقل (أو اتركه فارغاً لتصفيره).';
+                msg.classList.remove('hidden');
+                return;
+            }
+
+            const found = await resetStudentPin(targetEmail, newPinVal);
+            if (!found) {
+                playSound('wrong');
+                msg.className = 'text-xs font-bold p-2 rounded-xl bg-rose-100 text-rose-900 border border-rose-300';
+                msg.innerText = 'هذا البريد الإلكتروني غير موجود في قائمة الطلاب المعتمدين!';
+                msg.classList.remove('hidden');
+                return;
+            }
+
+            emailInp.value = '';
+            newPinInp.value = '';
+            msg.className = 'text-xs font-bold p-2 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300';
+            msg.innerText = newPinVal
+                ? `تم تعيين الرقم السري الجديد (${newPinVal}) للطالب (${targetEmail}) وحفظه في السحابة ✅`
+                : `تم تصفير الرقم السري للطالب (${targetEmail})، ويمكنه الآن اختيار رقم سري جديد عند دخوله القادم ✅`;
+            msg.classList.remove('hidden');
+        }
+
+        async function openStudentProgressInspector(email) {
+            if (!isAdminLoggedIn()) return;
+            playSound('click');
+            const stu = approvedStudentsList.find(s => s.email.toLowerCase() === email.toLowerCase()) || { name: email, email };
+            document.getElementById('inspector-student-title').innerText = `تقرير مستوى وتقدم: ${stu.registeredName || stu.name}`;
+            document.getElementById('inspector-student-email').innerText = stu.email;
+            const body = document.getElementById('inspector-student-body');
+            body.innerHTML = `<div class="p-6 text-center text-slate-500"><i class="fa-solid fa-spinner fa-spin text-lg text-indigo-600 mb-2 block"></i> جاري جلب بيانات مستوى وتقدم الطالب من السحابة...</div>`;
+            openModal('modal-student-progress-view');
+
+            let prog = null;
+            if (window.cloudStorage && window.cloudStorage.fetchStudentProgressByEmail) {
+                prog = await window.cloudStorage.fetchStudentProgressByEmail(stu.email);
+            }
+
+            if (!prog) {
+                body.innerHTML = `
+                    <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-6 text-center space-y-2">
+                        <i class="fa-solid fa-user-clock text-2xl text-amber-600"></i>
+                        <h4 class="font-black text-slate-900 text-sm">لا يوجد سجل تدريبي مسجل لهذا الطالب بعد</h4>
+                        <p class="text-xs text-slate-600">سيظهر هنا مستواه الكامل بمجرد دخول الطالب بإيميله وحله للأسئلة أو تحدي اليوم.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const solvedCount = Array.isArray(prog.correctKeys) ? prog.correctKeys.length : (prog.score || 0);
+            const mistakesArr = Array.isArray(prog.mistakes) ? prog.mistakes : [];
+            const unresolvedMistakes = mistakesArr.filter(m => !m.resolved).length;
+            const dailyDays = (prog.dailyProgress && Array.isArray(prog.dailyProgress.completedDays)) ? prog.dailyProgress.completedDays : [];
+            const lastDaily = dailyDays.length > 0 ? dailyDays[dailyDays.length - 1] : null;
+            const avgDailyPct = dailyDays.length > 0
+                ? Math.round(dailyDays.reduce((acc, d) => acc + (d.pct || 0), 0) / dailyDays.length)
+                : 0;
+
+            let dailyRowsHtml = '';
+            if (dailyDays.length === 0) {
+                dailyRowsHtml = `<p class="text-slate-500 text-center py-3">لم يُكمل الطالب أي تحدٍ يومي (25 سؤالاً) حتى الآن.</p>`;
+            } else {
+                dailyRowsHtml = dailyDays.slice().reverse().map(d => `
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                        <div>
+                            <span class="font-black text-slate-900 block">تحدي اليوم (${d.dayNumber}) • ${d.dateStr || ''}</span>
+                            <span class="text-[11px] text-slate-600">${d.levelLabel || ''} — ${d.comparisonText || ''}</span>
+                        </div>
+                        <span class="bg-emerald-100 text-emerald-950 border border-emerald-300 font-black px-2.5 py-1 rounded-lg">
+                            ${d.score} / ${d.total} (${d.pct}%)
+                        </span>
+                    </div>
+                `).join('');
+            }
+
+            body.innerHTML = `
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                    <div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-3">
+                        <span class="block text-[11px] text-emerald-800">الأسئلة الصحيحة</span>
+                        <span class="text-lg font-black text-emerald-950">${solvedCount} / ${totalQuestions}</span>
+                    </div>
+                    <div class="bg-orange-50 border border-orange-300 rounded-2xl p-3">
+                        <span class="block text-[11px] text-orange-800">أخطاء قيد المراجعة</span>
+                        <span class="text-lg font-black text-orange-950">${unresolvedMistakes}</span>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-300 rounded-2xl p-3">
+                        <span class="block text-[11px] text-blue-800">أيام تحدي اليوم</span>
+                        <span class="text-lg font-black text-blue-950">${dailyDays.length}</span>
+                    </div>
+                    <div class="bg-indigo-50 border border-indigo-300 rounded-2xl p-3">
+                        <span class="block text-[11px] text-indigo-800">متوسط تحدي اليوم</span>
+                        <span class="text-lg font-black text-indigo-950">${avgDailyPct}%</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[11px] text-amber-300 block">التقييم العام لمستوى الطالب:</span>
+                        <span class="text-sm font-black">${lastDaily ? lastDaily.levelLabel : (solvedCount >= 50 ? 'نشيط ومثابر ⭐' : 'في مرحلة التأسيس 📚')}</span>
+                    </div>
+                    <span class="text-[11px] text-slate-300">
+                        آخر نشاط: ${prog.updatedAt ? new Date(prog.updatedAt).toLocaleString('ar-SA') : 'غير محدد'}
+                    </span>
+                </div>
+
+                <div class="space-y-2">
+                    <h4 class="font-black text-slate-900 text-xs">سجل درجات «تحدي اليوم» للطالب:</h4>
+                    <div class="space-y-2 max-h-[240px] overflow-y-auto">${dailyRowsHtml}</div>
+                </div>
+            `;
         }
 
         function renderApprovedStudentsList() {
@@ -2988,17 +3176,21 @@ faisal.qahtani@example.com`;
             approvedStudentsList.forEach((stu, idx) => {
                 const hasPin = Boolean(stu.pin);
                 const row = document.createElement('div');
-                row.className = 'flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-bold';
+                row.className = 'flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-bold hover:border-blue-300 transition';
                 row.innerHTML = `
-                    <div class="space-y-0.5">
-                        <div class="font-black text-slate-900">${idx + 1}. ${stu.registeredName || stu.name}</div>
+                    <div onclick="openStudentProgressInspector('${stu.email}')" class="space-y-0.5 cursor-pointer group">
+                        <div class="font-black text-slate-900 group-hover:text-blue-700 underline decoration-dotted">${idx + 1}. ${stu.registeredName || stu.name}</div>
                         <div class="font-mono text-[11px] text-blue-700" dir="ltr">${stu.email}</div>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="openStudentProgressInspector('${stu.email}')" title="عرض مستوى وتقدم الطالب" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-950 border border-indigo-300 px-2.5 py-1 rounded-lg text-[11px] font-black flex items-center gap-1">
+                            <i class="fa-solid fa-chart-simple"></i>
+                            <span>مستواه وتقدمه</span>
+                        </button>
                         <span class="px-2.5 py-1 rounded-lg text-[11px] font-black ${hasPin ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-amber-100 text-amber-900 border border-amber-300'}">
-                            ${hasPin ? '🟢 فعّل رقمه السري' : '⏳ بانتظار أول دخول'}
+                            ${hasPin ? '🟢 مفعل' : '⏳ بانتظار الدخول'}
                         </span>
-                        ${hasPin ? `<button type="button" onclick="resetStudentPin('${stu.email}')" title="إعادة تعيين الرقم السري للطالب" class="bg-amber-100 hover:bg-amber-200 text-amber-950 px-2.5 py-1 rounded-lg text-[11px] font-black">تصفير الرمز</button>` : ''}
+                        <button type="button" onclick="document.getElementById('reset-pin-email-input').value='${stu.email}'; document.getElementById('reset-pin-new-value').focus();" title="تعيين رقم سري جديد للطالب" class="bg-amber-100 hover:bg-amber-200 text-amber-950 px-2.5 py-1 rounded-lg text-[11px] font-black">تغيير الرمز</button>
                         <button type="button" onclick="removeApprovedStudent('${stu.email}')" title="حذف الطالب" class="bg-rose-100 hover:bg-rose-200 text-rose-800 px-2.5 py-1 rounded-lg text-[11px] font-black">حذف</button>
                     </div>
                 `;
@@ -3731,13 +3923,51 @@ ${jsonText}
 
         // ==================== بوابة المسؤول وإدارة النماذج المتسلسلة ====================
 
-        const ADMIN_EMAIL = "t486739@rb.moe.gov.sa";
-        const ADMIN_PASS = "Aztlg1512";
-        const OWNER_DEVICE_FLAG_KEY = "kashkool_owner_device_admin_v1";
-        let adminAuthenticated = false;
+        function handleSecretAdminTrigger() {
+            secretAdminClickCount++;
+            clearTimeout(secretAdminClickTimer);
+            secretAdminClickTimer = setTimeout(() => {
+                secretAdminClickCount = 0;
+            }, 2000);
+            if (secretAdminClickCount >= 5) {
+                secretAdminClickCount = 0;
+                playSound('click');
+                openAdminAuthModal();
+            }
+        }
 
-        function isAdminLoggedIn() {
-            return adminAuthenticated === true;
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a' || e.code === 'KeyA')) {
+                e.preventDefault();
+                playSound('click');
+                openAdminAuthModal();
+            }
+        });
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const emailInp = document.getElementById('admin-email-input');
+            const passInp = document.getElementById('admin-pass-input');
+            const errBox = document.getElementById('admin-login-error');
+            const email = (emailInp && emailInp.value ? emailInp.value : '').trim().toLowerCase();
+            const pass = (passInp && passInp.value ? passInp.value : '').trim();
+
+            if (email === ADMIN_EMAIL.toLowerCase() && pass === ADMIN_PASS) {
+                const ownerFlagKey = window.OWNER_DEVICE_FLAG_KEY || OWNER_DEVICE_FLAG_KEY;
+                adminAuthenticated = true;
+                sessionStorage.setItem('kashkool_admin_auth', '1');
+                localStorage.setItem(ownerFlagKey, '1');
+                playSound('correct');
+                if (errBox) errBox.classList.add('hidden');
+                updateAdminHeaderUI();
+                openAdminAuthModal();
+            } else {
+                playSound('wrong');
+                if (errBox) {
+                    errBox.innerText = "بيانات الدخول غير صحيحة! يرجى التحقق من البريد الإلكتروني وكلمة المرور.";
+                    errBox.classList.remove('hidden');
+                }
+            }
         }
 
         function updateAdminHeaderUI() {
@@ -3747,13 +3977,14 @@ ${jsonText}
             if (!btn || !icon || !label) return;
 
             if (isAdminLoggedIn()) {
+                btn.classList.remove('hidden');
+                btn.classList.add('flex');
                 btn.className = "bg-emerald-700 hover:bg-emerald-800 text-white border border-emerald-500 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm";
                 icon.className = "fa-solid fa-unlock-keyhole";
                 label.innerText = "وضع المسؤول مفعل";
             } else {
-                btn.className = "bg-slate-800 hover:bg-slate-900 text-amber-300 border border-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm";
-                icon.className = "fa-solid fa-lock";
-                label.innerText = "المسؤول";
+                btn.classList.add('hidden');
+                btn.classList.remove('flex');
             }
             checkAndEnforceStudentGate();
             updateAdminReportsBadge();
@@ -3806,50 +4037,31 @@ ${jsonText}
                 `;
             } else {
                 body.innerHTML = `
-                    <p class="text-slate-600 leading-relaxed">هذه البوابة مخصصة لمشرف الكشكول لإدارة نماذج الأقسام والطلاب المعتمدين وتحدي اليوم.</p>
                     <form onsubmit="handleAdminLogin(event)" class="space-y-3">
                         <div>
                             <label class="block text-xs font-black text-slate-800 mb-1">البريد الإلكتروني للمسؤول</label>
-                            <input id="admin-email-input" type="email" dir="ltr" required placeholder="name@example.com" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 focus:border-blue-600 outline-none">
+                            <input id="admin-email-input" type="email" required placeholder="name@example.com" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900" dir="ltr">
                         </div>
                         <div>
                             <label class="block text-xs font-black text-slate-800 mb-1">كلمة المرور</label>
-                            <input id="admin-pass-input" type="password" dir="ltr" required placeholder="••••••••" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 focus:border-blue-600 outline-none">
+                            <input id="admin-pass-input" type="password" required placeholder="••••••••" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900" dir="ltr">
                         </div>
                         <div id="admin-login-error" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 p-2.5 rounded-xl"></div>
-                        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-amber-300 font-black py-2.5 rounded-xl text-xs transition shadow">
-                            دخول المسؤول 🔓
+                        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-black py-2.5 rounded-xl text-xs transition shadow">
+                            دخول وضع المسؤول 🔓
                         </button>
                     </form>
                 `;
             }
+
             openModal('modal-admin-auth');
         }
 
-        function handleAdminLogin(e) {
-            e.preventDefault();
-            const emailVal = (document.getElementById('admin-email-input').value || '').trim().toLowerCase();
-            const passVal = (document.getElementById('admin-pass-input').value || '').trim();
-            const errBox = document.getElementById('admin-login-error');
-
-            if (emailVal === ADMIN_EMAIL && passVal === ADMIN_PASS) {
-                adminAuthenticated = true;
-                sessionStorage.setItem('kashkool_admin_auth', '1');
-                localStorage.setItem(OWNER_DEVICE_FLAG_KEY, '1');
-                playSound('correct');
-                updateAdminHeaderUI();
-                openAdminAuthModal();
-            } else {
-                playSound('wrong');
-                errBox.innerText = "بيانات الدخول غير صحيحة! لا يُسمح بالدخول إلا لبريد المسؤول المعتمد.";
-                errBox.classList.remove('hidden');
-            }
-        }
-
         function adminLogout() {
+            const ownerFlagKey = window.OWNER_DEVICE_FLAG_KEY || OWNER_DEVICE_FLAG_KEY;
             adminAuthenticated = false;
             sessionStorage.removeItem('kashkool_admin_auth');
-            localStorage.removeItem(OWNER_DEVICE_FLAG_KEY);
+            localStorage.removeItem(ownerFlagKey);
             playSound('click');
             updateAdminHeaderUI();
             closeModal('modal-admin-auth');
@@ -4051,12 +4263,12 @@ ${jsonStr}
 
         function fillSampleMatrix(sectionKey) {
             const sampleFormats = {
-                relation: `[\n  {\n    "q": "أسد : عرين",\n    "opts": ["أ) صقر : وكر", "ب) ماء : نار", "ج) قلم : ورق", "د) شمس : قمر"],\n    "ans": 0,\n    "exp": "علاقة الكائن ومسكنه"\n  }\n]`,
-                completion: `[\n  {\n    "text": "العلم نور والجهل ...........",\n    "opts": ["أ) ظلام", "ب) ضياء", "ج) فرح", "د) أمل"],\n    "ans": 0,\n    "exp": "تضاد معنوي بين العلم والجهل"\n  }\n]`,
-                context: `[\n  {\n    "text": "الصديق الوفي هو الذي يتخلى عنك وقت الشدة.",\n    "opts": ["أ) الصديق", "ب) الوفي", "ج) يتخلى", "د) الشدة"],\n    "ans": 2,\n    "exp": "التصحيح: يساندك بدلاً من يتخلى"\n  }\n]`,
-                reading: `[\n  {\n    "text": "النص: 'القراءة غذاء العقل ومفتاح المعرفة.'\\nالسؤال: شبه الكاتب القراءة بـ:",\n    "opts": ["أ) الغذاء والمفتاح", "ب) السيف والدرع", "ج) البحر والسفينة", "د) الليل والنهار"],\n    "ans": 0,\n    "exp": "التشبيه الصريح في النص"\n  }\n]`,
-                odd: `[\n  {\n    "text": "حدد المفردة الشاذة:",\n    "opts": ["أ) أسد", "ب) نمر", "ج) فهد", "د) أرنب"],\n    "ans": 3,\n    "exp": "الأرنب حيوان أليف عشبي والبقية مفترسات"\n  }\n]`,
-                relationType: `[\n  {\n    "word": "مسجد",\n    "opts": ["أ) محراب", "ب) ملعب", "ج) مطار", "د) ميناء"],\n    "ans": 0,\n    "exp": "المحراب جزء أساسي من المسجد"\n  }\n]`
+                relation: '[\n  {\n    "q": "أسد : عرين",\n    "opts": ["أ) صقر : وكر", "ب) ماء : نار", "ج) قلم : ورق", "د) شمس : قمر"],\n    "ans": 0,\n    "exp": "علاقة الكائن ومسكنه"\n  }\n]',
+                completion: '[\n  {\n    "text": "العلم نور والجهل ...........",\n    "opts": ["أ) ظلام", "ب) ضياء", "ج) فرح", "د) أمل"],\n    "ans": 0,\n    "exp": "تضاد معنوي بين العلم والجهل"\n  }\n]',
+                context: '[\n  {\n    "text": "الصديق الوفي هو الذي يتخلى عنك وقت الشدة.",\n    "opts": ["أ) الصديق", "ب) الوفي", "ج) يتخلى", "د) الشدة"],\n    "ans": 2,\n    "exp": "التصحيح: يساندك بدلاً من يتخلى"\n  }\n]',
+                reading: '[\n  {\n    "text": "النص: \'القراءة غذاء العقل ومفتاح المعرفة.\'\\nالسؤال: شبه الكاتب القراءة بـ:",\n    "opts": ["أ) الغذاء والمفتاح", "ب) السيف والدرع", "ج) البحر والسفينة", "د) الليل والنهار"],\n    "ans": 0,\n    "exp": "التشبيه الصريح في النص"\n  }\n]',
+                odd: '[\n  {\n    "text": "حدد المفردة الشاذة:",\n    "opts": ["أ) أسد", "ب) نمر", "ج) فهد", "د) أرنب"],\n    "ans": 3,\n    "exp": "الأرنب حيوان أليف عشبي والبقية مفترسات"\n  }\n]',
+                relationType: '[\n  {\n    "word": "مسجد",\n    "opts": ["أ) محراب", "ب) ملعب", "ج) مطار", "د) ميناء"],\n    "ans": 0,\n    "exp": "المحراب جزء أساسي من المسجد"\n  }\n]'
             };
             const ta = document.getElementById(`matrix-input-${sectionKey}`);
             if (ta) {
@@ -4892,26 +5104,37 @@ ${jsonStr}
             updateMistakesUI();
         }
 
-        function resetQuiz() {
+        async function resetQuiz() {
             correctQuestionsSet.clear();
             mistakesMap.clear();
             currentScore = 0;
+
+            if (isAdminLoggedIn()) {
+                studentQuestionReports = [];
+                updateAdminReportsBadge();
+                if (window.cloudStorage && window.cloudStorage.saveQuestionReports) {
+                    await window.cloudStorage.saveQuestionReports([]);
+                }
+            }
+
             randomizeAllQuestionsAndOptions();
             recalculateTotalQuestions();
             renderAll();
             if (window.cloudStorage && window.cloudStorage.saveUserProgress) {
                 window.cloudStorage.saveUserProgress();
             }
+            playSound('correct');
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            const ownerFlagKey = window.OWNER_DEVICE_FLAG_KEY || OWNER_DEVICE_FLAG_KEY;
             if (
                 sessionStorage.getItem('kashkool_admin_auth') === '1' ||
-                localStorage.getItem(OWNER_DEVICE_FLAG_KEY) === '1'
+                localStorage.getItem(ownerFlagKey) === '1'
             ) {
                 adminAuthenticated = true;
                 sessionStorage.setItem('kashkool_admin_auth', '1');
-                localStorage.setItem(OWNER_DEVICE_FLAG_KEY, '1');
+                localStorage.setItem(ownerFlagKey, '1');
             }
             let initialSnap = window.BAKED_CLOUD_SNAPSHOT || null;
             if (!initialSnap) {
@@ -4938,7 +5161,9 @@ ${jsonStr}
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, onSnapshot, setLogLevel } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        setLogLevel("error");
 
         const firebaseConfig = {
             apiKey: "AIzaSy" + "CDt_wB2m0fJ43p7-q3Z0vU6L09D9rV7-M",
@@ -4952,7 +5177,11 @@ ${jsonStr}
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-        const db = getFirestore(app);
+        const db = initializeFirestore(app, {
+            localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+            experimentalAutoDetectLongPolling: true,
+            useFetchStreams: false
+        });
 
         const APP_ID = "qodrat1";
         const SHARED_BANK_DOC_PATH = doc(db, "artifacts", APP_ID, "public", "data", "kashkool_bank", "questions_bank_v1");
@@ -4962,20 +5191,25 @@ ${jsonStr}
         let cloudSyncState = "connecting";
         let listenerStarted = false;
 
-        function setCloudBadge(status, text) {
-            cloudSyncState = status;
+        function setCloudBadge(mode, text) {
+            cloudSyncState = mode;
             const dot = document.getElementById('cloud-sync-dot');
             const label = document.getElementById('cloud-sync-text');
-            if (!dot || !label) return;
-            label.innerText = text;
-            if (status === 'connected') {
-                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]";
-            } else if (status === 'local') {
-                dot.className = "w-2.5 h-2.5 rounded-full bg-blue-500";
-            } else {
-                dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse";
+            if (label) label.innerText = text;
+            if (dot) {
+                dot.className = 'w-2 h-2 rounded-full';
+                if (mode === 'connected') dot.classList.add('bg-emerald-500');
+                else if (mode === 'local') dot.classList.add('bg-blue-500');
+                else dot.classList.add('bg-amber-400', 'animate-pulse');
             }
         }
+
+        setTimeout(() => {
+            if (cloudSyncState === "connecting") {
+                setCloudBadge("local", "الوضع المحلي النشط 💾");
+                lastCloudError = "Operating in resilient offline/local-first mode (cloud unreachable or restricted).";
+            }
+        }, 6000);
 
         window.getCloudDiagnosticsText = function() {
             return [
@@ -5148,7 +5382,6 @@ ${jsonStr}
             }
         }
 
-        // 1. تغيير اسم أي نموذج (نموذج 1 الأساسي أو النماذج الإضافية)
         async function renameModelInCloud(sectionKey, relId, modelIdx, newTitle) {
             await ensureFirebaseAuth();
             try {
@@ -5181,7 +5414,6 @@ ${jsonStr}
             }
         }
 
-        // 2. حذف نموذج إضافي بالكامل
         async function deleteModelFromCloud(sectionKey, relId, modelIdx) {
             await ensureFirebaseAuth();
             try {
@@ -5208,7 +5440,6 @@ ${jsonStr}
             }
         }
 
-        // 3. حذف سؤال واحد من النموذج الأساسي أو من أي نموذج إضافي
         async function deleteQuestionFromModelInCloud(sectionKey, relId, modelIdx, qKey, questionItem) {
             await ensureFirebaseAuth();
             try {
@@ -5249,7 +5480,6 @@ ${jsonStr}
             }
         }
 
-        // 4. إضافة مصفوفة أسئلة إما كنموذج جديد أو داخل النموذج المحدد حالياً
         async function appendMatrixToCloud(sectionKey, relId, newItems, options = {}) {
             await ensureFirebaseAuth();
             try {
@@ -5302,7 +5532,6 @@ ${jsonStr}
                             targetModelIdx = activeModelIdx;
                             modelTitle = targetM.title;
                         } else if (targetMode === 'append_current' && activeModelIdx === 0) {
-                            // إذا كان النموذج الأساسي محدداً وطلب الإضافة له، نضيفها في نموذج مخصص مرتبط أو ننشئ نموذجاً
                             if (nextData.relationModels[relId].length === 0) {
                                 const titleToUse = customTitle || "نموذج 2 (إضافي)";
                                 nextData.relationModels[relId].push({
@@ -5472,6 +5701,22 @@ ${jsonStr}
             return doc(db, "artifacts", APP_ID, "users", uid, "progress", "main");
         }
 
+        function getStudentEmailProgressDocRef(email) {
+            const safeEmailKey = String(email || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+            return doc(db, "artifacts", APP_ID, "public", "data", "student_progress", safeEmailKey);
+        }
+
+        async function fetchStudentProgressByEmail(email) {
+            await ensureFirebaseAuth();
+            try {
+                const snap = await getDoc(getStudentEmailProgressDocRef(email));
+                if (snap.exists()) {
+                    return snap.data();
+                }
+            } catch (e) {}
+            return null;
+        }
+
         async function saveUserProgress() {
             const dailyState = getStudentDailyState();
             const payload = {
@@ -5480,6 +5725,7 @@ ${jsonStr}
                 mistakes: Array.from(mistakesMap.values()),
                 dailyProgress: dailyState,
                 studentEmail: currentStudentSession ? currentStudentSession.email : '',
+                studentName: currentStudentSession ? currentStudentSession.name : '',
                 updatedAt: Date.now()
             };
             localStorage.setItem('kashkool_user_progress_v1', JSON.stringify(payload));
@@ -5488,6 +5734,9 @@ ${jsonStr}
                 if (currentUserId) {
                     await setDoc(getUserProgressDocRef(), payload, { merge: true });
                 }
+                if (currentStudentSession && currentStudentSession.email) {
+                    await setDoc(getStudentEmailProgressDocRef(currentStudentSession.email), payload, { merge: true });
+                }
             } catch (e) {}
         }
 
@@ -5495,7 +5744,11 @@ ${jsonStr}
             await ensureFirebaseAuth();
             let data = null;
             try {
-                if (currentUserId) {
+                if (currentStudentSession && currentStudentSession.email) {
+                    const emailSnap = await getDoc(getStudentEmailProgressDocRef(currentStudentSession.email));
+                    if (emailSnap.exists()) data = emailSnap.data();
+                }
+                if (!data && currentUserId) {
                     const snap = await getDoc(getUserProgressDocRef());
                     if (snap.exists()) data = snap.data();
                 }
@@ -5550,6 +5803,7 @@ ${jsonStr}
             deleteQuestionFromModelInCloud,
             saveUserProgress,
             loadUserProgress,
+            fetchStudentProgressByEmail,
             saveQuestionReports,
             saveOverridesAndReports,
             fetchLatestApprovedStudents,
