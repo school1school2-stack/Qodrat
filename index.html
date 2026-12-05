@@ -549,6 +549,21 @@
                 </div>
             </div>
 
+            <!-- جدول جدولة وتوزيع مصفوفات الأسبوع في تحدي اليوم -->
+            <div id="dc-week-schedule-box" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                    <div>
+                        <h4 class="text-xs sm:text-sm font-black text-slate-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-calendar-week text-blue-600"></i>
+                            <span>جدول مصفوفات تحدي اليوم الموزعة على الأيام والتواريخ</span>
+                        </h4>
+                        <p class="text-[11px] text-slate-500 font-bold">تُفتح مصفوفة كل يوم تلقائياً في تاريخها المحدد، وتُحجب مصفوفات الأيام اللاحقة عن الطالب حتى يحين موعدها.</p>
+                    </div>
+                    <span id="dc-today-date-pill" class="bg-blue-100 text-blue-900 border border-blue-300 px-3 py-1 rounded-xl text-[11px] font-black"></span>
+                </div>
+                <div id="dc-week-schedule-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+            </div>
+
             <div id="dc-quiz-area" class="space-y-4"></div>
         </div>
     </div>
@@ -2504,6 +2519,183 @@
             return `kashkool_daily_state_v1_${emailKey}`;
         }
 
+        // ==================== مساعدات التاريخ والتوزيع التسلسلي لأيام الأسبوع ====================
+        const ARABIC_WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+        function toLocalDateIsoKey(dateObj) {
+            const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function formatArabicDayAndDate(dateObj) {
+            const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
+            const dayName = ARABIC_WEEKDAYS[d.getDay()];
+            const formattedNum = d.toLocaleDateString('ar-SA', { year: 'numeric', month: '2-digit', day: '2-digit' });
+            return {
+                dayName,
+                dateKey: toLocalDateIsoKey(d),
+                formattedNum,
+                fullLabel: `${dayName} (${formattedNum})`
+            };
+        }
+
+        function getNextMidnightTimestamp(fromMs = Date.now()) {
+            const d = new Date(fromMs);
+            return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 0, 0, 0).getTime();
+        }
+
+        function formatRemainingDuration(ms) {
+            const safeMs = Math.max(0, Number(ms) || 0);
+            const hours = Math.floor(safeMs / 3600000);
+            const mins = Math.floor((safeMs % 3600000) / 60000);
+            const secs = Math.floor((safeMs % 60000) / 1000);
+            return `${String(hours).padStart(2, '0')}س : ${String(mins).padStart(2, '0')}د : ${String(secs).padStart(2, '0')}ث`;
+        }
+
+        // تحويل مصفوفة أسئلة خام (سواء كانت مصفوفة واحدة أو مصفوفة مصفوفات لأيام الأسبوع) إلى قائمة أسئلة منظمة
+        function normalizeSingleDailyQuestionList(rawList) {
+            if (!Array.isArray(rawList)) return [];
+            const out = [];
+            rawList.forEach(item => {
+                if (!item || typeof item !== 'object') return;
+                if (!Array.isArray(item.opts) || item.opts.length !== 4) return;
+                const ansNum = typeof item.ans === 'number' ? item.ans : parseInt(item.ans, 10);
+                if (isNaN(ansNum) || ansNum < 0 || ansNum > 3) return;
+                const qText = item.qText || item.q || item.text || (item.word ? `الكلمة الرئيسية: [${item.word}]` : '');
+                if (!String(qText || '').trim()) return;
+                out.push({
+                    section: String(item.section || 'تحدي اليوم').trim(),
+                    qText: String(qText).trim(),
+                    opts: item.opts.map(String),
+                    ans: ansNum,
+                    exp: String(item.exp || 'إجابة معتمدة.').trim()
+                });
+            });
+            return out;
+        }
+
+        // تحليل نص الإدخال للمسؤول: يدعم لصق مصفوفة يوم واحد [...] أو عدة مصفوفات [[...],[...]] أو مصفوفات متتالية مفصولة
+        function parseDailyChallengeMatricesInput(rawText) {
+            const trimmed = String(rawText || '').trim();
+            if (!trimmed) throw new Error("يرجى لصق مصفوفة أو عدة مصفوفات أسئلة أولاً.");
+
+            let cleaned = trimmed
+                .replace(/^\s*(const|let|var)\s+[\w\u0600-\u06FF]+\s*=\s*/i, '')
+                .replace(/;\s*$/, '')
+                .trim();
+
+            // إذا لصق المسؤول عدة مصفوفات متجاورة مثل [ {...} ] , [ {...} ] أو [ {...} ] [ {...} ]
+            if (!cleaned.startsWith('[[')) {
+                const candidateWrapped = `[${cleaned.replace(/\]\s*,?\s*\[/g, '],[')}]`;
+                try {
+                    const testWrapped = JSON.parse(candidateWrapped);
+                    if (Array.isArray(testWrapped) && testWrapped.length > 1 && Array.isArray(testWrapped[0])) {
+                        cleaned = candidateWrapped;
+                    }
+                } catch (e) {}
+            }
+
+            const parsed = JSON.parse(cleaned);
+            if (!Array.isArray(parsed) || parsed.length === 0) {
+                throw new Error("يجب أن تكون البيانات مصفوفة JSON صالحة.");
+            }
+
+            const batches = [];
+            if (Array.isArray(parsed[0])) {
+                parsed.forEach((subArr, idx) => {
+                    const normalized = normalizeSingleDailyQuestionList(subArr);
+                    if (normalized.length === 0) {
+                        throw new Error(`المصفوفة رقم (${idx + 1}) لا تحتوي على أسئلة صالحة (تأكد من opts من 4 خيارات و ans من 0 إلى 3).`);
+                    }
+                    batches.push(normalized);
+                });
+            } else {
+                const normalized = normalizeSingleDailyQuestionList(parsed);
+                if (normalized.length === 0) {
+                    throw new Error("لم يتم العثور على أسئلة صالحة في المصفوفة.");
+                }
+                batches.push(normalized);
+            }
+
+            return batches;
+        }
+
+        // الحصول على مصفوفات الأيام المجدولة مع ضمان وجود اليوم والتاريخ التسلسلي لكل مصفوفة
+        function getScheduledDailyChallengeEntries() {
+            const list = Array.isArray(dailyChallengeDays) ? dailyChallengeDays : [];
+            const baseDate = new Date();
+            baseDate.setHours(0, 0, 0, 0);
+
+            return list.map((entry, idx) => {
+                // إذا كان للمصفوفة تاريخ مخزن مسبقاً نحافظ على تسلسله أو نربطه بموضعه في الجدول
+                let targetDate;
+                if (entry && entry.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(entry.dateKey)) {
+                    const [yy, mm, dd] = entry.dateKey.split('-').map(Number);
+                    targetDate = new Date(yy, mm - 1, dd, 0, 0, 0, 0);
+                } else {
+                    targetDate = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + idx, 0, 0, 0, 0);
+                }
+                const info = formatArabicDayAndDate(targetDate);
+                const qs = normalizeSingleDailyQuestionList(entry && entry.questions ? entry.questions : []);
+                return {
+                    slotIndex: idx,
+                    dayNumber: idx + 1,
+                    dateKey: info.dateKey,
+                    dayName: info.dayName,
+                    formattedNum: info.formattedNum,
+                    label: `${info.dayName} • ${info.formattedNum}`,
+                    questions: qs
+                };
+            });
+        }
+
+        // إيجاد مصفوفة اليوم الحالي (أو أحدث مصفوفة حان تاريخها ولم تُحل بعد، أو أقرب مصفوفة قادمة)
+        function resolveTodayDailyChallengeEntry() {
+            const entries = getScheduledDailyChallengeEntries();
+            const todayKey = toLocalDateIsoKey(new Date());
+            const state = getStudentDailyState();
+            const solvedKeys = new Set(state.completedDateKeys || []);
+
+            const exactToday = entries.find(e => e.dateKey === todayKey);
+            if (exactToday) {
+                return {
+                    status: 'available',
+                    entry: exactToday,
+                    allEntries: entries,
+                    alreadySolvedToday: solvedKeys.has(exactToday.dateKey) || (state.lastCompletedDateKey === todayKey)
+                };
+            }
+
+            const pastUnfinished = entries.filter(e => e.dateKey < todayKey && !solvedKeys.has(e.dateKey));
+            if (pastUnfinished.length > 0) {
+                return {
+                    status: 'available',
+                    entry: pastUnfinished[0],
+                    allEntries: entries,
+                    alreadySolvedToday: false
+                };
+            }
+
+            const futureEntries = entries.filter(e => e.dateKey > todayKey);
+            if (futureEntries.length > 0) {
+                return {
+                    status: 'waiting_future',
+                    nextEntry: futureEntries[0],
+                    allEntries: entries,
+                    alreadySolvedToday: false
+                };
+            }
+
+            return {
+                status: entries.length > 0 ? 'all_past_completed' : 'no_matrices',
+                allEntries: entries,
+                alreadySolvedToday: false
+            };
+        }
+
         function getStudentDailyState() {
             try {
                 const raw = localStorage.getItem(getStudentDailyStorageKey());
@@ -2511,11 +2703,13 @@
                     const parsed = JSON.parse(raw);
                     return {
                         completedDays: Array.isArray(parsed.completedDays) ? parsed.completedDays : [],
+                        completedDateKeys: Array.isArray(parsed.completedDateKeys) ? parsed.completedDateKeys : [],
+                        lastCompletedDateKey: parsed.lastCompletedDateKey || '',
                         lastCompletedTimestamp: Number(parsed.lastCompletedTimestamp) || 0
                     };
                 }
             } catch (e) {}
-            return { completedDays: [], lastCompletedTimestamp: 0 };
+            return { completedDays: [], completedDateKeys: [], lastCompletedDateKey: '', lastCompletedTimestamp: 0 };
         }
 
         function saveStudentDailyState(state) {
@@ -2529,28 +2723,46 @@
             const sub = document.getElementById('daily-challenge-banner-sub');
             if (!chip || !sub) return;
 
+            const todayInfo = formatArabicDayAndDate(new Date());
+            const resolution = resolveTodayDailyChallengeEntry();
             const state = getStudentDailyState();
-            const now = Date.now();
-            const twentyFourHoursMs = 24 * 60 * 60 * 1000;
-            const elapsed = now - (state.lastCompletedTimestamp || 0);
 
-            if (state.lastCompletedTimestamp && elapsed < twentyFourHoursMs && !isAdminLoggedIn()) {
-                const remMs = twentyFourHoursMs - elapsed;
-                const remH = Math.floor(remMs / (1000 * 60 * 60));
-                const remM = Math.floor((remMs % (1000 * 60 * 60)) / (1000 * 60));
-                chip.className = "text-[10px] bg-amber-600 text-white px-2.5 py-0.5 rounded-full";
-                chip.innerText = `متبقي ${remH}س ${remM}د ⏳`;
-                sub.innerText = `أتممت تحدي اليوم بنجاح (${state.completedDays.length} أيام منجزة)! سيتاح التحدي القادم بعد انتهاء العد التنازلي.`;
-            } else {
+            if (isAdminLoggedIn()) {
+                chip.className = "text-[10px] bg-indigo-600 text-white px-2.5 py-0.5 rounded-full";
+                chip.innerText = `جدولة الأسبوع (${resolution.allEntries.length}) 📅`;
+                sub.innerText = `اليوم: ${todayInfo.fullLabel} • أضف مصفوفات الأسبوع مرة واحدة لتتوزع تلقائياً على الأيام والتواريخ.`;
+                return;
+            }
+
+            if (resolution.status === 'available' && !resolution.alreadySolvedToday) {
                 chip.className = "text-[10px] bg-emerald-600 text-white px-2.5 py-0.5 rounded-full";
-                chip.innerText = "متاح الآن 🔥";
-                sub.innerText = state.completedDays.length > 0
-                    ? `أنجزت (${state.completedDays.length}) أيام حتى الآن! ابدأ تحدي اليوم الجديد (25 سؤالاً) وتابع تطور مستواك.`
-                    : "اختبر نفسك في 25 سؤالاً يومياً، وتابع تطور مستواك ومقارنة أدائك بين كل يوم وآخر.";
+                chip.innerText = `متاح (${resolution.entry.dayName}) 🔥`;
+                sub.innerText = `مصفوفة تحدي ${resolution.entry.label} جاهزة للحل الآن (${resolution.entry.questions.length} سؤالاً).`;
+            } else if (resolution.status === 'available' && resolution.alreadySolvedToday) {
+                const remMs = getNextMidnightTimestamp(Date.now()) - Date.now();
+                chip.className = "text-[10px] bg-amber-600 text-white px-2.5 py-0.5 rounded-full";
+                chip.innerText = `أُنجز • غداً ${formatRemainingDuration(remMs).split(' : ')[0]}س ⏳`;
+                sub.innerText = `أتممت تحدي ${resolution.entry.label}! مصفوفة الغد ستُفتح تلقائياً عند منتصف الليل.`;
+            } else if (resolution.status === 'waiting_future') {
+                const [yy, mm, dd] = resolution.nextEntry.dateKey.split('-').map(Number);
+                const targetMidnight = new Date(yy, mm - 1, dd, 0, 0, 0, 0).getTime();
+                const remMs = Math.max(0, targetMidnight - Date.now());
+                chip.className = "text-[10px] bg-amber-600 text-white px-2.5 py-0.5 rounded-full";
+                chip.innerText = `يُفتح ${resolution.nextEntry.dayName} ⏳`;
+                sub.innerText = `المصفوفة القادمة (${resolution.nextEntry.label}) محجوبة حتى موعدها • المتبقي: ${formatRemainingDuration(remMs)}.`;
+            } else {
+                chip.className = "text-[10px] bg-slate-600 text-white px-2.5 py-0.5 rounded-full";
+                chip.innerText = `${todayInfo.dayName} 📅`;
+                sub.innerText = `أنجزت (${state.completedDays.length}) تحديات حتى الآن • بانتظار إضافة مصفوفة جديدة من الأستاذ.`;
             }
         }
 
         function generateDailyChallengeQuestionsPool(dayIndex = 0) {
+            const entries = getScheduledDailyChallengeEntries();
+            if (entries[dayIndex] && Array.isArray(entries[dayIndex].questions) && entries[dayIndex].questions.length > 0) {
+                return entries[dayIndex].questions.map(q => shuffleQuestionOptions(q));
+            }
+
             const allPool = [];
             Object.keys(realRelationsData).forEach(rKey => {
                 const rel = realRelationsData[rKey];
@@ -2570,15 +2782,193 @@
             oddData.forEach(item => allPool.push({ section: 'المفردة الشاذة', qText: item.text, opts: [...item.opts], ans: item.ans, exp: item.exp || '' }));
             relationTypeData.forEach(item => allPool.push({ section: 'الارتباط اللفظي', qText: `الكلمة الرئيسية: [${item.word}]`, opts: [...item.opts], ans: item.ans, exp: item.exp || '' }));
 
-            if (Array.isArray(dailyChallengeDays) && dailyChallengeDays[dayIndex] && Array.isArray(dailyChallengeDays[dayIndex].questions) && dailyChallengeDays[dayIndex].questions.length > 0) {
-                return dailyChallengeDays[dayIndex].questions.map(q => shuffleQuestionOptions(q));
-            }
             return shuffleArray(allPool).slice(0, 25).map(q => shuffleQuestionOptions(q));
         }
 
         function openDailyChallengeModal() {
             renderDailyChallengeModalContent();
             openModal('modal-daily-challenge');
+        }
+
+        // رسم جدول أيام الأسبوع والتواريخ الموزعة (مع إخفاء محتوى الأيام المستقبلية عن الطالب)
+        function renderWeekScheduleCards(resolution) {
+            const todayPill = document.getElementById('dc-today-date-pill');
+            const listBox = document.getElementById('dc-week-schedule-list');
+            const todayInfo = formatArabicDayAndDate(new Date());
+            if (todayPill) todayPill.innerText = `اليوم: ${todayInfo.fullLabel}`;
+            if (!listBox) return;
+
+            const entries = resolution.allEntries || [];
+            const state = getStudentDailyState();
+            const solvedKeys = new Set(state.completedDateKeys || []);
+
+            if (entries.length === 0) {
+                listBox.innerHTML = `
+                    <div class="col-span-full bg-white border border-dashed border-slate-300 rounded-xl p-4 text-center text-xs font-bold text-slate-500">
+                        لا توجد مصفوفات أسبوعية مجدولة في السحابة حتى الآن. يمكن للمسؤول إضافة مصفوفة واحدة أو عدة مصفوفات أسبوعية دفعة واحدة من اللوحة أعلاه.
+                    </div>
+                `;
+                return;
+            }
+
+            listBox.innerHTML = entries.map((entry, idx) => {
+                const isToday = entry.dateKey === todayInfo.dateKey;
+                const isPast = entry.dateKey < todayInfo.dateKey;
+                const isFuture = entry.dateKey > todayInfo.dateKey;
+                const isSolved = solvedKeys.has(entry.dateKey);
+
+                // الطالب لا يرى تفاصيل مصفوفات المستقبل ولا يستطيع فتحها قبل تاريخها
+                if (isFuture && !isAdminLoggedIn()) {
+                    return `
+                        <div class="bg-slate-100 border-2 border-slate-300 rounded-xl p-3 space-y-1.5 opacity-85">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black text-slate-700">${entry.dayName} • ${entry.formattedNum}</span>
+                                <span class="bg-slate-300 text-slate-800 text-[10px] font-black px-2 py-0.5 rounded-full">مغلق حتى موعده 🔒</span>
+                            </div>
+                            <p class="text-[11px] font-bold text-slate-500">سيُفتح هذا التحدي تلقائياً عند حلول تاريخ ${entry.formattedNum}.</p>
+                        </div>
+                    `;
+                }
+
+                let badgeHtml = `<span class="bg-blue-100 text-blue-900 text-[10px] font-black px-2 py-0.5 rounded-full">مجدول</span>`;
+                let cardBorder = "bg-white border-slate-200";
+                if (isToday && !isSolved) {
+                    badgeHtml = `<span class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">متاح اليوم 🔥</span>`;
+                    cardBorder = "bg-emerald-50/70 border-emerald-400";
+                } else if (isSolved) {
+                    badgeHtml = `<span class="bg-blue-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">مكتمل ✓</span>`;
+                    cardBorder = "bg-blue-50/60 border-blue-300";
+                } else if (isPast && !isSolved) {
+                    badgeHtml = `<span class="bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">فائت / متاح</span>`;
+                    cardBorder = "bg-amber-50/60 border-amber-300";
+                } else if (isFuture && isAdminLoggedIn()) {
+                    badgeHtml = `<span class="bg-indigo-100 text-indigo-900 text-[10px] font-black px-2 py-0.5 rounded-full">قادم (مخفي عن الطالب) 👁️</span>`;
+                    cardBorder = "bg-indigo-50/50 border-indigo-300";
+                }
+
+                const adminDeleteBtn = isAdminLoggedIn()
+                    ? `<button type="button" onclick="deleteScheduledDailyDay(${idx})" class="text-[10px] bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 px-2 py-0.5 rounded-lg font-black">حذف المصفوفة</button>`
+                    : '';
+
+                return `
+                    <div class="${cardBorder} border-2 rounded-xl p-3 space-y-1.5">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-black text-slate-900">${entry.dayName} • ${entry.formattedNum}</span>
+                            ${badgeHtml}
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] font-bold text-slate-600 pt-0.5">
+                            <span>${entry.questions.length} سؤالاً</span>
+                            ${adminDeleteBtn}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // إضافة مصفوفة واحدة أو عدة مصفوفات دفعة واحدة وتوزيعها تسلسلياً على الأيام والتواريخ
+        async function submitDailyChallengeMatrices() {
+            if (!isAdminLoggedIn()) return;
+            const ta = document.getElementById('admin-dc-matrices-input');
+            const msgBox = document.getElementById('admin-dc-status-msg');
+            if (!ta || !msgBox) return;
+
+            const raw = ta.value.trim();
+            let batches;
+            try {
+                batches = parseDailyChallengeMatricesInput(raw);
+            } catch (err) {
+                playSound('wrong');
+                msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-rose-950/90 text-rose-200 border border-rose-500 block";
+                msgBox.innerText = `خطأ في المصفوفة: ${err.message}`;
+                return;
+            }
+
+            const existing = Array.isArray(dailyChallengeDays) ? [...dailyChallengeDays] : [];
+            const baseDate = new Date();
+            baseDate.setHours(0, 0, 0, 0);
+
+            // نبدأ التوزيع من تاريخ آخر مصفوفة مضافة + يوم، أو من اليوم إذا لم توجد مصفوفات سابقة
+            let nextStartDate = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), 0, 0, 0, 0);
+            if (existing.length > 0) {
+                const lastEntry = existing[existing.length - 1];
+                if (lastEntry && lastEntry.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(lastEntry.dateKey)) {
+                    const [yy, mm, dd] = lastEntry.dateKey.split('-').map(Number);
+                    nextStartDate = new Date(yy, mm - 1, dd + 1, 0, 0, 0, 0);
+                } else {
+                    nextStartDate = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + existing.length, 0, 0, 0, 0);
+                }
+            }
+
+            const addedLabels = [];
+            batches.forEach((qsBatch, offset) => {
+                const slotDate = new Date(nextStartDate.getFullYear(), nextStartDate.getMonth(), nextStartDate.getDate() + offset, 0, 0, 0, 0);
+                const info = formatArabicDayAndDate(slotDate);
+                existing.push({
+                    dayNumber: existing.length + 1,
+                    dateKey: info.dateKey,
+                    dayName: info.dayName,
+                    label: `${info.dayName} • ${info.formattedNum}`,
+                    questions: qsBatch,
+                    createdAt: Date.now()
+                });
+                addedLabels.push(`${info.dayName} (${info.formattedNum})`);
+            });
+
+            dailyChallengeDays = existing;
+            msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-blue-950/90 text-blue-200 border border-blue-500 block";
+            msgBox.innerText = `جاري توزيع (${batches.length}) مصفوفة وتسميتها وحفظها في السحابة...`;
+
+            if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
+                const res = await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
+                if (res && !res.ok) {
+                    playSound('wrong');
+                    msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-rose-950/90 text-rose-200 border border-rose-500 block";
+                    msgBox.innerText = `تعذر الحفظ في السحابة: ${res.error}`;
+                    return;
+                }
+            }
+
+            ta.value = '';
+            playSound('correct');
+            updateDailyChallengeBannerStatus();
+            renderDailyChallengeModalContent();
+            const updatedMsgBox = document.getElementById('admin-dc-status-msg');
+            if (updatedMsgBox) {
+                updatedMsgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-950/90 text-emerald-200 border border-emerald-500 block";
+                updatedMsgBox.innerText = `تمت إضافة وتوزيع (${batches.length}) مصفوفة تسلسلياً بنجاح: [${addedLabels.join(' ⬅️ ')}] ✅`;
+            }
+        }
+
+        async function deleteScheduledDailyDay(slotIndex) {
+            if (!isAdminLoggedIn()) return;
+            const list = Array.isArray(dailyChallengeDays) ? [...dailyChallengeDays] : [];
+            if (slotIndex < 0 || slotIndex >= list.length) return;
+            list.splice(slotIndex, 1);
+            dailyChallengeDays = list;
+            if (window.cloudStorage && window.cloudStorage.saveDailyChallenges) {
+                await window.cloudStorage.saveDailyChallenges(dailyChallengeDays);
+            }
+            playSound('click');
+            updateDailyChallengeBannerStatus();
+            renderDailyChallengeModalContent();
+        }
+
+        function fillSampleDailyWeekMatrices() {
+            const ta = document.getElementById('admin-dc-matrices-input');
+            if (!ta) return;
+            const sampleTwoDays = [
+                [
+                    { "section": "التناظر اللفظي", "qText": "قلم : كتابة", "opts": ["أ) سكين : قطع", "ب) ماء : نار", "ج) عين : نوم", "د) شمس : ليل"], "ans": 0, "exp": "أداة ووظيفتها" },
+                    { "section": "إكمال الجمل", "qText": "العلم نور والجهل ...........", "opts": ["أ) ظلام", "ب) ضياء", "ج) نجاح", "د) أمل"], "ans": 0, "exp": "تضاد معنوي" }
+                ],
+                [
+                    { "section": "الخطأ السياقي", "qText": "الكريم يبذل ماله في وجوه الخير والبخيل يحرم نفسه من التقتير.", "opts": ["أ) الكريم", "ب) الخير", "ج) يحرم", "د) التقتير"], "ans": 3, "exp": "التصحيح: الإنفاق أو الخير" },
+                    { "section": "المفردة الشاذة", "qText": "حدد المفردة الشاذة:", "opts": ["أ) تفاح", "ب) موز", "ج) برتقال", "د) خيار"], "ans": 3, "exp": "الخيار من الخضروات" }
+                ]
+            ];
+            ta.value = JSON.stringify(sampleTwoDays, null, 2);
+            ta.focus();
+            playSound('click');
         }
 
         function renderDailyChallengeModalContent() {
@@ -2623,7 +3013,7 @@
                         const hPct = Math.max(15, Math.min(100, d.pct || 0));
                         return `
                             <div class="flex flex-col items-center gap-1 min-w-[44px]">
-                                <span class="text-[10px] font-black text-amber-300">${d.score}/25</span>
+                                <span class="text-[10px] font-black text-amber-300">${d.score}/${d.total}</span>
                                 <div class="w-7 bg-slate-800 rounded-t-lg h-16 flex items-end overflow-hidden border border-slate-600">
                                     <div class="w-full bg-gradient-to-t from-emerald-500 to-amber-400 rounded-t-md" style="height: ${hPct}%"></div>
                                 </div>
@@ -2637,7 +3027,7 @@
                     listEl.innerHTML = completed.slice().reverse().slice(0, 4).map(d => `
                         <div class="bg-white/10 border border-white/15 rounded-xl p-2.5 flex justify-between items-center text-xs">
                             <div>
-                                <span class="font-black text-white block">اليوم ${d.dayNumber} (${d.dateStr || ''})</span>
+                                <span class="font-black text-white block">${d.dayLabel || ('اليوم ' + d.dayNumber)} (${d.dateStr || ''})</span>
                                 <span class="text-[10px] text-amber-200">${d.levelLabel || ''}</span>
                             </div>
                             <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-2.5 py-1 rounded-lg font-black">
@@ -2653,15 +3043,40 @@
                 if (diffEl) diffEl.innerText = 'بداية جديدة';
             }
 
+            // لوحة المسؤول لإضافة مصفوفات الأسبوع مرة واحدة وتتوزع وتتسمى تسلسلياً باليوم والتاريخ
             if (adminPanel) {
                 if (isAdminLoggedIn()) {
                     adminPanel.classList.remove('hidden');
                     adminPanel.innerHTML = `
-                        <div class="bg-indigo-50 border-2 border-indigo-300 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
-                            <span class="font-black text-indigo-950"><i class="fa-solid fa-crown text-amber-600"></i> أدوات المسؤول لتحدي اليوم:</span>
-                            <button type="button" onclick="resetCurrentStudentDailyCooldownForTest()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-3 py-1.5 rounded-xl text-xs shadow">
-                                تصفير مؤقت الـ 24 ساعة للتجربة 🔄
-                            </button>
+                        <div class="bg-[#0f172a] text-white border-2 border-amber-400 rounded-2xl p-4 sm:p-5 space-y-3 shadow-xl">
+                            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700 pb-2.5">
+                                <div>
+                                    <h4 class="text-xs sm:text-sm font-black text-amber-300 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-crown text-amber-400"></i>
+                                        <span>إضافة مصفوفات الأسبوع دفعة واحدة (توزيع وتسمية تلقائية باليوم والتاريخ) 📅</span>
+                                    </h4>
+                                    <p class="text-[11px] text-slate-300 font-bold mt-0.5">
+                                        الصق مصفوفة واحدة أو عدة مصفوفات متتالية <code class="text-emerald-300">[[...], [...]]</code> لتأخذ كل واحدة تلقائياً اليوم والتاريخ التالي ولن تُفتح للطالب إلا في تاريخها.
+                                    </p>
+                                </div>
+                                <button type="button" onclick="fillSampleDailyWeekMatrices()" class="bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 px-3 py-1.5 rounded-xl text-[11px] font-black transition">
+                                    مثال مصفوفتين ليومين 🧪
+                                </button>
+                            </div>
+
+                            <textarea id="admin-dc-matrices-input" rows="5" dir="ltr" placeholder='[ [ { "section": "التناظر", "qText": "قلم : كتابة", "opts": ["أ) سكين : قطع", "ب) ...", "ج) ...", "د) ..."], "ans": 0, "exp": "..." } ], [ { "section": "إكمال الجمل", "qText": "...", "opts": ["أ) ...", "ب) ...", "ج) ...", "د) ..."], "ans": 0, "exp": "..." } ] ]' class="w-full bg-[#020617] border border-slate-700 focus:border-amber-400 rounded-xl p-3 text-xs font-mono text-emerald-300 outline-none leading-relaxed"></textarea>
+
+                            <div id="admin-dc-status-msg" class="hidden text-xs font-bold p-2.5 rounded-xl"></div>
+
+                            <div class="flex flex-wrap justify-between items-center gap-2">
+                                <button type="button" onclick="resetCurrentStudentDailyCooldownForTest()" class="bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-600 font-black px-3 py-2 rounded-xl text-xs transition">
+                                    تصفير حالة إنجاز اليوم للتجربة 🔄
+                                </button>
+                                <button type="button" onclick="submitDailyChallengeMatrices()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-5 py-2.5 rounded-xl text-xs shadow-lg transition flex items-center gap-2">
+                                    <i class="fa-solid fa-calendar-plus"></i>
+                                    <span>توزيع وحفظ مصفوفات الأسبوع ☁️</span>
+                                </button>
+                            </div>
                         </div>
                     `;
                 } else {
@@ -2670,36 +3085,50 @@
                 }
             }
 
-            const now = Date.now();
-            const twentyFourHoursMs = 24 * 60 * 60 * 1000;
-            const elapsed = now - (state.lastCompletedTimestamp || 0);
+            const resolution = resolveTodayDailyChallengeEntry();
+            renderWeekScheduleCards(resolution);
 
-            if (state.lastCompletedTimestamp && elapsed < twentyFourHoursMs && !isAdminLoggedIn()) {
+            if (dcCountdownTimer) {
+                clearInterval(dcCountdownTimer);
+                dcCountdownTimer = null;
+            }
+
+            // إذا أنهى الطالب تحدي اليوم الحالي أو ينتظر مصفوفة الغد القادمة: نعرض عداد الوقت المتبقي ولا نفتح مصفوفة الغد
+            if (!isAdminLoggedIn() && (resolution.alreadySolvedToday || resolution.status === 'waiting_future')) {
+                let targetOpenMs = getNextMidnightTimestamp(Date.now());
+                let boxTitle = "أتممت تحدي اليوم بنجاح! 🎉";
+                let boxDesc = "تم تسجيل درجتك بنجاح. لا تُفتح مصفوفة اليوم التالي إلا في تاريخها، وإليك الوقت المتبقي على فتحها:";
+
+                if (resolution.status === 'waiting_future' && resolution.nextEntry) {
+                    const [yy, mm, dd] = resolution.nextEntry.dateKey.split('-').map(Number);
+                    targetOpenMs = new Date(yy, mm - 1, dd, 0, 0, 0, 0).getTime();
+                    boxTitle = `مصفوفة (${resolution.nextEntry.label}) محجوبة حتى موعدها 🔒`;
+                    boxDesc = `تُفتح هذه المصفوفة تلقائياً عند دخول تاريخ ${resolution.nextEntry.label}. الوقت المتبقي على فتحها:`;
+                }
+
                 if (alertEl) {
                     alertEl.className = "rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3";
                     alertEl.innerHTML = `
                         <div class="space-y-1">
-                            <h4 class="font-black text-amber-950 text-sm">أتممت تحدي اليوم بنجاح! 🎉</h4>
-                            <p class="text-xs font-bold text-slate-700">تم تسجيل درجتك في سجل المتابعة. سيتاح لك تحدي الـ 25 سؤالاً الجديد بعد مرور 24 ساعة.</p>
+                            <h4 class="font-black text-amber-950 text-sm">${boxTitle}</h4>
+                            <p class="text-xs font-bold text-slate-700">${boxDesc}</p>
                         </div>
-                        <span id="dc-live-countdown-badge" class="bg-amber-600 text-white font-black px-3.5 py-2 rounded-xl text-xs shrink-0">جاري الحساب...</span>
+                        <span id="dc-live-countdown-badge" class="bg-amber-600 text-white font-black px-3.5 py-2 rounded-xl text-xs shrink-0 font-mono" dir="ltr">${formatRemainingDuration(targetOpenMs - Date.now())}</span>
                     `;
                     alertEl.classList.remove('hidden');
                 }
-                if (dcCountdownTimer) clearInterval(dcCountdownTimer);
+
                 const updateTimerTick = () => {
-                    const left = twentyFourHoursMs - (Date.now() - state.lastCompletedTimestamp);
+                    const left = targetOpenMs - Date.now();
                     const badge = document.getElementById('dc-live-countdown-badge');
                     if (left <= 0) {
                         clearInterval(dcCountdownTimer);
                         dcCountdownTimer = null;
+                        updateDailyChallengeBannerStatus();
                         renderDailyChallengeModalContent();
                         return;
                     }
-                    const h = Math.floor(left / 3600000);
-                    const m = Math.floor((left % 3600000) / 60000);
-                    const s = Math.floor((left % 60000) / 1000);
-                    if (badge) badge.innerText = `المتبقي: ${h}س ${m}د ${s}ث`;
+                    if (badge) badge.innerText = formatRemainingDuration(left);
                 };
                 updateTimerTick();
                 dcCountdownTimer = setInterval(updateTimerTick, 1000);
@@ -2708,19 +3137,34 @@
             }
 
             if (alertEl) alertEl.classList.add('hidden');
-            const nextDayNum = completed.length + 1;
-            const questions = generateDailyChallengeQuestionsPool(completed.length);
+
+            const activeEntry = resolution.entry || null;
+            const questions = activeEntry
+                ? activeEntry.questions.map(q => shuffleQuestionOptions(q))
+                : generateDailyChallengeQuestionsPool(completed.length);
+            const activeLabel = activeEntry ? activeEntry.label : `اليوم ${completed.length + 1}`;
+            const activeDateKey = activeEntry ? activeEntry.dateKey : toLocalDateIsoKey(new Date());
+
             currentDailyAnswers = {};
 
             if (!quizArea) return;
+            if (!questions || questions.length === 0) {
+                quizArea.innerHTML = `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center text-xs font-bold text-slate-600">
+                        لا توجد أسئلة متاحة للتحدي حالياً.
+                    </div>
+                `;
+                return;
+            }
+
             quizArea.innerHTML = `
                 <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
-                    <span class="font-black text-amber-950 text-sm">تحدي اليوم رقم (${nextDayNum}) • أجب عن جميع الأسئلة (25 سؤالاً) ثم اعتمد النتيجة:</span>
+                    <span class="font-black text-amber-950 text-sm">مصفوفة تحدي (${activeLabel}) • أجب عن الأسئلة (${questions.length} سؤالاً) ثم اعتمد النتيجة:</span>
                     <span id="dc-answered-counter" class="bg-blue-600 text-white text-xs font-black px-3 py-1 rounded-full">تم حل: 0 / ${questions.length}</span>
                 </div>
                 <div id="dc-questions-list" class="space-y-4"></div>
                 <div id="dc-submit-bar" class="bg-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-                    <span class="text-xs font-bold text-slate-300">عند الانتهاء اضغط على زر اعتماد الدرجة لحفظ مستواك ومقارنته بالأيام السابقة.</span>
+                    <span class="text-xs font-bold text-slate-300">عند الانتهاء اضغط على زر اعتماد الدرجة لحفظ مستواك وتشغيل عداد مصفوفة الغد.</span>
                     <button type="button" id="dc-finish-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-6 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg transition">
                         اعتماد نتيجة تحدي اليوم 🏆
                     </button>
@@ -2808,8 +3252,13 @@
                         : 'أول تحدٍ يومي';
 
                     const updatedState = getStudentDailyState();
+                    if (!updatedState.completedDateKeys.includes(activeDateKey)) {
+                        updatedState.completedDateKeys.push(activeDateKey);
+                    }
                     updatedState.completedDays.push({
                         dayNumber: updatedState.completedDays.length + 1,
+                        dayLabel: activeLabel,
+                        dateKey: activeDateKey,
                         dateStr: new Date().toLocaleDateString('ar-SA'),
                         score: correctCount,
                         total: totalQ,
@@ -2817,6 +3266,7 @@
                         levelLabel,
                         comparisonText
                     });
+                    updatedState.lastCompletedDateKey = activeDateKey;
                     updatedState.lastCompletedTimestamp = Date.now();
                     saveStudentDailyState(updatedState);
 
@@ -3605,6 +4055,8 @@
         function resetCurrentStudentDailyCooldownForTest() {
             const state = getStudentDailyState();
             state.lastCompletedTimestamp = 0;
+            state.lastCompletedDateKey = '';
+            state.completedDateKeys = [];
             saveStudentDailyState(state);
             updateDailyChallengeBannerStatus();
             renderDailyChallengeModalContent();
