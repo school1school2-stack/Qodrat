@@ -825,10 +825,11 @@
     <div id="modal-pdf-library" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-hidden shadow-2xl modal-animate flex flex-col">
             <div class="bg-emerald-800 text-white p-5 flex justify-between items-center shrink-0">
-                <h3 class="text-lg font-black flex items-center gap-2"><i class="fa-solid fa-file-pdf text-emerald-300"></i> الملخصات والمذكرات القواعدية (PDF)</h3>
+                <h3 class="text-lg font-black flex items-center gap-2"><i class="fa-solid fa-file-pdf text-emerald-300"></i> الملخصات والمذكرات القواعدية (8 ملفات PDF)</h3>
                 <button onclick="playSound('click'); closeModal('modal-pdf-library')" class="text-white hover:bg-emerald-700 p-2 rounded-xl text-lg transition"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="p-6 space-y-4 overflow-y-auto max-h-[70vh]">
+            <div class="p-6 space-y-3.5 overflow-y-auto max-h-[70vh]">
+                <!-- 1. تأسيس استيعاب المقروء 2026 -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
@@ -842,6 +843,8 @@
                         <a href="تاسيس استعياب المقروء تيل 2026.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
                     </div>
                 </div>
+
+                <!-- 2. تأسيس المفردة الشاذة -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
@@ -855,6 +858,23 @@
                         <a href="تاسيس المفردة الشاذة تيل.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
                     </div>
                 </div>
+
+                <!-- 3. تجميعات إكمال الجمل -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">تجميعات إكمال الجمل</h4>
+                            <p class="text-xs text-slate-500">تجميعات اكمال الجمل تيل.pdf</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="previewPDF('تجميعات اكمال الجمل تيل.pdf')" class="bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-eye"></i> معاينة</button>
+                        <a href="تجميعات اكمال الجمل تيل.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
+                    </div>
+                </div>
+
+                <!-- 4. تجميعات التناظر اللفظي -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
@@ -866,6 +886,66 @@
                     <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
                         <button onclick="previewPDF('تجميعات التناظر اللفظي.pdf')" class="bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-eye"></i> معاينة</button>
                         <a href="تجميعات التناظر اللفظي.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
+                    </div>
+                </div>
+
+                <!-- 5. تجميعات الخطأ السياقي -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">تجميعات الخطأ السياقي</h4>
+                            <p class="text-xs text-slate-500">تجميعات الخطأ السياقي تيل.pdf</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="previewPDF('تجميعات الخطأ السياقي تيل.pdf')" class="bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-eye"></i> معاينة</button>
+                        <a href="تجميعات الخطأ السياقي تيل.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
+                    </div>
+                </div>
+
+                <!-- 6. كتاب التأسيس إكمال الجمل -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">كتاب التأسيس إكمال الجمل</h4>
+                            <p class="text-xs text-slate-500">كتاب التاسيس اكمال الجمل تيل.pdf</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="previewPDF('كتاب التاسيس اكمال الجمل تيل.pdf')" class="bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-eye"></i> معاينة</button>
+                        <a href="كتاب التاسيس اكمال الجمل تيل.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
+                    </div>
+                </div>
+
+                <!-- 7. كتاب التأسيس التناظر اللفظي -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">كتاب التأسيس التناظر اللفظي</h4>
+                            <p class="text-xs text-slate-500">كتاب التاسيس التناظر اللفظي.pdf</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="previewPDF('كتاب التاسيس التناظر اللفظي.pdf')" class="bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-eye"></i> معاينة</button>
+                        <a href="كتاب التاسيس التناظر اللفظي.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
+                    </div>
+                </div>
+
+                <!-- 8. كتاب التأسيس الخطأ السياقي -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-emerald-500 transition gap-4">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-file-pdf text-red-500 text-3xl"></i>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">كتاب التأسيس الخطأ السياقي</h4>
+                            <p class="text-xs text-slate-500">كتاب التاسيس الخطأ السياقي تيل.pdf</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="previewPDF('كتاب التاسيس الخطأ السياقي تيل.pdf')" class="bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-eye"></i> معاينة</button>
+                        <a href="كتاب التاسيس الخطأ السياقي تيل.pdf" download class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-solid fa-download"></i> تحميل</a>
                     </div>
                 </div>
             </div>
