@@ -1,0 +1,715 @@
+================ FIREBASE CLOUD SYNC MODULE ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, onSnapshot, setLogLevel } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        setLogLevel("error");
+
+        const firebaseConfig = {
+            apiKey: "AIzaSy" + "CDt_wB2m0fJ43p7-q3Z0vU6L09D9rV7-M",
+            authDomain: "qodrat1.firebaseapp.com",
+            projectId: "qodrat1",
+            storageBucket: "qodrat1.firebasestorage.app",
+            messagingSenderId: "249439193399",
+            appId: "1:249439193399:web:76731ab36a9a6c8e46fd10",
+            measurementId: "G-T7P7V1R58M"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = initializeFirestore(app, {
+            localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+            experimentalAutoDetectLongPolling: true,
+            useFetchStreams: false
+        });
+
+        const APP_ID = "qodrat1";
+        const SHARED_BANK_DOC_PATH = doc(db, "artifacts", APP_ID, "public", "data", "kashkool_bank", "questions_bank_v1");
+
+        let currentUserId = null;
+        let lastCloudError = "None (Initializing...)";
+        let cloudSyncState = "connecting";
+        let listenerStarted = false;
+
+        function setCloudBadge(mode, text) {
+            cloudSyncState = mode;
+            const dot = document.getElementById('cloud-sync-dot');
+            const label = document.getElementById('cloud-sync-text');
+            if (label) label.innerText = text;
+            if (dot) {
+                dot.className = 'w-2 h-2 rounded-full';
+                if (mode === 'connected') dot.classList.add('bg-emerald-500');
+                else if (mode === 'local') dot.classList.add('bg-blue-500');
+                else dot.classList.add('bg-amber-400', 'animate-pulse');
+            }
+        }
+
+        setTimeout(() => {
+            if (cloudSyncState === "connecting") {
+                setCloudBadge("local", "الوضع المحلي النشط 💾");
+                lastCloudError = "Operating in resilient offline/local-first mode (cloud unreachable or restricted).";
+            }
+        }, 6000);
+
+        window.getCloudDiagnosticsText = function() {
+            return [
+                `Project ID: ${firebaseConfig.projectId}`,
+                `Public Doc Path: artifacts/${APP_ID}/public/data/kashkool_bank/questions_bank_v1`,
+                `Current Domain: ${window.location.hostname || 'local-file'}`,
+                `Auth UID: ${currentUserId || 'waiting-for-anonymous-auth'}`,
+                `Sync Mode: ${cloudSyncState}`,
+                `Last Error: ${lastCloudError}`
+            ].join('\n');
+        };
+
+        async function ensureFirebaseAuth() {
+            if (auth.currentUser) {
+                currentUserId = auth.currentUser.uid;
+                return auth.currentUser;
+            }
+            try {
+                const cred = await signInAnonymously(auth);
+                currentUserId = cred.user.uid;
+                localStorage.setItem('kashkool_local_uid', currentUserId);
+                return cred.user;
+            } catch (err) {
+                lastCloudError = `Auth Error (${err.code || 'unknown'}): ${err.message}`;
+                return null;
+            }
+        }
+
+        async function refreshSharedBankFromCloud() {
+            await ensureFirebaseAuth();
+            try {
+                const snap = await getDoc(SHARED_BANK_DOC_PATH);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    window.latestCloudDocSnapshot = data;
+                    localStorage.setItem('kashkool_cloud_bank_cache_v1', JSON.stringify(data));
+                    setCloudBadge('connected', 'متصل بالسحابة ☁️');
+                    if (window.applyCloudQuestionsSnapshot) {
+                        window.applyCloudQuestionsSnapshot(data);
+                    }
+                    renderAllAdminPanels();
+                    return data;
+                }
+            } catch (err) {
+                lastCloudError = `${err.code || 'read-error'}: ${err.message}`;
+            }
+            return null;
+        }
+
+        function startRealtimeBankListener() {
+            if (listenerStarted) return;
+            listenerStarted = true;
+
+            onSnapshot(SHARED_BANK_DOC_PATH, (snap) => {
+                setCloudBadge('connected', 'متصل بالسحابة ☁️');
+                lastCloudError = "None (Connected & Synced)";
+                if (snap.exists()) {
+                    const data = snap.data();
+                    window.latestCloudDocSnapshot = data;
+                    localStorage.setItem('kashkool_cloud_bank_cache_v1', JSON.stringify(data));
+                    if (window.applyCloudQuestionsSnapshot) {
+                        window.applyCloudQuestionsSnapshot(data);
+                    }
+                    renderAllAdminPanels();
+                }
+            }, (err) => {
+                lastCloudError = `${err.code || 'error'}: ${err.message}`;
+                setCloudBadge('local', 'محلي / سحابي');
+                const cached = localStorage.getItem('kashkool_cloud_bank_cache_v1');
+                if (cached && window.applyCloudQuestionsSnapshot) {
+                    try { window.applyCloudQuestionsSnapshot(JSON.parse(cached)); } catch (e) {}
+                }
+            });
+        }
+
+        async function fetchLatestApprovedStudents() {
+            await ensureFirebaseAuth();
+            try {
+                const snap = await getDoc(SHARED_BANK_DOC_PATH);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    window.latestCloudDocSnapshot = data;
+                    if (Array.isArray(data.approvedStudents)) {
+                        approvedStudentsList = data.approvedStudents;
+                        updateApprovedStudentsBadge();
+                    }
+                }
+            } catch (e) {
+                const cached = localStorage.getItem('kashkool_cloud_bank_cache_v1');
+                if (cached) {
+                    try {
+                        const parsed = JSON.parse(cached);
+                        if (Array.isArray(parsed.approvedStudents)) {
+                            approvedStudentsList = parsed.approvedStudents;
+                        }
+                    } catch (err) {}
+                }
+            }
+        }
+
+        async function readLatestSharedBankDoc() {
+            let existing = window.latestCloudDocSnapshot || {};
+            try {
+                const snap = await getDoc(SHARED_BANK_DOC_PATH);
+                if (snap.exists()) {
+                    existing = snap.data();
+                    window.latestCloudDocSnapshot = existing;
+                }
+            } catch (e) {}
+            return existing;
+        }
+
+        function buildNormalizedBankDoc(existing) {
+            return {
+                relations: existing.relations || {},
+                relationModels: (existing.relationModels && typeof existing.relationModels === 'object') ? existing.relationModels : {},
+                completion: Array.isArray(existing.completion) ? existing.completion : [],
+                context: Array.isArray(existing.context) ? existing.context : [],
+                reading: Array.isArray(existing.reading) ? existing.reading : [],
+                odd: Array.isArray(existing.odd) ? existing.odd : [],
+                relationType: Array.isArray(existing.relationType) ? existing.relationType : [],
+                sectionModels: (existing.sectionModels && typeof existing.sectionModels === 'object') ? existing.sectionModels : {},
+                baseModelNames: (existing.baseModelNames && typeof existing.baseModelNames === 'object') ? existing.baseModelNames : {},
+                hiddenBaseKeys: Array.isArray(existing.hiddenBaseKeys) ? existing.hiddenBaseKeys : [],
+                overrides: (existing.overrides && typeof existing.overrides === 'object') ? existing.overrides : {},
+                reports: Array.isArray(existing.reports) ? existing.reports : [],
+                approvedStudents: Array.isArray(existing.approvedStudents) ? existing.approvedStudents : [],
+                dailyChallenges: Array.isArray(existing.dailyChallenges) ? existing.dailyChallenges : [],
+                dailyChallengeCycleStartMs: existing.dailyChallengeCycleStartMs || dailyChallengeCycleStartMs || 0,
+                updatedAt: Date.now()
+            };
+        }
+
+        async function commitBankDocToCloud(nextData) {
+            window.latestCloudDocSnapshot = nextData;
+            localStorage.setItem('kashkool_cloud_bank_cache_v1', JSON.stringify(nextData));
+            if (window.applyCloudQuestionsSnapshot) {
+                window.applyCloudQuestionsSnapshot(nextData);
+            }
+            await setDoc(SHARED_BANK_DOC_PATH, nextData);
+            setCloudBadge('connected', 'متصل بالسحابة ☁️');
+        }
+
+        async function saveApprovedStudents(studentsArr) {
+            await ensureFirebaseAuth();
+            try {
+                const existing = await readLatestSharedBankDoc();
+                const nextData = buildNormalizedBankDoc(existing);
+                nextData.approvedStudents = studentsArr;
+                await commitBankDocToCloud(nextData);
+                return { ok: true };
+            } catch (err) {
+                lastCloudError = `${err.code || 'write-error'}: ${err.message}`;
+                return { ok: false, error: `${err.code || ''} ${err.message}` };
+            }
+        }
+
+        async function saveDailyChallenges(daysArr, cycleStartOverride = null) {
+            await ensureFirebaseAuth();
+            try {
+                const existing = await readLatestSharedBankDoc();
+                const nextData = buildNormalizedBankDoc(existing);
+                nextData.dailyChallenges = daysArr;
+                nextData.dailyChallengeCycleStartMs = cycleStartOverride || existing.dailyChallengeCycleStartMs || dailyChallengeCycleStartMs || Date.now();
+                await commitBankDocToCloud(nextData);
+                return { ok: true };
+            } catch (err) {
+                lastCloudError = `${err.code || 'write-error'}: ${err.message}`;
+                return { ok: false, error: `${err.code || ''} ${err.message}` };
+            }
+        }
+
+        async function renameModelInCloud(sectionKey, relId, modelIdx, newTitle) {
+            await ensureFirebaseAuth();
+            try {
+                const existing = await readLatestSharedBankDoc();
+                const nextData = buildNormalizedBankDoc(existing);
+
+                if (modelIdx === 0) {
+                    const keyName = (sectionKey === 'relation' && relId) ? `rel_${relId}` : `sec_${sectionKey}`;
+                    nextData.baseModelNames[keyName] = newTitle;
+                } else {
+                    const cloudIdx = modelIdx - 1;
+                    if (sectionKey === 'relation' && relId) {
+                        if (!Array.isArray(nextData.relationModels[relId])) nextData.relationModels[relId] = [];
+                        if (nextData.relationModels[relId][cloudIdx]) {
+                            nextData.relationModels[relId][cloudIdx].title = newTitle;
+                        }
+                    } else {
+                        if (!Array.isArray(nextData.sectionModels[sectionKey])) nextData.sectionModels[sectionKey] = [];
+                        if (nextData.sectionModels[sectionKey][cloudIdx]) {
+                            nextData.sectionModels[sectionKey][cloudIdx].title = newTitle;
+                        }
+                    }
+                }
+
+                await commitBankDocToCloud(nextData);
+                return { ok: true };
+            } catch (err) {
+                lastCloudError = `${err.code || 'write-error'}: ${err.message}`;
+                return { ok: false, error: `${err.code || ''} ${err.message}` };
+            }
+        }
+
+        async function deleteModelFromCloud(sectionKey, relId, modelIdx) {
+            await ensureFirebaseAuth();
+            try {
+                if (modelIdx <= 0) return { ok: false, error: "لا يمكن حذف النموذج الأساسي بالكامل" };
+                const existing = await readLatestSharedBankDoc();
+                const nextData = buildNormalizedBankDoc(existing);
+                const cloudIdx = modelIdx - 1;
+
+                if (sectionKey === 'relation' && relId) {
+                    if (Array.isArray(nextData.relationModels[relId])) {
+                        nextData.relationModels[relId].splice(cloudIdx, 1);
+                    }
+                } else {
+                    if (Array.isArray(nextData.sectionModels[sectionKey])) {
+                        nextData.sectionModels[sectionKey].splice(cloudIdx, 1);
+                    }
+                }
+
+                await commitBankDocToCloud(nextData);
+                return { ok: true };
+            } catch (err) {
+                lastCloudError = `${err.code || 'write-error'}: ${err.message}`;
+                return { ok: false, error: `${err.code || ''} ${err.message}` };
+            }
+        }
+
+        async function deleteQuestionFromModelInCloud(sectionKey, relId, modelIdx, qKey, questionItem) {
+            await ensureFirebaseAuth();
+            try {
+                const existing = await readLatestSharedBankDoc();
+                const nextData = buildNormalizedBankDoc(existing);
+
+                if (modelIdx === 0) {
+                    if (!nextData.hiddenBaseKeys.includes(qKey)) {
+                        nextData.hiddenBaseKeys.push(qKey);
+                    }
+                } else {
+                    const cloudIdx = modelIdx - 1;
+                    if (sectionKey === 'relation' && relId) {
+                        const m = (nextData.relationModels[relId] || [])[cloudIdx];
+                        if (m && Array.isArray(m.questions)) {
+                            const targetNorm = normalizeKeyText(questionItem.q || '');
+                            m.questions = m.questions.filter(q => normalizeKeyText(q.q || '') !== targetNorm);
+                        }
+                    } else {
+                        const m = (nextData.sectionModels[sectionKey] || [])[cloudIdx];
+                        if (m && Array.isArray(m.questions)) {
+                            if (sectionKey === 'relationType') {
+                                const targetW = normalizeKeyText(questionItem.word || '');
+                                m.questions = m.questions.filter(q => normalizeKeyText(q.word || '') !== targetW);
+                            } else {
+                                const targetT = normalizeKeyText(questionItem.text || '');
+                                m.questions = m.questions.filter(q => normalizeKeyText(q.text || '') !== targetT);
+                            }
+                        }
+                    }
+                }
+
+                await commitBankDocToCloud(nextData);
+                return { ok: true };
+            } catch (err) {
+                lastCloudError = `${err.code || 'write-error'}: ${err.message}`;
+                return { ok: false, error: `${err.code || ''} ${err.message}` };
+            }
+        }
+
+        async function appendMatrixToCloud(sectionKey, relId, newItems, options = {}) {
+            await ensureFirebaseAuth();
+            try {
+                const existing = await readLatestSharedBankDoc();
+                const nextData = buildNormalizedBankDoc(existing);
+
+                const targetMode = options.targetMode || 'new_model';
+                const customTitle = (options.customTitle || '').trim();
+                const activeModelIdx = typeof options.activeModelIdx === 'number' ? options.activeModelIdx : 0;
+
+                let addedCount = 0;
+                let duplicateCount = 0;
+                let targetModelIdx = 0;
+                let modelTitle = '';
+
+                if (sectionKey === 'relation' && relId) {
+                    if (!Array.isArray(nextData.relationModels[relId])) {
+                        nextData.relationModels[relId] = [];
+                        if (Array.isArray(nextData.relations[relId]) && nextData.relations[relId].length > 0) {
+                            nextData.relationModels[relId].push({
+                                title: "نموذج 2",
+                                questions: [...nextData.relations[relId]],
+                                createdAt: Date.now()
+                            });
+                            nextData.relations[relId] = [];
+                        }
+                    }
+
+                    const baseList = (baseRelationsData[relId] && baseRelationsData[relId].questions) ? baseRelationsData[relId].questions : [];
+                    const existingModelsQs = nextData.relationModels[relId].flatMap(m => m.questions || []);
+                    const filteredNewQs = [];
+
+                    newItems.forEach(item => {
+                        const norm = normalizeKeyText(item.q);
+                        const inBase = baseList.some(b => normalizeKeyText(b.q) === norm);
+                        const inModels = existingModelsQs.some(c => normalizeKeyText(c.q) === norm);
+                        const inBatch = filteredNewQs.some(f => normalizeKeyText(f.q) === norm);
+                        if (!inBase && !inModels && !inBatch && norm) {
+                            filteredNewQs.push(item);
+                            addedCount++;
+                        } else {
+                            duplicateCount++;
+                        }
+                    });
+
+                    if (filteredNewQs.length > 0) {
+                        if (targetMode === 'append_current' && activeModelIdx > 0 && nextData.relationModels[relId][activeModelIdx - 1]) {
+                            const targetM = nextData.relationModels[relId][activeModelIdx - 1];
+                            targetM.questions.push(...filteredNewQs);
+                            targetModelIdx = activeModelIdx;
+                            modelTitle = targetM.title;
+                        } else if (targetMode === 'append_current' && activeModelIdx === 0) {
+                            if (nextData.relationModels[relId].length === 0) {
+                                const titleToUse = customTitle || "نموذج 2 (إضافي)";
+                                nextData.relationModels[relId].push({
+                                    title: titleToUse,
+                                    questions: filteredNewQs,
+                                    createdAt: Date.now()
+                                });
+                                targetModelIdx = 1;
+                                modelTitle = titleToUse;
+                            } else {
+                                const firstExtra = nextData.relationModels[relId][0];
+                                firstExtra.questions.push(...filteredNewQs);
+                                targetModelIdx = 1;
+                                modelTitle = firstExtra.title;
+                            }
+                        } else {
+                            const nextNum = nextData.relationModels[relId].length + 2;
+                            const titleToUse = customTitle || `نموذج ${nextNum}`;
+                            nextData.relationModels[relId].push({
+                                title: titleToUse,
+                                questions: filteredNewQs,
+                                createdAt: Date.now()
+                            });
+                            targetModelIdx = nextData.relationModels[relId].length;
+                            modelTitle = titleToUse;
+                        }
+                    }
+                } else {
+                    const baseMap = {
+                        completion: baseCompletionData,
+                        context: baseContextData,
+                        reading: baseReadingData,
+                        odd: baseOddData,
+                        relationType: baseRelationTypeData
+                    };
+                    const baseList = baseMap[sectionKey] || [];
+
+                    if (!Array.isArray(nextData.sectionModels[sectionKey])) {
+                        nextData.sectionModels[sectionKey] = [];
+                        if (Array.isArray(nextData[sectionKey]) && nextData[sectionKey].length > 0) {
+                            nextData.sectionModels[sectionKey].push({
+                                title: "نموذج 2",
+                                questions: [...nextData[sectionKey]],
+                                createdAt: Date.now()
+                            });
+                            nextData[sectionKey] = [];
+                        }
+                    }
+
+                    const existingModelsQs = nextData.sectionModels[sectionKey].flatMap(m => m.questions || []);
+                    const filteredNewQs = [];
+
+                    newItems.forEach(item => {
+                        if (sectionKey === 'relationType') {
+                            const normW = normalizeKeyText(item.word);
+                            const optsKey = JSON.stringify(item.opts || []);
+                            const inBase = baseList.some(b => normalizeKeyText(b.word) === normW && JSON.stringify(b.opts || []) === optsKey);
+                            const inModels = existingModelsQs.some(c => normalizeKeyText(c.word) === normW && JSON.stringify(c.opts || []) === optsKey);
+                            const inBatch = filteredNewQs.some(f => normalizeKeyText(f.word) === normW && JSON.stringify(f.opts || []) === optsKey);
+                            if (!inBase && !inModels && !inBatch && normW) {
+                                filteredNewQs.push(item);
+                                addedCount++;
+                            } else {
+                                duplicateCount++;
+                            }
+                        } else if (sectionKey === 'odd') {
+                            const normT = normalizeKeyText(item.text);
+                            const optsKey = JSON.stringify(item.opts || []);
+                            const inBase = baseList.some(b => normalizeKeyText(b.text) === normT && JSON.stringify(b.opts || []) === optsKey);
+                            const inModels = existingModelsQs.some(c => normalizeKeyText(c.text) === normT && JSON.stringify(c.opts || []) === optsKey);
+                            const inBatch = filteredNewQs.some(f => normalizeKeyText(f.text) === normT && JSON.stringify(f.opts || []) === optsKey);
+                            if (!inBase && !inModels && !inBatch && normT) {
+                                filteredNewQs.push(item);
+                                addedCount++;
+                            } else {
+                                duplicateCount++;
+                            }
+                        } else {
+                            const normT = normalizeKeyText(item.text);
+                            const inBase = baseList.some(b => normalizeKeyText(b.text) === normT);
+                            const inModels = existingModelsQs.some(c => normalizeKeyText(c.text) === normT);
+                            const inBatch = filteredNewQs.some(f => normalizeKeyText(f.text) === normT);
+                            if (!inBase && !inModels && !inBatch && normT) {
+                                filteredNewQs.push(item);
+                                addedCount++;
+                            } else {
+                                duplicateCount++;
+                            }
+                        }
+                    });
+
+                    if (filteredNewQs.length > 0) {
+                        if (targetMode === 'append_current' && activeModelIdx > 0 && nextData.sectionModels[sectionKey][activeModelIdx - 1]) {
+                            const targetM = nextData.sectionModels[sectionKey][activeModelIdx - 1];
+                            targetM.questions.push(...filteredNewQs);
+                            targetModelIdx = activeModelIdx;
+                            modelTitle = targetM.title;
+                        } else if (targetMode === 'append_current' && activeModelIdx === 0) {
+                            if (nextData.sectionModels[sectionKey].length === 0) {
+                                const titleToUse = customTitle || "نموذج 2 (إضافي)";
+                                nextData.sectionModels[sectionKey].push({
+                                    title: titleToUse,
+                                    questions: filteredNewQs,
+                                    createdAt: Date.now()
+                                });
+                                targetModelIdx = 1;
+                                modelTitle = titleToUse;
+                            } else {
+                                const firstExtra = nextData.sectionModels[sectionKey][0];
+                                firstExtra.questions.push(...filteredNewQs);
+                                targetModelIdx = 1;
+                                modelTitle = firstExtra.title;
+                            }
+                        } else {
+                            const nextNum = nextData.sectionModels[sectionKey].length + 2;
+                            const titleToUse = customTitle || `نموذج ${nextNum}`;
+                            nextData.sectionModels[sectionKey].push({
+                                title: titleToUse,
+                                questions: filteredNewQs,
+                                createdAt: Date.now()
+                            });
+                            targetModelIdx = nextData.sectionModels[sectionKey].length;
+                            modelTitle = titleToUse;
+                        }
+                    }
+                }
+
+                await commitBankDocToCloud(nextData);
+                return { ok: true, addedCount, duplicateCount, targetModelIdx, modelTitle };
+            } catch (err) {
+                lastCloudError = `${err.code || 'write-error'}: ${err.message}`;
+                return { ok: false, error: `${err.code || ''} ${err.message}` };
+            }
+        }
+
+        async function saveQuestionReports(reportsArr) {
+            await ensureFirebaseAuth();
+            try {
+                const existing = await readLatestSharedBankDoc();
+                const nextData = buildNormalizedBankDoc(existing);
+                nextData.reports = reportsArr;
+                await commitBankDocToCloud(nextData);
+                return { ok: true };
+            } catch (err) {
+                lastCloudError = `${err.code || 'write-error'}: ${err.message}`;
+                return { ok: false, error: err.message };
+            }
+        }
+
+        async function saveOverridesAndReports(overridesObj, reportsArr) {
+            await ensureFirebaseAuth();
+            try {
+                const existing = await readLatestSharedBankDoc();
+                const nextData = buildNormalizedBankDoc(existing);
+                nextData.overrides = overridesObj;
+                nextData.reports = reportsArr;
+                await commitBankDocToCloud(nextData);
+                return { ok: true };
+            } catch (err) {
+                lastCloudError = `${err.code || 'write-error'}: ${err.message}`;
+                return { ok: false, error: err.message };
+            }
+        }
+
+        function getUserProgressDocRef() {
+            const uid = currentUserId || localStorage.getItem('kashkool_local_uid') || 'guest_default';
+            return doc(db, "artifacts", APP_ID, "users", uid, "progress", "main");
+        }
+
+        function getStudentEmailProgressDocRef(email) {
+            const safeEmailKey = String(email || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+            return doc(db, "artifacts", APP_ID, "public", "data", "student_progress", safeEmailKey);
+        }
+
+        async function fetchStudentProgressByEmail(email) {
+            await ensureFirebaseAuth();
+            try {
+                const snap = await getDoc(getStudentEmailProgressDocRef(email));
+                if (snap.exists()) {
+                    return snap.data();
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        async function resetStudentProgressByEmail(email, includeDailyChallenge = false) {
+            await ensureFirebaseAuth();
+            try {
+                const docRef = getStudentEmailProgressDocRef(email);
+                const existingSnap = await getDoc(docRef);
+                const existingData = existingSnap.exists() ? existingSnap.data() : {};
+
+                const resetPayload = {
+                    score: 0,
+                    correctKeys: [],
+                    mistakes: [],
+                    dailyProgress: includeDailyChallenge
+                        ? { completedDays: [], lastCompletedTimestamp: 0 }
+                        : (existingData.dailyProgress || { completedDays: [], lastCompletedTimestamp: 0 }),
+                    studentEmail: String(email || '').trim().toLowerCase(),
+                    studentName: existingData.studentName || '',
+                    adminResetAt: Date.now(),
+                    updatedAt: Date.now()
+                };
+
+                await setDoc(docRef, resetPayload, { merge: true });
+                return { ok: true };
+            } catch (err) {
+                return { ok: false, error: `${err.code || 'reset-error'}: ${err.message}` };
+            }
+        }
+
+        async function saveUserProgress() {
+            const dailyState = getStudentDailyState();
+            const payload = {
+                score: currentScore,
+                correctKeys: Array.from(correctQuestionsSet),
+                mistakes: Array.from(mistakesMap.values()),
+                dailyProgress: dailyState,
+                studentEmail: currentStudentSession ? currentStudentSession.email : '',
+                studentName: currentStudentSession ? currentStudentSession.name : '',
+                updatedAt: Date.now()
+            };
+            localStorage.setItem('kashkool_user_progress_v1', JSON.stringify(payload));
+            await ensureFirebaseAuth();
+            try {
+                if (currentUserId) {
+                    await setDoc(getUserProgressDocRef(), payload, { merge: true });
+                }
+                if (currentStudentSession && currentStudentSession.email) {
+                    await setDoc(getStudentEmailProgressDocRef(currentStudentSession.email), payload, { merge: true });
+                }
+            } catch (e) {}
+        }
+
+        async function loadUserProgress() {
+            await ensureFirebaseAuth();
+            let data = null;
+            let loadedFromStudentEmailDoc = false;
+            try {
+                if (currentStudentSession && currentStudentSession.email) {
+                    const emailSnap = await getDoc(getStudentEmailProgressDocRef(currentStudentSession.email));
+                    if (emailSnap.exists()) {
+                        data = emailSnap.data();
+                        loadedFromStudentEmailDoc = true;
+                    }
+                }
+                if (!data && currentUserId) {
+                    const snap = await getDoc(getUserProgressDocRef());
+                    if (snap.exists()) data = snap.data();
+                }
+            } catch (e) {}
+
+            if (!data) {
+                const localRaw = localStorage.getItem('kashkool_user_progress_v1');
+                if (localRaw) {
+                    try { data = JSON.parse(localRaw); } catch (e) {}
+                }
+            }
+
+            if (data) {
+                if (Array.isArray(data.correctKeys)) {
+                    correctQuestionsSet = new Set(data.correctKeys);
+                    currentScore = correctQuestionsSet.size;
+                }
+                if (Array.isArray(data.mistakes)) {
+                    mistakesMap.clear();
+                    data.mistakes.forEach(m => {
+                        if (m && m.key) mistakesMap.set(m.key, m);
+                    });
+                }
+                if (data.dailyProgress && currentStudentSession) {
+                    localStorage.setItem(getStudentDailyStorageKey(), JSON.stringify(data.dailyProgress));
+                    updateDailyChallengeBannerStatus();
+                }
+                if (loadedFromStudentEmailDoc) {
+                    localStorage.setItem('kashkool_user_progress_v1', JSON.stringify(data));
+                }
+                recalculateTotalQuestions();
+                renderAll();
+            }
+        }
+
+        window.testCloudWrite = async function() {
+            const diagBox = document.getElementById('cloud-diag-box');
+            if (diagBox) diagBox.innerText = "Signing in anonymously & testing Firestore write...";
+            await ensureFirebaseAuth();
+            try {
+                const pingRef = doc(db, "artifacts", APP_ID, "public", "data", "kashkool_ping", "status");
+                await setDoc(pingRef, { lastPing: Date.now(), uid: currentUserId || 'none' }, { merge: true });
+                lastCloudError = "None (Write Test Succeeded! ✅)";
+                setCloudBadge('connected', 'متصل بالسحابة ☁️');
+            } catch (err) {
+                lastCloudError = `Write Failed -> ${err.code}: ${err.message}`;
+            }
+            if (diagBox) diagBox.innerText = window.getCloudDiagnosticsText();
+        };
+
+        window.cloudStorage = {
+            appendMatrixToCloud,
+            renameModelInCloud,
+            deleteModelFromCloud,
+            deleteQuestionFromModelInCloud,
+            saveUserProgress,
+            loadUserProgress,
+            fetchStudentProgressByEmail,
+            resetStudentProgressByEmail,
+            saveQuestionReports,
+            saveOverridesAndReports,
+            fetchLatestApprovedStudents,
+            saveApprovedStudents,
+            saveDailyChallenges,
+            refreshSharedBankFromCloud
+        };
+
+        signInAnonymously(auth)
+            .then((cred) => {
+                currentUserId = cred.user.uid;
+                localStorage.setItem('kashkool_local_uid', currentUserId);
+                startRealtimeBankListener();
+                refreshSharedBankFromCloud();
+                loadUserProgress();
+            })
+            .catch((err) => {
+                lastCloudError = `Auth Note (${err.code || 'err'}): ${err.message}`;
+                startRealtimeBankListener();
+                refreshSharedBankFromCloud();
+                loadUserProgress();
+            });
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUserId = user.uid;
+                localStorage.setItem('kashkool_local_uid', user.uid);
+                startRealtimeBankListener();
+            }
+        });
+    </script>
+</body>
+</html>
