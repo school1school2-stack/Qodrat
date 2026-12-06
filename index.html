@@ -2346,6 +2346,8 @@
             relationType: 0
         };
         let activeRelationModelIndex = {};
+        // تقدم الطالب المتسلسل داخل كل قسم/علاقة: لا يفتح إلا النموذج الحالي.
+        let studentModelSequenceState = {};
 
         let cloudQuestionOverrides = {};
         let studentQuestionReports = [];
@@ -2527,6 +2529,47 @@
             relationTypeData = sectionModelsMap.relationType.flatMap(m => m.questions);
         }
 
+        function getStudentModelGroupKey(sectionKey, relId = '') {
+            return sectionKey === 'relation' ? `rel:${relId}` : `sec:${sectionKey}`;
+        }
+
+        function getStudentModelIndex(groupKey) {
+            const value = Number(studentModelSequenceState[groupKey] || 0);
+            return Number.isFinite(value) && value >= 0 ? value : 0;
+        }
+
+        function isStudentModelAllowed(groupKey, modelIdx) {
+            return isAdminLoggedIn() || Number(modelIdx) === getStudentModelIndex(groupKey);
+        }
+
+        function handleStudentModelCompletion(groupKey, modelIdx, modelsList, questions, prefix, renderCallback) {
+            if (isAdminLoggedIn() || !Array.isArray(questions) || questions.length === 0) return;
+            const allCorrect = questions.every(item => {
+                const raw = (prefix === 'odd' || prefix === 'rt')
+                    ? ((item.text || item.word || '') + JSON.stringify(item.opts || []))
+                    : (item.q || item.text || '');
+                return correctQuestionsSet.has(getStableQuestionKey(prefix, raw));
+            });
+            if (!allCorrect || getStudentModelIndex(groupKey) !== Number(modelIdx)) return;
+
+            const nextIdx = Number(modelIdx) + 1;
+            if (nextIdx < modelsList.length) {
+                studentModelSequenceState[groupKey] = nextIdx;
+                if (renderCallback) renderCallback();
+            } else {
+                // اكتملت جميع نماذج هذا القسم: يبدأ الطالب دورة جديدة من النموذج الأول.
+                const belongsToPrefix = key => String(key).startsWith(`${prefix}_`);
+                Array.from(correctQuestionsSet).forEach(key => { if (belongsToPrefix(key)) correctQuestionsSet.delete(key); });
+                Array.from(mistakesMap.keys()).forEach(key => { if (belongsToPrefix(key)) mistakesMap.delete(key); });
+                studentModelSequenceState[groupKey] = 0;
+                currentScore = correctQuestionsSet.size;
+                updateScoreDisplay();
+                updateMistakesUI();
+                if (renderCallback) renderCallback();
+            }
+            if (window.cloudStorage && window.cloudStorage.saveUserProgress) window.cloudStorage.saveUserProgress();
+        }
+
         // رسم شريط التنقل بين النماذج المتسلسلة + أزرار التحكم للمسؤول
         function renderModelsSelectorBar(containerId, modelsList, activeIdx, onSelectCallbackName, sectionKeyForAdmin) {
             const container = document.getElementById(containerId);
@@ -2542,24 +2585,25 @@
 
             let tabsHtml = modelsList.map((m, idx) => {
                 const isActive = idx === activeIdx;
+                const isRelationGroup = /^r\d+$/.test(sectionKeyForAdmin);
+                const groupKey = getStudentModelGroupKey(isRelationGroup ? 'relation' : sectionKeyForAdmin, isRelationGroup ? sectionKeyForAdmin : '');
+                const locked = !isAdminLoggedIn() && idx !== getStudentModelIndex(groupKey);
                 const activeCls = isActive
                     ? 'bg-blue-600 text-white border-blue-800 shadow-md scale-[1.02]'
-                    : 'bg-white hover:bg-blue-50 text-slate-800 border-slate-300';
-                const badgeCls = isActive
-                    ? 'bg-amber-300 text-slate-950'
-                    : 'bg-slate-100 text-slate-700';
+                    : (locked ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed opacity-70' : 'bg-white hover:bg-blue-50 text-slate-800 border-slate-300');
+                const badgeCls = isActive ? 'bg-amber-300 text-slate-950' : 'bg-slate-100 text-slate-700';
 
                 return `
-                    <button type="button" onclick="playSound('click'); ${onSelectCallbackName}(${idx}, '${sectionKeyForAdmin}')"
+                    <button type="button" ${locked ? 'disabled title="أكمل النموذج الحالي أولاً"' : `onclick="playSound('click'); ${onSelectCallbackName}(${idx}, '${sectionKeyForAdmin}')"`}
                         class="px-3.5 py-2 rounded-xl border-2 text-xs font-black transition flex items-center gap-2 shrink-0 ${activeCls}">
-                        <i class="fa-solid ${isActive ? 'fa-folder-open' : 'fa-folder'}"></i>
+                        <i class="fa-solid ${isActive ? 'fa-folder-open' : (locked ? 'fa-lock' : 'fa-folder')}"></i>
                         <span>${m.title}</span>
                         <span class="text-[10px] px-2 py-0.5 rounded-full font-black ${badgeCls}">${m.questions.length} سؤالاً</span>
                     </button>
                 `;
             }).join('');
 
-            const isRel = sectionKeyForAdmin.startsWith('r') && sectionKeyForAdmin !== 'reading' && sectionKeyForAdmin !== 'relationType';
+            const isRel = /^r\d+$/.test(sectionKeyForAdmin);
             const adminTargetType = isRel ? 'relation' : sectionKeyForAdmin;
             const adminRelIdArg = isRel ? sectionKeyForAdmin : '';
 
@@ -2598,7 +2642,7 @@
                             <i class="fa-solid fa-layer-group text-blue-600"></i>
                             <span>النماذج المتاحة في هذا القسم (${totalModels}):</span>
                         </span>
-                        <span class="text-slate-500">اختر النموذج للتدريب</span>
+                        <span class="text-slate-500">أكمل النموذج الحالي لفتح التالي 🔒</span>
                     </div>
                     <div class="flex items-center gap-2 overflow-x-auto pb-1">
                         ${tabsHtml}
@@ -2609,6 +2653,7 @@
         }
 
         function switchSectionModel(modelIdx, sectionKey) {
+            if (!isStudentModelAllowed(getStudentModelGroupKey(sectionKey), modelIdx)) return;
             activeModelIndexMap[sectionKey] = modelIdx;
             if (sectionModelsMap[sectionKey] && sectionModelsMap[sectionKey][modelIdx]) {
                 sectionModelsMap[sectionKey][modelIdx].questions = shuffleQuestionsAndOptionsList(sectionModelsMap[sectionKey][modelIdx].questions);
@@ -2618,6 +2663,7 @@
         }
 
         function switchRelationModel(modelIdx, relId) {
+            if (!isStudentModelAllowed(getStudentModelGroupKey('relation', relId), modelIdx)) return;
             activeRelationModelIndex[relId] = modelIdx;
             if (relationModelsMap[relId] && relationModelsMap[relId][modelIdx]) {
                 relationModelsMap[relId][modelIdx].questions = shuffleQuestionsAndOptionsList(relationModelsMap[relId][modelIdx].questions);
@@ -2707,6 +2753,8 @@
             if (!meta) return;
 
             const modelsList = sectionModelsMap[sectionKey] || [];
+            const groupKey = getStudentModelGroupKey(sectionKey);
+            if (!isAdminLoggedIn()) activeModelIndexMap[sectionKey] = getStudentModelIndex(groupKey);
             const activeIdx = activeModelIndexMap[sectionKey] || 0;
             const currentModel = modelsList[activeIdx] || modelsList[0];
 
@@ -5814,6 +5862,8 @@ ${jsonStr}
             if (!rel || !body) return;
 
             const modelsList = relationModelsMap[currentActiveRelId] || [{ modelNum: 1, title: 'نموذج 1 (الأساسي)', questions: rel.questions }];
+            const groupKey = getStudentModelGroupKey('relation', currentActiveRelId);
+            if (!isAdminLoggedIn()) activeRelationModelIndex[currentActiveRelId] = getStudentModelIndex(groupKey);
             const activeIdx = activeRelationModelIndex[currentActiveRelId] || 0;
             const currentModel = modelsList[activeIdx] || modelsList[0];
 
@@ -5890,6 +5940,7 @@ ${jsonStr}
                                 mistakesMap.set(qKey, m);
                                 updateMistakesUI();
                             }
+                            handleStudentModelCompletion(getStudentModelGroupKey('relation', currentActiveRelId), activeIdx, modelsList, currentModel.questions || [], `rel_${currentActiveRelId}`, renderActiveRelationQuestions);
                             if (window.cloudStorage && window.cloudStorage.saveUserProgress) {
                                 window.cloudStorage.saveUserProgress();
                             }
@@ -6024,6 +6075,10 @@ ${jsonStr}
                                 m.resolved = true;
                                 mistakesMap.set(qKey, m);
                                 updateMistakesUI();
+                            }
+                            if (modelMeta) {
+                                const models = sectionModelsMap[modelMeta.sectionKey] || [];
+                                handleStudentModelCompletion(getStudentModelGroupKey(modelMeta.sectionKey), modelMeta.modelIdx, models, list, prefix, () => renderSingleSectionWithModels(modelMeta.sectionKey));
                             }
                             if (window.cloudStorage && window.cloudStorage.saveUserProgress) {
                                 window.cloudStorage.saveUserProgress();
@@ -6781,6 +6836,7 @@ ${jsonStr}
                     score: 0,
                     correctKeys: [],
                     mistakes: [],
+                    modelSequenceState: {},
                     dailyProgress: includeDailyChallenge
                         ? { completedDays: [], completedDateKeys: [], lastCompletedDateKey: '', lastCompletedTimestamp: 0 }
                         : (existingData.dailyProgress || { completedDays: [], completedDateKeys: [], lastCompletedDateKey: '', lastCompletedTimestamp: 0 }),
@@ -6805,6 +6861,7 @@ ${jsonStr}
                 score: currentScore,
                 correctKeys: Array.from(correctQuestionsSet),
                 mistakes: Array.from(mistakesMap.values()),
+                modelSequenceState: studentModelSequenceState,
                 dailyProgress: dailyState,
                 studentEmail: currentStudentSession ? currentStudentSession.email : '',
                 studentName: currentStudentSession ? currentStudentSession.name : '',
@@ -6851,6 +6908,9 @@ ${jsonStr}
                 if (Array.isArray(data.correctKeys)) {
                     correctQuestionsSet = new Set(data.correctKeys);
                     currentScore = correctQuestionsSet.size;
+                }
+                if (data.modelSequenceState && typeof data.modelSequenceState === 'object') {
+                    studentModelSequenceState = { ...data.modelSequenceState };
                 }
                 if (Array.isArray(data.mistakes)) {
                     mistakesMap.clear();
