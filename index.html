@@ -2734,16 +2734,10 @@
                 const isSolved = solvedKeys.has(entry.dateKey);
                 const isSelectedForAdmin = isAdminLoggedIn() && selectedAdminDailySlotIdx === idx;
 
+                // إخفاء التحديات المستقبلية بالكامل عن الطلاب حتى يحين تاريخها.
+                // تبقى جميع المواعيد ظاهرة للمسؤول ليتمكن من إدارتها.
                 if (isFuture && !isAdminLoggedIn()) {
-                    return `
-                        <div class="bg-slate-100 border-2 border-slate-300 rounded-xl p-3 space-y-1.5 opacity-85">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-black text-slate-700">${entry.dayName} • ${entry.formattedNum}</span>
-                                <span class="bg-slate-300 text-slate-800 text-[10px] font-black px-2 py-0.5 rounded-full">مغلق حتى موعده 🔒</span>
-                            </div>
-                            <p class="text-[11px] font-bold text-slate-500">سيُفتح هذا التحدي تلقائياً عند حلول تاريخ ${entry.formattedNum}.</p>
-                        </div>
-                    `;
+                    return '';
                 }
 
                 let badgeHtml = `<span class="bg-blue-100 text-blue-900 text-[10px] font-black px-2 py-0.5 rounded-full">مجدول</span>`;
