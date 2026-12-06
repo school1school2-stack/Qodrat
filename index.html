@@ -6968,9 +6968,31 @@ ${jsonStr}
             await ensureFirebaseAuth();
             if (!currentUserId) throw new Error('تعذر الاتصال بحساب السحابة؛ لم يتم إنشاء النسخة.');
 
-            const bankSnap = await getDoc(SHARED_BANK_DOC_PATH);
-            if (!bankSnap.exists()) throw new Error('لم يتم العثور على بيانات الكشكول في السحابة.');
-            const sharedBank = bankSnap.data();
+            // في المشروع السحابي الجديد قد لا يكون مستند البنك قد أُنشئ بعد.
+            // ننشئه مرة واحدة فقط بمعاملة ذرية، مع الاحتفاظ بأي بيانات مخزنة محلياً
+            // من مزامنة سابقة، ولا نستبدل أبداً مستنداً موجوداً في السحابة.
+            const sharedBank = await runTransaction(db, async (transaction) => {
+                const bankSnap = await transaction.get(SHARED_BANK_DOC_PATH);
+                if (bankSnap.exists()) return bankSnap.data();
+
+                let cachedBank = {};
+                const cachedRaw = localStorage.getItem('kashkool_cloud_bank_cache_v1');
+                if (cachedRaw) {
+                    try {
+                        const parsedCache = JSON.parse(cachedRaw);
+                        if (!parsedCache || typeof parsedCache !== 'object' || Array.isArray(parsedCache)) {
+                            throw new Error('صيغة ذاكرة بنك الأسئلة المحلية غير صالحة؛ لم يتم إنشاء مستند سحابي.');
+                        }
+                        cachedBank = parsedCache;
+                    } catch (cacheError) {
+                        throw new Error(cacheError.message || 'تعذر قراءة ذاكرة بنك الأسئلة المحلية؛ لم يتم إنشاء مستند سحابي.');
+                    }
+                }
+
+                const initialBank = buildNormalizedBankDoc(cachedBank);
+                transaction.set(SHARED_BANK_DOC_PATH, initialBank);
+                return initialBank;
+            });
             const approvedStudents = Array.isArray(sharedBank.approvedStudents) ? sharedBank.approvedStudents : [];
             const studentProgress = [];
             const backupErrors = [];
