@@ -2321,6 +2321,18 @@
             return `${prefix}_${Math.abs(hash).toString(36)}`;
         }
 
+        // إتاحة نسخة من بنك الأسئلة الأساسي المضمّن داخل الملف لأغراض النسخ الاحتياطي.
+        window.getBundledBaseBankSnapshot = function() {
+            return JSON.parse(JSON.stringify({
+                relations: baseRelationsData,
+                completion: baseCompletionData,
+                context: baseContextData,
+                reading: baseReadingData,
+                odd: baseOddData,
+                relationType: baseRelationTypeData
+            }));
+        };
+
         // متغيرات الحالة الديناميكية والنماذج المتسلسلة
         let realRelationsData = JSON.parse(JSON.stringify(baseRelationsData));
         let completionData = JSON.parse(JSON.stringify(baseCompletionData));
@@ -6964,6 +6976,47 @@ ${jsonStr}
             });
         }
 
+        async function initializeCloudBankIfMissing() {
+            await ensureFirebaseAuth();
+            if (!currentUserId) throw new Error('تعذر تسجيل الدخول إلى السحابة.');
+            if (typeof window.isAdminLoggedIn !== 'function' || !window.isAdminLoggedIn()) {
+                return { created: false, reason: 'admin-required' };
+            }
+
+            // استخدم آخر لقطة محلية متاحة إن وُجدت، مع عدم استبدال أي مستند موجود.
+            let cachedSeed = {};
+            try {
+                const rawCache = localStorage.getItem('kashkool_cloud_bank_cache_v1');
+                if (rawCache) cachedSeed = JSON.parse(rawCache);
+            } catch (e) {
+                cachedSeed = {};
+            }
+            const seedDoc = buildNormalizedBankDoc(
+                cachedSeed && typeof cachedSeed === 'object' ? cachedSeed : {}
+            );
+
+            const created = await runTransaction(db, async (transaction) => {
+                const current = await transaction.get(SHARED_BANK_DOC_PATH);
+                if (current.exists()) return false;
+                transaction.set(SHARED_BANK_DOC_PATH, {
+                    ...seedDoc,
+                    initializedAt: Date.now(),
+                    initializedBy: currentUserId,
+                    initializationSource: 'admin-first-run'
+                });
+                return true;
+            });
+
+            const snap = await getDoc(SHARED_BANK_DOC_PATH);
+            if (!snap.exists()) throw new Error('لم يتم تأكيد إنشاء مستند بنك الكشكول.');
+            const data = snap.data();
+            window.latestCloudDocSnapshot = data;
+            localStorage.setItem('kashkool_cloud_bank_cache_v1', JSON.stringify(data));
+            if (window.applyCloudQuestionsSnapshot) window.applyCloudQuestionsSnapshot(data);
+            setCloudBadge('connected', 'متصل بالسحابة ☁️');
+            return { created, reason: created ? 'created' : 'already-exists' };
+        }
+
         async function createFullBackup() {
             await ensureFirebaseAuth();
             if (!currentUserId) throw new Error('تعذر الاتصال بحساب السحابة؛ لم يتم إنشاء النسخة.');
@@ -7032,9 +7085,16 @@ ${jsonStr}
                 });
             }
 
+            const bundledBaseBank = (typeof window.getBundledBaseBankSnapshot === 'function')
+                ? window.getBundledBaseBankSnapshot()
+                : null;
+            if (!bundledBaseBank || !bundledBaseBank.relations || !Array.isArray(bundledBaseBank.completion)) {
+                throw new Error('تعذر تضمين بنك الأسئلة الأساسي في النسخة الاحتياطية.');
+            }
+
             const payload = {
-                app: 'kashkool-qodrat1', version: 2, createdAt: new Date().toISOString(),
-                sharedBank, studentProgress,
+                app: 'kashkool-qodrat1', version: 3, createdAt: new Date().toISOString(),
+                sharedBank, bundledBaseBank, studentProgress,
                 backupReport: {
                     approvedStudentsCount: approvedStudents.length,
                     scannedProgressDocs,
@@ -7067,7 +7127,7 @@ ${jsonStr}
         }
 
         async function restoreFullBackup(payload) {
-            if (!payload || payload.app !== 'kashkool-qodrat1' || ![1, 2].includes(payload.version) || !payload.sharedBank || typeof payload.sharedBank !== 'object') {
+            if (!payload || payload.app !== 'kashkool-qodrat1' || ![1, 2, 3].includes(payload.version) || !payload.sharedBank || typeof payload.sharedBank !== 'object') {
                 throw new Error('ملف النسخة الاحتياطية غير صالح أو غير متوافق.');
             }
             await ensureFirebaseAuth();
@@ -7111,6 +7171,7 @@ ${jsonStr}
             saveApprovedStudents,
             saveDailyChallenges,
             refreshSharedBankFromCloud,
+            initializeCloudBankIfMissing,
             createFullBackup,
             restoreFullBackup
         };
@@ -7165,6 +7226,10 @@ ${jsonStr}
             .then((cred) => {
                 currentUserId = cred.user.uid;
                 localStorage.setItem('kashkool_local_uid', currentUserId);
+                if (typeof window.isAdminLoggedIn === 'function' && window.isAdminLoggedIn()) {
+                    try { await initializeCloudBankIfMissing(); }
+                    catch (initErr) { lastCloudError = `Bank Init Error: ${initErr.message || initErr}`; }
+                }
                 startRealtimeBankListener();
                 refreshSharedBankFromCloud();
                 loadUserProgress();
