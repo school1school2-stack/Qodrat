@@ -97,6 +97,35 @@
             to { opacity: 1; transform: scale(1) translateY(0); }
         }
         .modal-animate { animation: modalFadeIn 0.2s ease-out forwards; }
+
+        /* تحسينات تجربة الجوال مع الحفاظ على تصميم سطح المكتب */
+        @media (max-width: 640px) {
+            html, body { max-width: 100%; overflow-x: hidden; }
+            body { -webkit-text-size-adjust: 100%; }
+            main { padding-left: 12px !important; padding-right: 12px !important; }
+            header > div { flex-wrap: wrap; gap: 8px; }
+            .notebook-card { min-width: 0; border-width: 2px; }
+            .notebook-card:hover, .scallop-bubble:hover { transform: none; }
+            .scallop-bubble { min-width: 0 !important; width: 100%; }
+            #daily-challenge-pill-tag { max-width: calc(100vw - 44px); white-space: normal; line-height: 1.5; }
+            #daily-challenge-status-chip { max-width: 58%; white-space: normal; line-height: 1.6; }
+            #daily-challenge-banner-sub { overflow-wrap: anywhere; }
+            #modal-daily-challenge > div,
+            [id^="modal-"] > div { width: 100%; max-width: 100%; max-height: calc(100dvh - 20px); overflow-y: auto; }
+            #dc-questions-list > div { min-width: 0; overflow-wrap: anywhere; }
+            #dc-questions-list button, #dc-submit-bar button { min-height: 42px; }
+            input, select, textarea { max-width: 100%; }
+        }
+
+        @media (max-width: 380px) {
+            .scallop-bubble { padding: 12px !important; }
+            #daily-challenge-status-chip { font-size: 9px !important; }
+            .notebook-card { padding: 14px !important; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+        }
     </style>
 </head>
 <body class="pb-16 text-slate-800 antialiased">
@@ -2580,16 +2609,8 @@
                 };
             }
 
-            const pastUnfinished = entries.filter(e => e.dateKey < todayKey && !solvedKeys.has(e.dateKey));
-            if (pastUnfinished.length > 0) {
-                return {
-                    status: 'available',
-                    entry: pastUnfinished[0],
-                    allEntries: entries,
-                    alreadySolvedToday: false
-                };
-            }
-
+            // لا نعيد فتح تحديات الأيام الماضية للطلاب؛ لكل تحدٍ نافذة زمنية في يومه فقط.
+            // هذا يمنع ظهور تحدٍ فائت على أنه متاح بعد انتهاء موعده.
             const futureEntries = entries.filter(e => e.dateKey > todayKey);
             if (futureEntries.length > 0) {
                 return {
@@ -2741,9 +2762,9 @@
                 const isSolved = solvedKeys.has(entry.dateKey);
                 const isSelectedForAdmin = isAdminLoggedIn() && selectedAdminDailySlotIdx === idx;
 
-                // إخفاء التحديات المستقبلية بالكامل عن الطلاب حتى يحين تاريخها.
-                // تبقى جميع المواعيد ظاهرة للمسؤول ليتمكن من إدارتها.
-                if (isFuture && !isAdminLoggedIn()) {
+                // الطالب يرى تحدي اليوم فقط؛ لا تظهر له التحديات القادمة أو الفائتة.
+                // المسؤول يحتفظ برؤية الجدول كاملاً لإدارة المواعيد.
+                if (!isAdminLoggedIn() && !isToday) {
                     return '';
                 }
 
@@ -2794,6 +2815,14 @@
                     </div>
                 `;
             }).join('');
+
+            if (!isAdminLoggedIn() && !listBox.innerHTML.trim()) {
+                listBox.innerHTML = `
+                    <div class="col-span-full bg-white border border-dashed border-slate-300 rounded-xl p-4 text-center text-xs font-bold text-slate-500">
+                        لا يوجد تحدٍ مفتوح اليوم. سيظهر التحدي تلقائياً عند حلول موعده.
+                    </div>
+                `;
+            }
         }
 
         function fillSampleDailyWeekMatrices() {
@@ -3313,10 +3342,14 @@
                 return;
             }
 
-            if (resolution.alreadySolvedToday || resolution.status === 'waiting_future') {
+            if (resolution.alreadySolvedToday || resolution.status !== 'available') {
                 let targetOpenMs = getNextMidnightTimestamp(Date.now());
-                let boxTitle = "أحسنت! أتممت مصفوفة تحدي اليوم بنجاح ✅";
-                let boxDesc = "ستُفتح مصفوفة اليوم التالي تلقائياً عند حلول موعدها الجديد.";
+                let boxTitle = resolution.alreadySolvedToday
+                    ? "أحسنت! أتممت مصفوفة تحدي اليوم بنجاح ✅"
+                    : "لا يوجد تحدٍ مفتوح اليوم 📅";
+                let boxDesc = resolution.alreadySolvedToday
+                    ? "سيُفتح التحدي التالي تلقائياً عند حلول موعده."
+                    : "ستظهر المصفوفة تلقائياً في يومها المحدد، ولن تظهر التحديات المغلقة للطلاب.";
 
                 if (resolution.status === 'waiting_future' && resolution.nextEntry) {
                     const [yy, mm, dd] = resolution.nextEntry.dateKey.split('-').map(Number);
@@ -3328,11 +3361,13 @@
                 if (alertEl) {
                     alertEl.className = "rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3";
                     alertEl.innerHTML = `
-                        <div class="space-y-1">
+                        <div class="space-y-1 min-w-0">
                             <h4 class="font-black text-amber-950 text-sm">${boxTitle}</h4>
                             <p class="text-xs font-bold text-slate-700">${boxDesc}</p>
                         </div>
-                        <span id="dc-live-countdown-badge" class="bg-amber-600 text-white font-black px-3.5 py-2 rounded-xl text-xs shrink-0 font-mono" dir="ltr">${formatRemainingDuration(targetOpenMs - Date.now())}</span>
+                        ${resolution.alreadySolvedToday || (resolution.status === 'waiting_future' && resolution.nextEntry)
+                            ? `<span id="dc-live-countdown-badge" class="bg-amber-600 text-white font-black px-3.5 py-2 rounded-xl text-xs shrink-0 font-mono" dir="ltr">${formatRemainingDuration(targetOpenMs - Date.now())}</span>`
+                            : ''}
                     `;
                     alertEl.classList.remove('hidden');
                 }
@@ -6253,7 +6288,13 @@ ${jsonStr}
                 if (bannerChip) updateDailyChallengeBannerStatus();
             }, 1000);
             document.addEventListener('visibilitychange', () => {
-                if (!document.hidden) updateDailyChallengeBannerStatus();
+                if (!document.hidden) {
+                    updateDailyChallengeBannerStatus();
+                    const challengeModal = document.getElementById('modal-daily-challenge');
+                    if (challengeModal && !challengeModal.classList.contains('hidden')) {
+                        renderDailyChallengeModalContent();
+                    }
+                }
             });
         }
 
