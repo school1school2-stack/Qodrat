@@ -2886,12 +2886,12 @@
                     }
                     Object.keys(dailyChallengeSchedule || {}).forEach(d => dateSet.add(d));
                 } else {
-                    // للطالب: إظهار تحدي اليوم المفتوح فقط، بالإضافة إلى الأيام السابقة التي أنجزها الطالب للمراجعة
+                    // للطالب: إخفاء جميع التحديات المغلقة والمستقبلية تماماً؛ لا يرى إلا تحدي اليوم المفتوح والتحديات السابقة التي أتمها للمراجعة
                     Object.keys(studentDailyHistory.attempts || {}).forEach(d => {
-                        if (d <= today) dateSet.add(d);
+                        if (d < today) dateSet.add(d);
                     });
                 }
-                const sortedDates = Array.from(dateSet).sort();
+                const sortedDates = Array.from(dateSet).filter(d => isAdminAuthenticated || d <= today).sort();
 
                 schedListEl.innerHTML = sortedDates.map(d => {
                     const entry = dailyChallengeSchedule[d];
@@ -4753,14 +4753,27 @@
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'qodrat1';
-        let firebaseConfig = null;
+        const DEFAULT_QODRAT1_CONFIG = {
+            apiKey: "AIzaSyDKxTlrlsqPoqhk3_qNMLfKADQJtga-7d0",
+            authDomain: "qodrat1.firebaseapp.com",
+            projectId: "qodrat1",
+            storageBucket: "qodrat1.firebasestorage.app",
+            messagingSenderId: "335554178062",
+            appId: "1:335554178062:web:baa4f432d05b489785e05f",
+            measurementId: "G-FJL3DJJJ9D"
+        };
+
+        const appId = (typeof __app_id !== 'undefined' && __app_id && __app_id !== 'default-app-id') ? __app_id : 'qodrat1';
+        let firebaseConfig = DEFAULT_QODRAT1_CONFIG;
         try {
             if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                firebaseConfig = JSON.parse(__firebase_config);
+                const parsed = JSON.parse(__firebase_config);
+                if (parsed && parsed.projectId) {
+                    firebaseConfig = parsed;
+                }
             }
         } catch (e) {
-            console.warn("Firebase config parse issue:", e);
+            firebaseConfig = DEFAULT_QODRAT1_CONFIG;
         }
 
         let db = null;
