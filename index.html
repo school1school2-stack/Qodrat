@@ -153,6 +153,136 @@
         .kk-theme-option[aria-pressed="true"] { background:#eff6ff; outline:2px solid #93c5fd; }
         .kk-theme-dot { width:19px; height:19px; border-radius:50%; border:2px solid rgba(15,23,42,.12); flex:0 0 auto; }
         @media(max-width:640px){ #kashkool-theme-menu { inset-inline-end:-4px; } }
+    
+    /* كروت أسئلة أكثر حيوية ووضوحاً */
+    .kk-question-card {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        padding: clamp(14px, 2.5vw, 22px) !important;
+        border: 1px solid var(--kk-border, #dbe4ef) !important;
+        border-radius: 22px !important;
+        background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(248,250,252,.94)) !important;
+        box-shadow: 0 7px 22px rgba(30,64,100,.07), 0 1px 3px rgba(30,64,100,.05);
+        transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+        animation: kk-card-in .38s ease both;
+    }
+    .kk-question-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 4px;
+        background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399);
+        opacity: .9;
+        z-index: -1;
+    }
+    .kk-question-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 13px 28px rgba(30,64,100,.11);
+        border-color: #a5c8e8 !important;
+    }
+    .kk-question-kicker {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 1px 0 12px;
+        flex-wrap: wrap;
+    }
+    .kk-question-number {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 11px;
+        border-radius: 999px;
+        color: #155e75;
+        background: #e0f2fe;
+        border: 1px solid #bae6fd;
+        font-size: 11px;
+        font-weight: 900;
+    }
+    .kk-question-hint {
+        color: #64748b;
+        font-size: 10px;
+        font-weight: 800;
+    }
+    .kk-question-card > .flex.flex-wrap p {
+        font-size: clamp(13px, 1.5vw, 15px) !important;
+        line-height: 1.95 !important;
+        letter-spacing: -.1px;
+        color: #172554 !important;
+        flex: 1 1 100%;
+        padding: 3px 1px 7px;
+    }
+    .kk-question-card .opts-box {
+        gap: 10px !important;
+        margin-top: 5px;
+    }
+    .kk-question-card .kk-answer-option {
+        position: relative;
+        min-height: 52px;
+        padding: 12px 14px !important;
+        gap: 10px;
+        border-radius: 15px !important;
+        border: 1px solid #dbe5f0 !important;
+        background: linear-gradient(135deg, #fff, #f8fbff) !important;
+        color: #243247 !important;
+        font-size: 12px !important;
+        font-weight: 800 !important;
+        line-height: 1.8;
+        box-shadow: 0 2px 5px rgba(15,23,42,.035);
+        transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease;
+    }
+    .kk-question-card .kk-answer-option:not(:disabled):hover {
+        transform: translateY(-2px);
+        border-color: #7dd3fc !important;
+        background: #f0f9ff !important;
+        box-shadow: 0 7px 15px rgba(14,165,233,.11);
+    }
+    .kk-question-card .kk-answer-option:focus-visible {
+        outline: 3px solid rgba(56,189,248,.35);
+        outline-offset: 2px;
+    }
+    .kk-question-card .kk-answer-option > span:first-child {
+        flex: 1;
+        text-align: right;
+    }
+    .kk-question-card .kk-answer-option .icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        min-height: 22px;
+    }
+    .kk-question-card .kk-answer-option:disabled {
+        cursor: default;
+    }
+    .kk-question-card .exp-box {
+        margin-top: 12px;
+        border-radius: 14px !important;
+        line-height: 2 !important;
+        animation: kk-feedback-in .25s ease both;
+    }
+    body[data-kashkool-theme] .kk-question-card {
+        background: linear-gradient(145deg, var(--kk-surface, #fff), rgba(248,250,252,.94)) !important;
+        border-color: var(--kk-border, #dbe4ef) !important;
+    }
+    @keyframes kk-card-in {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes kk-feedback-in {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .kk-question-card, .kk-question-card *, .kk-question-card::before {
+            animation: none !important;
+            transition: none !important;
+            scroll-behavior: auto !important;
+        }
+    }
+
     </style>
 </head>
 <body class="pb-16 text-slate-800 antialiased">
@@ -3548,7 +3678,8 @@
 
                 item.opts.forEach((opt, oIdx) => {
                     const btn = document.createElement('button');
-                    btn.className = 'text-right p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-amber-50 hover:border-amber-400 font-bold text-xs transition flex items-center justify-between';
+                    btn.classList.add('kk-answer-option');
+                    btn.className = 'kk-answer-option text-right p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-amber-50 hover:border-amber-400 font-bold text-xs transition flex items-center justify-between';
                     btn.innerHTML = `<span>${opt}</span><span class="icon"></span>`;
                     btn.onclick = () => {
                         if (optsBox.classList.contains('answered')) return;
@@ -5444,7 +5575,7 @@ ${jsonStr}
             (currentModel.questions || []).forEach((item, idx) => {
                 const qKey = getStableQuestionKey(`rel_${currentActiveRelId}`, item.q);
                 const qCard = document.createElement('div');
-                qCard.className = 'p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3';
+                qCard.className = 'kk-question-card p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3';
                 qCard.innerHTML = `
                     <div class="flex flex-wrap justify-between items-start gap-2">
                         <p class="font-extrabold text-sm sm:text-base text-slate-900">${idx + 1}. ${item.q}</p>
@@ -5476,6 +5607,7 @@ ${jsonStr}
 
                 item.opts.forEach((opt, oIdx) => {
                     const btn = document.createElement('button');
+                    btn.classList.add('kk-answer-option');
                     if (correctQuestionsSet.has(qKey) && oIdx === item.ans) {
                         btn.className = 'text-right p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-black text-xs flex items-center justify-between';
                         btn.innerHTML = `<span>${opt}</span><span class="icon"><i class="fa-solid fa-circle-check text-emerald-600"></i></span>`;
@@ -5578,8 +5710,12 @@ ${jsonStr}
                 const qKey = getStableQuestionKey(prefix, rawHashInput);
 
                 const card = document.createElement('div');
-                card.className = 'p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3';
+                card.className = 'kk-question-card p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3';
                 card.innerHTML = `
+                    <div class="kk-question-kicker">
+                        <span class="kk-question-number"><i class="fa-solid fa-lightbulb"></i> سؤال ${idx + 1}</span>
+                        <span class="kk-question-hint">فكّر بهدوء، واختر إجابتك ✨</span>
+                    </div>
                     <div class="flex flex-wrap justify-between items-start gap-2">
                         <p class="font-extrabold text-xs sm:text-sm text-slate-900 whitespace-pre-line">${idx + 1}. ${displayTxt}</p>
                         <div class="flex items-center gap-1.5 shrink-0">
