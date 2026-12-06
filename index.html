@@ -1169,7 +1169,7 @@
                     <i class="fa-solid fa-database text-violet-600 text-lg"></i>
                     <h4 class="font-black text-sm">النسخ الاحتياطي واستعادة البيانات</h4>
                 </div>
-                <p class="leading-relaxed">أنشئ ملفاً واحداً يحتوي على بيانات الكشكول السحابية وقائمة الطلاب المعتمدين وتقدم الطلاب المتاح، واحتفظ به في مكان آمن. يمكنك استخدامه لاحقاً لاستعادة البيانات.</p>
+                <p class="leading-relaxed">أنشئ ملفاً واحداً يحتوي على بيانات الكشكول السحابية وقائمة الطلاب وجميع سجلات تقدم الطلاب التي تسمح صلاحيات السحابة بقراءتها. بعد الإنشاء يظهر تقرير بعدد السجلات المحفوظة والطلاب الذين لا يملكون سجلاً وحالات تعذر القراءة، مع فحص سلامة الملف قبل اعتباره مكتملاً.</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <button type="button" onclick="downloadKashkoolBackup()" class="bg-violet-700 hover:bg-violet-800 text-white font-black px-4 py-3 rounded-xl shadow flex items-center justify-center gap-2">
                         <i class="fa-solid fa-file-export"></i><span>إنشاء وتنزيل نسخة احتياطية</span>
@@ -6193,7 +6193,7 @@ ${jsonStr}
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, onSnapshot, runTransaction, setLogLevel } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, setDoc, getDoc, getDocs, onSnapshot, runTransaction, setLogLevel } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         setLogLevel("error");
 
@@ -6965,35 +6965,108 @@ ${jsonStr}
 
         async function createFullBackup() {
             await ensureFirebaseAuth();
+            if (!currentUserId) throw new Error('تعذر الاتصال بحساب السحابة؛ لم يتم إنشاء النسخة.');
+
             const bankSnap = await getDoc(SHARED_BANK_DOC_PATH);
             if (!bankSnap.exists()) throw new Error('لم يتم العثور على بيانات الكشكول في السحابة.');
             const sharedBank = bankSnap.data();
-            const students = Array.isArray(sharedBank.approvedStudents) ? sharedBank.approvedStudents : [];
+            const approvedStudents = Array.isArray(sharedBank.approvedStudents) ? sharedBank.approvedStudents : [];
             const studentProgress = [];
-            for (const student of students) {
-                const email = String(student.email || student.studentEmail || '').trim().toLowerCase();
-                if (!email) continue;
-                try {
-                    const snap = await getDoc(getStudentEmailProgressDocRef(email));
-                    if (snap.exists()) studentProgress.push({ email, data: snap.data() });
-                } catch (e) {
-                    studentProgress.push({ email, error: String(e.message || e) });
-                }
+            const backupErrors = [];
+            const approvedWithoutProgress = [];
+            const seenDocIds = new Set();
+            let collectionScanComplete = false;
+            let scannedProgressDocs = 0;
+
+            // قراءة مجموعة تقدم الطلاب كاملة، وليس الاكتفاء بقائمة الطلاب المعتمدين؛
+            // حتى تدخل السجلات القديمة أو غير المرتبطة حاليًا بالقائمة في النسخة.
+            try {
+                const progressCollectionRef = collection(db, 'artifacts', APP_ID, 'public', 'data', 'student_progress');
+                const progressSnapshot = await getDocs(progressCollectionRef);
+                collectionScanComplete = true;
+                scannedProgressDocs = progressSnapshot.size;
+                const emailBySafeKey = new Map();
+                approvedStudents.forEach(student => {
+                    const email = String(student.email || student.studentEmail || '').trim().toLowerCase();
+                    if (email) emailBySafeKey.set(email.replace(/[^a-z0-9]/g, '_'), email);
+                });
+                progressSnapshot.forEach(progressDoc => {
+                    const data = progressDoc.data();
+                    const email = String(data.studentEmail || data.email || emailBySafeKey.get(progressDoc.id) || '').trim().toLowerCase();
+                    studentProgress.push({ docId: progressDoc.id, email, data });
+                    seenDocIds.add(progressDoc.id);
+                });
+            } catch (e) {
+                backupErrors.push({ scope: 'student_progress_collection', message: String(e.message || e) });
             }
+
+            // إذا تعذر فحص المجموعة، نحاول على الأقل قراءة سجلات كل طالب معتمد مباشرة.
+            // لا نخفي فشل القراءة، ولا نعلن أن النسخة مكتملة عند حدوثه.
+            if (!collectionScanComplete) {
+                for (const student of approvedStudents) {
+                    const email = String(student.email || student.studentEmail || '').trim().toLowerCase();
+                    if (!email) {
+                        backupErrors.push({ scope: 'approved_student', student: String(student.name || 'طالب بلا بريد'), message: 'لا يوجد بريد إلكتروني صالح للوصول إلى سجل التقدم.' });
+                        continue;
+                    }
+                    const docId = email.replace(/[^a-z0-9]/g, '_');
+                    if (seenDocIds.has(docId)) continue;
+                    try {
+                        const snap = await getDoc(getStudentEmailProgressDocRef(email));
+                        if (snap.exists()) {
+                            studentProgress.push({ docId, email, data: snap.data() });
+                            seenDocIds.add(docId);
+                        } else {
+                            approvedWithoutProgress.push(email);
+                        }
+                    } catch (e) {
+                        backupErrors.push({ scope: 'student_progress', email, message: String(e.message || e) });
+                    }
+                }
+            } else {
+                const existingEmails = new Set(studentProgress.map(item => String(item.email || '').toLowerCase()).filter(Boolean));
+                approvedStudents.forEach(student => {
+                    const email = String(student.email || student.studentEmail || '').trim().toLowerCase();
+                    if (email && !existingEmails.has(email)) approvedWithoutProgress.push(email);
+                });
+            }
+
             const payload = {
-                app: 'kashkool-qodrat1', version: 1, createdAt: new Date().toISOString(),
+                app: 'kashkool-qodrat1', version: 2, createdAt: new Date().toISOString(),
                 sharedBank, studentProgress,
+                backupReport: {
+                    approvedStudentsCount: approvedStudents.length,
+                    scannedProgressDocs,
+                    savedProgressRecords: studentProgress.length,
+                    approvedWithoutProgressCount: approvedWithoutProgress.length,
+                    approvedWithoutProgress,
+                    failedRecordsCount: backupErrors.length,
+                    errors: backupErrors,
+                    collectionScanComplete,
+                    complete: collectionScanComplete && backupErrors.length === 0
+                },
                 localData: {
                     bankCache: localStorage.getItem('kashkool_cloud_bank_cache_v1'),
                     userProgress: localStorage.getItem('kashkool_user_progress_v1'),
                     dailyCycleStart: localStorage.getItem('kashkool_dc_cycle_start_v1')
                 }
             };
+
+            // تحقق فعلي من قابلية تحويل كامل المحتوى إلى JSON ومن سلامة أهم البنى قبل التنزيل.
+            const serialized = JSON.stringify(payload);
+            if (!serialized || serialized.length < 20) throw new Error('فشل التحقق من محتوى النسخة الاحتياطية.');
+            const verified = JSON.parse(serialized);
+            if (!verified.sharedBank || !Array.isArray(verified.studentProgress) || !verified.backupReport) {
+                throw new Error('فشل التحقق من اكتمال بنية ملف النسخة الاحتياطية.');
+            }
+            if (verified.studentProgress.length !== studentProgress.length) {
+                throw new Error('عدد سجلات تقدم الطلاب تغيّر أثناء التحقق؛ أُوقف إنشاء النسخة.');
+            }
             return payload;
         }
 
         async function restoreFullBackup(payload) {
-            if (!payload || payload.app !== 'kashkool-qodrat1' || payload.version !== 1 || !payload.sharedBank || typeof payload.sharedBank !== 'object') {
+            if (!payload || payload.app !== 'kashkool-qodrat1' || ![1, 2].includes(payload.version) || !payload.sharedBank || typeof payload.sharedBank !== 'object') {
                 throw new Error('ملف النسخة الاحتياطية غير صالح أو غير متوافق.');
             }
             await ensureFirebaseAuth();
@@ -7006,8 +7079,9 @@ ${jsonStr}
             let restoredStudents = 0;
             for (const item of (Array.isArray(payload.studentProgress) ? payload.studentProgress : [])) {
                 const email = String(item.email || '').trim().toLowerCase();
-                if (!email || !item.data || item.error) continue;
-                await setDoc(getStudentEmailProgressDocRef(email), item.data);
+                const docId = String(item.docId || (email ? email.replace(/[^a-z0-9]/g, '_') : '')).trim();
+                if (!docId || !item.data || item.error) continue;
+                await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'student_progress', docId), item.data);
                 restoredStudents++;
             }
             if (payload.localData) {
@@ -7016,7 +7090,7 @@ ${jsonStr}
             }
             renderAllAdminPanels();
             renderAll();
-            return { restoredStudents, restoredAt: payload.createdAt || '' };
+            return { restoredStudents, restoredAt: payload.createdAt || '', backupReport: payload.backupReport || null };
         }
 
         window.cloudStorage = {
@@ -7047,12 +7121,24 @@ ${jsonStr}
                 if (typeof window.isAdminLoggedIn !== 'function' || !window.isAdminLoggedIn()) throw new Error('هذه العملية متاحة للمسؤول فقط.');
                 show('جارٍ جمع البيانات من السحابة وتجهيز الملف…', true);
                 const data = await createFullBackup();
-                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+                const serialized = JSON.stringify(data, null, 2);
+                // فحص أخير للملف الذي سيُنزل، بما في ذلك عدد السجلات المحفوظة.
+                const finalCheck = JSON.parse(serialized);
+                if (finalCheck.studentProgress.length !== data.backupReport.savedProgressRecords || !finalCheck.sharedBank) {
+                    throw new Error('لم يجتز الملف فحص الاكتمال النهائي؛ لم يتم تنزيله.');
+                }
+                const blob = new Blob([serialized], { type: 'application/json;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url; a.download = `kashkool-backup-${new Date().toISOString().slice(0,10)}.json`;
                 document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-                show(`تم إنشاء النسخة الاحتياطية بنجاح. عدد سجلات تقدم الطلاب المحفوظة: ${data.studentProgress.length}.`, true);
+                const r = data.backupReport;
+                const details = `سجلات التقدم المحفوظة: ${r.savedProgressRecords} | الطلاب المعتمدون بلا سجل تقدم: ${r.approvedWithoutProgressCount} | حالات تعذر قراءتها: ${r.failedRecordsCount}.`;
+                if (r.complete) {
+                    show(`تم إنشاء النسخة واجتازت فحص سلامة الملف. ${details} فحص مجموعة سجلات الطلاب: مكتمل.`, true);
+                } else {
+                    show(`تم تنزيل نسخة احتياطية جزئية مع تقرير واضح. ${details} تعذر فحص مجموعة سجلات الطلاب بالكامل؛ لا تعتبر هذه النسخة مكتملة حتى تُحل المشكلة وتعيد النسخ.`, false);
+                }
             } catch (e) { show(`تعذر إنشاء النسخة: ${e.message || e}`, false); }
         };
 
@@ -7067,7 +7153,9 @@ ${jsonStr}
                 show('جارٍ التحقق من الملف واستعادة البيانات…', true);
                 const payload = JSON.parse(await file.text());
                 const result = await restoreFullBackup(payload);
-                show(`اكتملت الاستعادة. تمت استعادة بيانات ${result.restoredStudents} طالباً وتحديث بيانات الكشكول المشتركة.`, true);
+                const report = result.backupReport;
+                const reportNote = report ? ` وكان تقرير النسخة يسجل ${report.savedProgressRecords || 0} سجل تقدم و${report.failedRecordsCount || 0} حالات تعذر قراءة.` : ' (نسخة قديمة لا تتضمن تقرير تحقق).';
+                show(`اكتملت الاستعادة. تمت استعادة بيانات ${result.restoredStudents} سجل تقدم وتحديث بيانات الكشكول المشتركة.${reportNote}`, true);
             } catch (e) { show(`فشلت الاستعادة: ${e.message || e}`, false); }
             finally { input.value = ''; }
         };
