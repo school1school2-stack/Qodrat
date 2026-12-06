@@ -642,11 +642,11 @@
                 <div class="space-y-3">
                     <div class="flex items-center justify-between">
                         <span class="w-8 h-8 rounded-full bg-blue-100 text-blue-800 font-black flex items-center justify-center text-sm border-2 border-blue-400">1</span>
-                        <span id="badge-count-analogy" class="text-xs font-black text-blue-800 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200">30 علاقة شاملة 2026</span>
+                        <span id="badge-count-analogy" class="text-xs font-black text-blue-800 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200">30 علاقة + قسم متنوع</span>
                     </div>
                     <h3 class="text-lg font-black text-blue-900">أولاً: التناظر اللفظي ✳️</h3>
                     <p class="text-xs text-slate-600 font-bold leading-relaxed">
-                        استعرض جميع الـ 30 علاقة المشهورة والمعتمدة حتى 2026 مع النماذج المتسلسلة لكل علاقة على حدة.
+                        استعرض العلاقات الثلاثين، بالإضافة إلى قسم متنوع يجمع أنماط التناظر اللفظي في تدريب واحد.
                     </p>
                 </div>
                 <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-black text-blue-600">
@@ -1421,7 +1421,7 @@
             <div class="sticky top-0 bg-white/95 backdrop-blur-md pb-3 mb-4 border-b border-slate-200 flex justify-between items-center z-10">
                 <div class="flex items-center gap-2.5">
                     <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-800 font-black flex items-center justify-center text-sm border-2 border-blue-400">1</span>
-                    <h3 class="text-base sm:text-lg font-black text-slate-900">قسم التناظر اللفظي (الـ 30 علاقة الشاملة حتى 2026)</h3>
+                    <h3 class="text-base sm:text-lg font-black text-slate-900">قسم التناظر اللفظي (30 علاقة + التناظر المتنوع)</h3>
                 </div>
                 <div class="flex items-center gap-2">
                     <a href="https://aztlaztl1512-bit.github.io/TALEMAT/" target="_blank" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-400 px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 guide-pulse shadow-sm">
@@ -1430,7 +1430,7 @@
                     <button onclick="playSound('click'); closeModal('modal-analogy')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">✕</button>
                 </div>
             </div>
-            <p class="text-xs text-slate-600 font-bold mb-4">اختر أي علاقة أدناه لفتح بطاقتها واختبار نماذجها المتسلسلة:</p>
+            <p class="text-xs text-slate-600 font-bold mb-4">اختر علاقة محددة أو افتح قسم «متنوع التناظر اللفظي» للتدرب على أنماط مختلطة:</p>
             <div id="relations-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
         </div>
     </div>
@@ -2122,6 +2122,30 @@
                     { q: "مجهر : جراثيم", opts: ["أ) تلسكوب : كواكب", "ب) بوصلة : اتجاهات", "ج) ميزان : أوزان", "د) كل ما سبق صحيح"], ans: 3, exp: "أداة القياس أو الرصد ومجالها." },
                     { q: "مجداف : قارب", opts: ["أ) مقود : سيارة", "ب) لجام : حصان", "ج) دفة : سفينة", "د) جميع الخيارات صحيحة"], ans: 3, exp: "أداة التوجيه والوسيلة التي تُوجَّه بها." },
                     { q: "مقص : أظافر", opts: ["أ) موس : ذقن", "ب) منجل : زرع", "ج) مقراض : ورق", "د) كل الإجابات صحيحة"], ans: 3, exp: "أداة القص وموضع استخدامها." }
+                ]
+            },
+            r31: {
+                idNum: 31, icon: "fa-solid fa-shuffle", themeClass: "notebook-card notebook-card-purple", titleColor: "text-purple-900",
+                badgeBg: "bg-purple-100 text-purple-800 border-purple-400", tagBg: "text-purple-800 bg-purple-50 border-purple-200", linkColor: "text-purple-600",
+                name: "متنوع التناظر اللفظي",
+                desc: "تدريب شامل يجمع علاقات لفظية مختلفة دون التقيد بعلاقة واحدة؛ حدّد الرابط بين طرفي السؤال ثم اختر الزوج المطابق.",
+                ex: "مثال محلول: [طبيب : مستشفى] ➔ [معلم : مدرسة]. العلاقة: صاحب مهنة ومكان عمله.",
+                questions: [
+                    { q: "طبيب : مستشفى", opts: ["أ) معلم : مدرسة", "ب) قلم : كتابة", "ج) شمس : ضوء", "د) كتاب : صفحات"], ans: 0, exp: "العلاقة: صاحب مهنة ومكان عمله؛ الطبيب يعمل في المستشفى والمعلم يعمل في المدرسة." },
+                    { q: "بذرة : شجرة", opts: ["أ) بيضة : طائر", "ب) ماء : عطش", "ج) باب : مفتاح", "د) ليل : نهار"], ans: 0, exp: "العلاقة: بداية الشيء وما ينشأ عنه؛ تنمو البذرة لتصبح شجرة وتفقس البيضة عن طائر." },
+                    { q: "قاضٍ : عدالة", opts: ["أ) طبيب : علاج", "ب) نجار : خشب", "ج) بحر : سفينة", "د) قلم : حبر"], ans: 0, exp: "العلاقة: صاحب مهنة والغاية الأساسية من عمله؛ غاية القاضي تحقيق العدالة والطبيب تقديم العلاج." },
+                    { q: "مفتاح : باب", opts: ["أ) كلمة مرور : حساب", "ب) كتاب : مكتبة", "ج) مطر : سحاب", "د) عسل : نحلة"], ans: 0, exp: "العلاقة: وسيلة فتح أو إتاحة الوصول؛ المفتاح يفتح الباب وكلمة المرور تتيح الدخول إلى الحساب." },
+                    { q: "جوع : طعام", opts: ["أ) عطش : ماء", "ب) نوم : سرير", "ج) برد : معطف", "د) جميع ما سبق"], ans: 3, exp: "العلاقة: حاجة وما يلبّيها؛ الطعام يسد الجوع والماء يروي العطش والسرير والمعطف يرتبطان بحاجتي النوم والدفء." },
+                    { q: "همس : صوت", opts: ["أ) ركض : حركة", "ب) أحمر : لون", "ج) مربع : شكل", "د) صيف : فصل"], ans: 0, exp: "العلاقة: نوع من الشيء؛ الهمس نوع من الصوت والركض نوع من الحركة." },
+                    { q: "نحلة : عسل", opts: ["أ) دودة القز : حرير", "ب) بقرة : حليب", "ج) شجرة : ثمر", "د) جميع ما سبق"], ans: 3, exp: "العلاقة: كائن وما ينتجه؛ كل زوج يربط كائناً بمنتجه." },
+                    { q: "شتاء : ربيع", opts: ["أ) فجر : ضحى", "ب) قلم : دفتر", "ج) جبل : وادٍ", "د) بحر : نهر"], ans: 0, exp: "العلاقة: تعاقب زمني؛ يأتي الربيع بعد الشتاء كما يأتي الضحى بعد الفجر." },
+                    { q: "عين : إبصار", opts: ["أ) أذن : سمع", "ب) يد : كتابة", "ج) قدم : حذاء", "د) فم : طعام"], ans: 0, exp: "العلاقة: عضو الحاسة ووظيفته؛ العين للإبصار والأذن للسمع." },
+                    { q: "صفحة : كتاب", opts: ["أ) غرفة : منزل", "ب) مدينة : دولة", "ج) فصل : مدرسة", "د) جميع ما سبق"], ans: 3, exp: "العلاقة: جزء من كل؛ الصفحة جزء من الكتاب، وكذلك بقية الأزواج." },
+                    { q: "إسراف : تبذير", opts: ["أ) شجاعة : جرأة", "ب) صدق : كذب", "ج) قرب : بعد", "د) نشاط : كسل"], ans: 0, exp: "العلاقة: تقارب في المعنى؛ الإسراف والتبذير متقاربان، وكذلك الشجاعة والجرأة." },
+                    { q: "نجاح : اجتهاد", opts: ["أ) تفوق : مثابرة", "ب) مرض : دواء", "ج) مطر : مظلة", "د) ظلام : مصباح"], ans: 0, exp: "العلاقة: نتيجة وسببها؛ الاجتهاد يؤدي إلى النجاح والمثابرة تقود إلى التفوق." },
+                    { q: "رمح : قتال", opts: ["أ) قلم : كتابة", "ب) كوب : ماء", "ج) شجرة : ظل", "د) نافذة : منزل"], ans: 0, exp: "العلاقة: أداة واستخدامها؛ الرمح يُستخدم في القتال والقلم يُستخدم في الكتابة." },
+                    { q: "ذهب : معدن", opts: ["أ) ياقوت : حجر كريم", "ب) قمح : طعام", "ج) أسد : غابة", "د) نهر : ماء"], ans: 0, exp: "العلاقة: نوع من فئة؛ الذهب معدن والياقوت حجر كريم." },
+                    { q: "ابتسامة : سرور", opts: ["أ) دموع : حزن", "ب) نار : دخان", "ج) قلم : حبر", "د) بحر : موج"], ans: 0, exp: "العلاقة: علامة تدل على حالة؛ الابتسامة قد تدل على السرور والدموع قد تدل على الحزن." }
                 ]
             }
         };
