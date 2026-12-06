@@ -981,7 +981,7 @@
                 <div id="report-status-msg" class="hidden text-xs font-bold p-2.5 rounded-xl"></div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('modal-report-question')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2 rounded-xl text-xs">إغلاق</button>
-                    <button type="button" onclick="submitStudentQuestionReport()" class="bg-rose-600 hover:bg-rose-700 text-white font-black px-5 py-2 rounded-xl text-xs shadow">إرسال التنبيه للأستاذ 🚀</button>
+                    <button id="report-submit-btn" type="button" onclick="submitStudentQuestionReport()" class="bg-rose-600 hover:bg-rose-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-black px-5 py-2 rounded-xl text-xs shadow">إرسال التنبيه للأستاذ 🚀</button>
                 </div>
             </div>
         </div>
@@ -2326,6 +2326,7 @@
         let cloudQuestionOverrides = {};
         let studentQuestionReports = [];
         let activeReportPayload = null;
+        let studentReportSubmitting = false;
         let activeEditPayload = null;
         let approvedStudentsList = [];
         let currentStudentSession = null;
@@ -4024,20 +4025,25 @@
             reportNameInput.value = currentStudentSession && currentStudentSession.name ? currentStudentSession.name : '';
             reportNameInput.readOnly = true;
             document.getElementById('report-student-note').value = '';
+            studentReportSubmitting = false;
+            const submitBtn = document.getElementById('report-submit-btn');
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'إرسال التنبيه للأستاذ 🚀'; }
             const msg = document.getElementById('report-status-msg');
             msg.classList.add('hidden');
             openModal('modal-report-question');
         }
 
         async function submitStudentQuestionReport() {
+            const msg = document.getElementById('report-status-msg');
+            const submitBtn = document.getElementById('report-submit-btn');
+            // منع النقر المتكرر فور بدء الإرسال، حتى لو استغرقت الشبكة وقتاً.
+            if (studentReportSubmitting) return;
             if (studentPreviewMode) {
-                const msg = document.getElementById('report-status-msg');
                 if (msg) { msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-300'; msg.innerText = 'هذه معاينة تجريبية؛ لم يتم إرسال البلاغ أو حفظه.'; msg.classList.remove('hidden'); }
                 return;
             }
             if (!activeReportPayload) return;
             const note = (document.getElementById('report-student-note').value || '').trim();
-            const msg = document.getElementById('report-status-msg');
 
             // لا يُقبل أي بلاغ دون جلسة طالب مسجّلة؛ الاسم يؤخذ من الجلسة لا من حقل النموذج.
             if (!currentStudentSession || !String(currentStudentSession.name || '').trim()) {
@@ -4046,10 +4052,6 @@
                 msg.classList.remove('hidden');
                 return;
             }
-            const studentName = String(currentStudentSession.name).trim();
-            const studentEmail = String(currentStudentSession.email || '').trim().toLowerCase();
-            document.getElementById('report-student-name').value = studentName;
-
             if (!note) {
                 msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-900 border border-rose-300';
                 msg.innerText = 'يرجى كتابة ملاحظتك حول السؤال أولاً.';
@@ -4057,6 +4059,9 @@
                 return;
             }
 
+            const studentName = String(currentStudentSession.name).trim();
+            const studentEmail = String(currentStudentSession.email || '').trim().toLowerCase();
+            document.getElementById('report-student-name').value = studentName;
             const newReport = {
                 id: 'rep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                 qKey: activeReportPayload.qKey,
@@ -4072,18 +4077,39 @@
                 status: 'open'
             };
 
-            studentQuestionReports.unshift(newReport);
-            updateAdminReportsBadge();
-
-            if (window.cloudStorage && window.cloudStorage.saveQuestionReports) {
-                await window.cloudStorage.saveQuestionReports(studentQuestionReports);
-            }
-
-            playSound('correct');
-            msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300';
-            msg.innerText = 'تم إرسال تنبيهك بنجاح إلى الأستاذ عبدالعزيز الفيفي للمراجعة والتصحيح ✅';
+            studentReportSubmitting = true;
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '⏳ جارٍ الإرسال...'; }
+            msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-sky-100 text-sky-950 border border-sky-300';
+            msg.innerText = 'جارٍ إرسال ملاحظتك وحفظها... يرجى الانتظار وعدم الضغط مرة أخرى.';
             msg.classList.remove('hidden');
-            setTimeout(() => closeModal('modal-report-question'), 1100);
+
+            const previousReports = [...(studentQuestionReports || [])];
+            try {
+                studentQuestionReports.unshift(newReport);
+                updateAdminReportsBadge();
+                if (!window.cloudStorage || !window.cloudStorage.saveQuestionReports) {
+                    throw new Error('خدمة حفظ التنبيهات غير متاحة حالياً.');
+                }
+                const saveResult = await window.cloudStorage.saveQuestionReports(studentQuestionReports);
+                if (!saveResult || saveResult.ok !== true) {
+                    throw new Error((saveResult && saveResult.error) || 'تعذر حفظ التنبيه في السحابة.');
+                }
+                playSound('correct');
+                msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300';
+                msg.innerText = 'تم إرسال ملاحظتك بنجاح ✅ يمكنك متابعة الحل.';
+                msg.classList.remove('hidden');
+                if (submitBtn) submitBtn.textContent = '✓ تم الإرسال';
+                setTimeout(() => closeModal('modal-report-question'), 1500);
+            } catch (err) {
+                studentQuestionReports = previousReports;
+                updateAdminReportsBadge();
+                studentReportSubmitting = false;
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'إعادة المحاولة'; }
+                msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-900 border border-rose-300';
+                msg.innerText = 'لم يتم تأكيد الإرسال بسبب بطء الاتصال أو تعذّر الحفظ. تحقق من الإنترنت ثم اضغط «إعادة المحاولة». لم نحتسب البلاغ مرسلاً.';
+                msg.classList.remove('hidden');
+                console.error('Student report submission failed:', err);
+            }
         }
 
         function openEditQuestionModal(qKey, sectionName, qObj, reportIdToResolve = null) {
