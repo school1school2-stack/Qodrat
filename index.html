@@ -547,7 +547,7 @@
                     <span id="admin-students-badge" class="bg-blue-700 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
                 </button>
 
-                <button id="admin-reports-btn" onclick="playSound('click'); openModal('modal-admin-reports')" title="طلبات مراجعة الأسئلة من الطلاب" class="hidden bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-400 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm">
+                <button id="admin-reports-btn" onclick="playSound('click'); openAdminReportsModal()" title="طلبات مراجعة الأسئلة من الطلاب" class="hidden bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-400 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm">
                     <i class="fa-solid fa-bell text-rose-600"></i>
                     <span class="hidden md:inline">تنبيهات</span>
                     <span id="admin-reports-badge" class="bg-rose-600 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
@@ -4178,6 +4178,35 @@
             renderAdminReportsList();
         }
 
+        function openAdminReportsModal() {
+            if (!isAdminLoggedIn()) {
+                openAdminAuthModal();
+                return;
+            }
+            renderAdminReportsList();
+            openModal('modal-admin-reports');
+        }
+
+        async function deleteStudentReport(reportId) {
+            if (!isAdminLoggedIn()) {
+                openAdminAuthModal();
+                return;
+            }
+            const report = (studentQuestionReports || []).find(r => r.id === reportId);
+            if (!report) return;
+            if (!confirm(`هل تريد حذف تنبيه الطالب ${report.studentName || ''} نهائياً؟`)) return;
+
+            studentQuestionReports = (studentQuestionReports || []).filter(r => r.id !== reportId);
+            updateAdminReportsBadge();
+            if (window.cloudStorage && window.cloudStorage.saveQuestionReports) {
+                await window.cloudStorage.saveQuestionReports(studentQuestionReports);
+            }
+            if (window.latestCloudDocSnapshot) {
+                window.latestCloudDocSnapshot.reports = studentQuestionReports;
+            }
+            renderAdminReportsList();
+        }
+
         function renderAdminReportsList() {
             const box = document.getElementById('admin-reports-list');
             if (!box) return;
@@ -4189,23 +4218,26 @@
             studentQuestionReports.forEach(rep => {
                 const isResolved = rep.status === 'resolved';
                 const card = document.createElement('div');
-                card.className = `p-4 rounded-2xl border-2 space-y-2.5 ${isResolved ? 'bg-slate-50 border-slate-200 opacity-75' : 'bg-rose-50/60 border-rose-300'}`;
+                card.className = `p-4 rounded-2xl border-2 space-y-2.5 ${isResolved ? 'bg-slate-50 border-slate-200 opacity-90' : 'bg-rose-50/60 border-rose-300'}`;
                 card.innerHTML = `
                     <div class="flex flex-wrap justify-between items-center gap-2">
-                        <span class="text-xs font-black ${isResolved ? 'text-emerald-700' : 'text-rose-800'}">
-                            ${isResolved ? '✅ تمت المراجعة' : '🔔 طلب مراجعة جديد'} • القسم: ${rep.sectionName}
-                        </span>
-                        <span class="text-[11px] font-bold text-slate-500">الطالب: ${rep.studentName} • ${rep.createdAt || ''}</span>
+                        <span class="report-status text-xs font-black ${isResolved ? 'text-emerald-700' : 'text-rose-800'}"></span>
+                        <span class="report-meta text-[11px] font-bold text-slate-500"></span>
                     </div>
-                    <p class="text-xs font-extrabold text-slate-900 bg-white p-2.5 rounded-xl border border-slate-200 whitespace-pre-line">${rep.qText}</p>
-                    <p class="text-xs font-bold text-rose-950 bg-rose-100/70 p-2.5 rounded-xl border border-rose-200">ملاحظة الطالب: «${rep.note}»</p>
+                    <div class="report-question text-xs font-extrabold text-slate-900 bg-white p-2.5 rounded-xl border border-slate-200 whitespace-pre-line"></div>
+                    <div class="report-note text-xs font-bold text-rose-950 bg-rose-100/70 p-2.5 rounded-xl border border-rose-200 whitespace-pre-line"></div>
+                    <div class="report-email text-[11px] font-bold text-slate-500"></div>
                     <div class="flex flex-wrap justify-end gap-2 pt-1">
-                        <button type="button" class="edit-rep-q-btn bg-amber-500 hover:bg-amber-600 text-white font-black px-3.5 py-1.5 rounded-xl text-xs shadow">
-                            تعديل السؤال الآن ✏️
-                        </button>
-                        ${!isResolved ? `<button type="button" onclick="resolveStudentReportOnly('${rep.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3.5 py-1.5 rounded-xl text-xs shadow">تحديد كمُراجع ✓</button>` : ''}
+                        <button type="button" class="edit-rep-q-btn bg-amber-500 hover:bg-amber-600 text-white font-black px-3.5 py-1.5 rounded-xl text-xs shadow">تعديل السؤال الآن ✏️</button>
+                        ${!isResolved ? `<button type="button" class="resolve-rep-btn bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3.5 py-1.5 rounded-xl text-xs shadow">تحديد كمُراجع ✓</button>` : ''}
+                        <button type="button" class="delete-rep-btn bg-rose-700 hover:bg-rose-800 text-white font-black px-3.5 py-1.5 rounded-xl text-xs shadow">حذف التنبيه 🗑️</button>
                     </div>
                 `;
+                card.querySelector('.report-status').textContent = `${isResolved ? '✅ تمت المراجعة' : '🔔 طلب مراجعة جديد'} • القسم: ${rep.sectionName || 'غير محدد'}`;
+                card.querySelector('.report-meta').textContent = `الطالب: ${rep.studentName || 'غير معروف'} • ${rep.createdAt || ''}`;
+                card.querySelector('.report-question').textContent = rep.qText || 'لم يُرفق نص السؤال';
+                card.querySelector('.report-note').textContent = `ملاحظة الطالب: «${rep.note || 'لا توجد ملاحظة نصية'}»`;
+                card.querySelector('.report-email').textContent = rep.studentEmail ? `البريد المسجل: ${rep.studentEmail}` : '';
                 card.querySelector('.edit-rep-q-btn').onclick = () => {
                     const currentOverride = cloudQuestionOverrides[rep.qKey] || {};
                     openEditQuestionModal(rep.qKey, rep.sectionName, {
@@ -4215,6 +4247,9 @@
                         exp: currentOverride.exp || rep.exp
                     }, rep.id);
                 };
+                const resolveBtn = card.querySelector('.resolve-rep-btn');
+                if (resolveBtn) resolveBtn.onclick = () => resolveStudentReportOnly(rep.id);
+                card.querySelector('.delete-rep-btn').onclick = () => deleteStudentReport(rep.id);
                 box.appendChild(card);
             });
         }
