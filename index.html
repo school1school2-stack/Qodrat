@@ -2593,6 +2593,8 @@
                         submit.disabled = true;
                     }
                 } catch (e) {
+                    // لا نترك تسلسل الطالب متقدماً محلياً إذا فشل الحفظ السحابي.
+                    studentModelSequenceState[groupKey] = Number(modelIdx);
                     console.error('Student model submission failed:', e);
                     submit.disabled = false;
                     submit.textContent = 'إعادة محاولة الاعتماد';
@@ -6236,13 +6238,13 @@ ${jsonStr}
 
         const firebaseConfig = {
             // Values copied from the Firebase Web App configuration supplied by the user.
-            apiKey: "AIzaSyDKxTLrlsqPoqhk3_qNWLfKADQJtga-7d0",
-            authDomain: "qodrat1.firebaseapp.com",
-            projectId: "qodrat1",
-            storageBucket: "qodrat1.firebasestorage.app",
-            messagingSenderId: "335554178062",
-            appId: "1:335554178062:web:baa4f432d05b489785e05f",
-            measurementId: "G-FJL3DJJ9D"
+            apiKey: "AIzaSyBOdK9eXCVQQ3YZ1mhexdNtvft3VSYx_wQ",
+            authDomain: "qodorat123-628c8.firebaseapp.com",
+            projectId: "qodorat123-628c8",
+            storageBucket: "qodorat123-628c8.firebasestorage.app",
+            messagingSenderId: "132573496790",
+            appId: "1:132573496790:web:a28868b60eb8099abf9077",
+            measurementId: "G-BENTXSNSXY"
         };
 
         const app = initializeApp(firebaseConfig);
@@ -6257,6 +6259,7 @@ ${jsonStr}
         const SHARED_BANK_DOC_PATH = doc(db, "artifacts", APP_ID, "public", "data", "kashkool_bank", "questions_bank_v1");
 
         let currentUserId = null;
+        let authSignInPromise = null;
         let lastCloudError = "None (Initializing...)";
         let cloudSyncState = "connecting";
         let listenerStarted = false;
@@ -6297,15 +6300,22 @@ ${jsonStr}
                 currentUserId = auth.currentUser.uid;
                 return auth.currentUser;
             }
-            try {
-                const cred = await signInAnonymously(auth);
-                currentUserId = cred.user.uid;
-                localStorage.setItem('kashkool_local_uid', currentUserId);
-                return cred.user;
-            } catch (err) {
-                lastCloudError = `Auth Error (${err.code || 'unknown'}): ${err.message}`;
-                return null;
+            if (!authSignInPromise) {
+                authSignInPromise = signInAnonymously(auth)
+                    .then((cred) => {
+                        currentUserId = cred.user.uid;
+                        localStorage.setItem('kashkool_local_uid', currentUserId);
+                        lastCloudError = "None (Anonymous authentication succeeded)";
+                        return cred.user;
+                    })
+                    .catch((err) => {
+                        currentUserId = null;
+                        lastCloudError = `Auth Error (${err.code || 'unknown'}): ${err.message || err}`;
+                        throw new Error(`تعذر الاتصال بحساب السحابة (${err.code || 'auth'}). ${err.message || 'تحقق من اتصال الإنترنت وإعدادات تسجيل الدخول المجهول.'}`);
+                    })
+                    .finally(() => { authSignInPromise = null; });
             }
+            return await authSignInPromise;
         }
 
         async function refreshSharedBankFromCloud() {
@@ -6892,7 +6902,7 @@ ${jsonStr}
         }
 
         async function saveUserProgress() {
-            // يمنع أي كتابة محلية أو سحابية أثناء المعاينة.
+            // لا نعلن اعتماد النموذج قبل تأكيد حفظ التقدم في السحابة.
             if (studentPreviewMode) return;
             const dailyState = getStudentDailyState();
             const payload = {
@@ -6905,16 +6915,19 @@ ${jsonStr}
                 studentName: currentStudentSession ? currentStudentSession.name : '',
                 updatedAt: Date.now()
             };
-            localStorage.setItem('kashkool_user_progress_v1', JSON.stringify(payload));
-            await ensureFirebaseAuth();
+            const user = await ensureFirebaseAuth();
+            if (!user || !currentUserId) throw new Error('لم يتم تسجيل الدخول إلى السحابة؛ لم يُعتمد النموذج.');
             try {
-                if (currentUserId) {
-                    await setDoc(getUserProgressDocRef(), payload, { merge: true });
-                }
+                await setDoc(getUserProgressDocRef(), payload, { merge: true });
                 if (currentStudentSession && currentStudentSession.email) {
                     await setDoc(getStudentEmailProgressDocRef(currentStudentSession.email), payload, { merge: true });
                 }
-            } catch (e) {}
+                localStorage.setItem('kashkool_user_progress_v1', JSON.stringify(payload));
+                lastCloudError = "None (Student progress saved)";
+            } catch (e) {
+                lastCloudError = `Progress Save Error (${e.code || 'unknown'}): ${e.message || e}`;
+                throw new Error(`تعذر حفظ تقدم الطالب في السحابة: ${e.message || e}`);
+            }
         }
 
         async function loadUserProgress() {
@@ -7198,19 +7211,15 @@ ${jsonStr}
             finally { input.value = ''; }
         };
 
-        signInAnonymously(auth)
-            .then((cred) => {
-                currentUserId = cred.user.uid;
-                localStorage.setItem('kashkool_local_uid', currentUserId);
+        ensureFirebaseAuth()
+            .then(() => {
                 startRealtimeBankListener();
                 refreshSharedBankFromCloud();
                 loadUserProgress();
             })
             .catch((err) => {
-                lastCloudError = `Auth Note (${err.code || 'err'}): ${err.message}`;
-                startRealtimeBankListener();
-                refreshSharedBankFromCloud();
-                loadUserProgress();
+                lastCloudError = `Auth Note: ${err.message || err}`;
+                setCloudBadge('local', 'تعذر الاتصال بالسحابة');
             });
 
         onAuthStateChanged(auth, (user) => {
