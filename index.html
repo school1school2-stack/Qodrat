@@ -4224,9 +4224,18 @@
                         <span class="report-status text-xs font-black ${isResolved ? 'text-emerald-700' : 'text-rose-800'}"></span>
                         <span class="report-meta text-[11px] font-bold text-slate-500"></span>
                     </div>
+                    <div class="report-student-identity flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-white border-2 border-indigo-200 rounded-xl px-3 py-2.5 shadow-sm">
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-black text-indigo-500 mb-0.5">اسم الطالب</div>
+                            <div class="report-student-name text-sm font-black text-slate-900 break-words"></div>
+                        </div>
+                        <div class="min-w-0 sm:text-left">
+                            <div class="text-[10px] font-black text-indigo-500 mb-0.5">البريد الإلكتروني المسجل</div>
+                            <div class="report-email text-xs font-extrabold text-indigo-800 break-all"></div>
+                        </div>
+                    </div>
                     <div class="report-question text-xs font-extrabold text-slate-900 bg-white p-2.5 rounded-xl border border-slate-200 whitespace-pre-line"></div>
                     <div class="report-note text-xs font-bold text-rose-950 bg-rose-100/70 p-2.5 rounded-xl border border-rose-200 whitespace-pre-line"></div>
-                    <div class="report-email text-[11px] font-bold text-slate-500"></div>
                     <div class="flex flex-wrap justify-end gap-2 pt-1">
                         <button type="button" class="edit-rep-q-btn bg-amber-500 hover:bg-amber-600 text-white font-black px-3.5 py-1.5 rounded-xl text-xs shadow">تعديل السؤال الآن ✏️</button>
                         ${!isResolved ? `<button type="button" class="resolve-rep-btn bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3.5 py-1.5 rounded-xl text-xs shadow">تحديد كمُراجع ✓</button>` : ''}
@@ -4234,10 +4243,11 @@
                     </div>
                 `;
                 card.querySelector('.report-status').textContent = `${isResolved ? '✅ تمت المراجعة' : '🔔 طلب مراجعة جديد'} • القسم: ${rep.sectionName || 'غير محدد'}`;
-                card.querySelector('.report-meta').textContent = `الطالب: ${rep.studentName || 'غير معروف'} • ${rep.createdAt || ''}`;
+                card.querySelector('.report-meta').textContent = rep.createdAt || '';
+                card.querySelector('.report-student-name').textContent = rep.studentName || 'اسم الطالب غير متوفر';
+                card.querySelector('.report-email').textContent = rep.studentEmail || 'البريد غير متوفر في البلاغات القديمة';
                 card.querySelector('.report-question').textContent = rep.qText || 'لم يُرفق نص السؤال';
                 card.querySelector('.report-note').textContent = `ملاحظة الطالب: «${rep.note || 'لا توجد ملاحظة نصية'}»`;
-                card.querySelector('.report-email').textContent = rep.studentEmail ? `البريد المسجل: ${rep.studentEmail}` : '';
                 card.querySelector('.edit-rep-q-btn').onclick = () => {
                     const currentOverride = cloudQuestionOverrides[rep.qKey] || {};
                     openEditQuestionModal(rep.qKey, rep.sectionName, {
