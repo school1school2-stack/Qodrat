@@ -256,7 +256,7 @@
                     <button onclick="studentLogout()" title="تسجيل الخروج" class="mr-1 text-rose-600 hover:text-rose-800 text-[11px] underline">خروج</button>
                 </div>
 
-                <div id="cloud-sync-badge" onclick="playSound('click'); openCloudHelpModal()" title="اضغط لمعرفة حالة السحابة وإصلاحها" class="cursor-pointer flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-300 px-2.5 py-1.5 rounded-xl text-[11px] font-black text-slate-700 shadow-sm transition">
+                <div id="cloud-sync-badge" class="hidden" onclick="playSound('click'); openCloudHelpModal()" title="اضغط لمعرفة حالة السحابة وإصلاحها" class="cursor-pointer flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-300 px-2.5 py-1.5 rounded-xl text-[11px] font-black text-slate-700 shadow-sm transition">
                     <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                     <span id="cloud-sync-text">جاري الاتصال...</span>
                 </div>
@@ -4428,7 +4428,25 @@
             const icon = document.getElementById('admin-auth-icon');
             const label = document.getElementById('admin-auth-label');
             const resetBtn = document.getElementById('header-reset-quiz-btn');
+            const cloudBadge = document.getElementById('cloud-sync-badge');
             if (!btn || !icon || !label) return;
+
+            // مؤشر السحابة يعمل في الخلفية للطلاب، ولا يظهر لهم ولا يستقبل النقرات.
+            if (cloudBadge) {
+                if (isAdminLoggedIn()) {
+                    cloudBadge.classList.remove('hidden');
+                    cloudBadge.classList.add('flex');
+                    cloudBadge.style.pointerEvents = 'auto';
+                    cloudBadge.setAttribute('aria-hidden', 'false');
+                    cloudBadge.removeAttribute('tabindex');
+                } else {
+                    cloudBadge.classList.add('hidden');
+                    cloudBadge.classList.remove('flex');
+                    cloudBadge.style.pointerEvents = 'none';
+                    cloudBadge.setAttribute('aria-hidden', 'true');
+                    cloudBadge.setAttribute('tabindex', '-1');
+                }
+            }
 
             if (isAdminLoggedIn()) {
                 // لا يظهر زر المسؤول إلا بعد نجاح تسجيل دخول المسؤول.
