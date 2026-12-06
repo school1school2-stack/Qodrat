@@ -889,7 +889,7 @@
             <div id="cloud-diag-box" class="bg-slate-900 text-amber-300 p-3.5 rounded-2xl text-xs font-mono leading-relaxed" dir="ltr">
                 Status: Checking connection...
             </div>
-            <div class="bg-violet-50 border-2 border-violet-300 rounded-2xl p-4 space-y-3 text-xs font-bold text-slate-800">
+            <div id="admin-backup-tools" class="hidden bg-violet-50 border-2 border-violet-300 rounded-2xl p-4 space-y-3 text-xs font-bold text-slate-800">
                 <div class="flex items-center gap-2 text-violet-950">
                     <i class="fa-solid fa-database text-violet-600 text-lg"></i>
                     <h4 class="font-black text-sm">النسخ الاحتياطي واستعادة البيانات</h4>
@@ -5062,6 +5062,11 @@ ${jsonStr}
             const diagBox = document.getElementById('cloud-diag-box');
             if (diagBox && window.getCloudDiagnosticsText) {
                 diagBox.innerText = window.getCloudDiagnosticsText();
+            }
+            // أدوات النسخ الاحتياطي والاستعادة للمسؤول فقط؛ تبقى معلومات حالة السحابة متاحة للطالب.
+            const backupTools = document.getElementById('admin-backup-tools');
+            if (backupTools) {
+                backupTools.classList.toggle('hidden', !isAdminLoggedIn());
             }
             openModal('modal-cloud-help');
         }
