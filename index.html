@@ -137,6 +137,22 @@
         body.student-preview-mode [onclick*="openAdmin"],
         body.student-preview-mode [onclick*="adminReset"],
         body.student-preview-mode [onclick*="saveEditedQuestion"] { display: none !important; }
+
+        /* ثيمات هادئة قابلة للاختيار دون التأثير على محتوى أو بيانات المنصة */
+        body[data-kashkool-theme="paper"] { --kk-bg:#fcfbf7; --kk-grid:rgba(220,215,201,.30); --kk-accent:#2563eb; --kk-surface:#ffffff; --kk-border:#dbe3ef; background-color:var(--kk-bg)!important; background-image:linear-gradient(to right,var(--kk-grid) 1px,transparent 1px),linear-gradient(to bottom,var(--kk-grid) 1px,transparent 1px)!important; }
+        body[data-kashkool-theme="sky"] { --kk-bg:#f2f9ff; --kk-grid:rgba(125,180,220,.16); --kk-accent:#2684c7; --kk-surface:#ffffff; --kk-border:#b9dcf5; background-color:var(--kk-bg)!important; background-image:linear-gradient(to right,var(--kk-grid) 1px,transparent 1px),linear-gradient(to bottom,var(--kk-grid) 1px,transparent 1px)!important; }
+        body[data-kashkool-theme="mint"] { --kk-bg:#f2faf6; --kk-grid:rgba(100,170,140,.15); --kk-accent:#16866b; --kk-surface:#ffffff; --kk-border:#b9e4d2; background-color:var(--kk-bg)!important; background-image:linear-gradient(to right,var(--kk-grid) 1px,transparent 1px),linear-gradient(to bottom,var(--kk-grid) 1px,transparent 1px)!important; }
+        body[data-kashkool-theme="lavender"] { --kk-bg:#f8f6ff; --kk-grid:rgba(155,135,205,.15); --kk-accent:#7658b5; --kk-surface:#ffffff; --kk-border:#d8cafa; background-color:var(--kk-bg)!important; background-image:linear-gradient(to right,var(--kk-grid) 1px,transparent 1px),linear-gradient(to bottom,var(--kk-grid) 1px,transparent 1px)!important; }
+        body[data-kashkool-theme="peach"] { --kk-bg:#fff7f2; --kk-grid:rgba(220,150,115,.15); --kk-accent:#c56b48; --kk-surface:#ffffff; --kk-border:#f4d0bd; background-color:var(--kk-bg)!important; background-image:linear-gradient(to right,var(--kk-grid) 1px,transparent 1px),linear-gradient(to bottom,var(--kk-grid) 1px,transparent 1px)!important; }
+        body[data-kashkool-theme="rose"] { --kk-bg:#fff5f8; --kk-grid:rgba(210,130,160,.14); --kk-accent:#bd557d; --kk-surface:#ffffff; --kk-border:#f1c7d7; background-color:var(--kk-bg)!important; background-image:linear-gradient(to right,var(--kk-grid) 1px,transparent 1px),linear-gradient(to bottom,var(--kk-grid) 1px,transparent 1px)!important; }
+        body[data-kashkool-theme] .notebook-card { background-color:var(--kk-surface); border-color:var(--kk-accent); }
+        body[data-kashkool-theme] header { border-bottom-color:var(--kk-border)!important; }
+        #kashkool-theme-menu { position:absolute; top:calc(100% + 9px); inset-inline-end:0; width:min(290px,calc(100vw - 28px)); z-index:100; padding:12px; border:1px solid #dbe3ef; border-radius:18px; background:#fff; box-shadow:0 16px 40px rgba(15,23,42,.18); }
+        .kk-theme-option { display:flex; align-items:center; gap:9px; width:100%; padding:9px 10px; border-radius:11px; font-size:12px; font-weight:800; text-align:right; color:#334155; }
+        .kk-theme-option:hover { background:#f1f5f9; }
+        .kk-theme-option[aria-pressed="true"] { background:#eff6ff; outline:2px solid #93c5fd; }
+        .kk-theme-dot { width:19px; height:19px; border-radius:50%; border:2px solid rgba(15,23,42,.12); flex:0 0 auto; }
+        @media(max-width:640px){ #kashkool-theme-menu { inset-inline-end:-4px; } }
     </style>
 </head>
 <body class="pb-16 text-slate-800 antialiased">
@@ -270,6 +286,22 @@
                 <div id="cloud-sync-badge" class="hidden" onclick="playSound('click'); openCloudHelpModal()" title="اضغط لمعرفة حالة السحابة وإصلاحها" class="cursor-pointer flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-300 px-2.5 py-1.5 rounded-xl text-[11px] font-black text-slate-700 shadow-sm transition">
                     <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                     <span id="cloud-sync-text">جاري الاتصال...</span>
+                </div>
+
+                <div class="relative" id="kashkool-theme-picker">
+                    <button type="button" onclick="toggleKashkoolThemeMenu()" aria-haspopup="true" aria-expanded="false" aria-controls="kashkool-theme-menu" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-palette text-violet-600"></i><span>الثيم</span><i class="fa-solid fa-chevron-down text-[9px]"></i>
+                    </button>
+                    <div id="kashkool-theme-menu" class="hidden" role="menu" aria-label="اختيار مظهر الموقع">
+                        <div class="font-black text-slate-800 text-xs mb-1">اختر المظهر المناسب</div>
+                        <p class="text-[10px] text-slate-500 mb-2">يتغير شكل الموقع فقط، ولا تتغير بياناتك.</p>
+                        <button class="kk-theme-option" type="button" data-theme-choice="paper" onclick="selectKashkoolTheme('paper')"><span class="kk-theme-dot" style="background:#fcfbf7"></span>ورقي هادئ</button>
+                        <button class="kk-theme-option" type="button" data-theme-choice="sky" onclick="selectKashkoolTheme('sky')"><span class="kk-theme-dot" style="background:#dff1ff"></span>نسيم سماوي</button>
+                        <button class="kk-theme-option" type="button" data-theme-choice="mint" onclick="selectKashkoolTheme('mint')"><span class="kk-theme-dot" style="background:#d9f3e7"></span>نعناع منعش</button>
+                        <button class="kk-theme-option" type="button" data-theme-choice="lavender" onclick="selectKashkoolTheme('lavender')"><span class="kk-theme-dot" style="background:#e9e0ff"></span>لافندر ناعم</button>
+                        <button class="kk-theme-option" type="button" data-theme-choice="peach" onclick="selectKashkoolTheme('peach')"><span class="kk-theme-dot" style="background:#ffe4d5"></span>خوخي دافئ</button>
+                        <button class="kk-theme-option" type="button" data-theme-choice="rose" onclick="selectKashkoolTheme('rose')"><span class="kk-theme-dot" style="background:#f9dce7"></span>وردي لطيف</button>
+                    </div>
                 </div>
 
                 <button onclick="playSound('click'); openModal('modal-mistakes')" class="bg-orange-100 hover:bg-orange-200 text-orange-900 border border-orange-400 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm">
@@ -6541,5 +6573,46 @@ ${jsonStr}
             }
         });
     </script>
+
+<script id="kashkool-theme-controller">
+(function(){
+    const KEY='kashkool_theme_v1';
+    const allowed=['paper','sky','mint','lavender','peach','rose'];
+    function applyTheme(name){
+        const theme=allowed.includes(name)?name:'paper';
+        document.body.setAttribute('data-kashkool-theme',theme);
+        document.querySelectorAll('[data-theme-choice]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.themeChoice===theme)));
+    }
+    window.selectKashkoolTheme=function(name){
+        if(!allowed.includes(name)) return;
+        try{localStorage.setItem(KEY,name);}catch(e){}
+        applyTheme(name);
+        const menu=document.getElementById('kashkool-theme-menu');
+        const trigger=document.querySelector('#kashkool-theme-picker button[aria-controls="kashkool-theme-menu"]');
+        if(menu) menu.classList.add('hidden');
+        if(trigger) trigger.setAttribute('aria-expanded','false');
+    };
+    window.toggleKashkoolThemeMenu=function(){
+        const menu=document.getElementById('kashkool-theme-menu');
+        const trigger=document.querySelector('#kashkool-theme-picker button[aria-controls="kashkool-theme-menu"]');
+        if(!menu) return;
+        const opening=menu.classList.contains('hidden');
+        menu.classList.toggle('hidden',!opening);
+        if(trigger) trigger.setAttribute('aria-expanded',String(opening));
+    };
+    document.addEventListener('click',function(e){
+        const root=document.getElementById('kashkool-theme-picker');
+        if(root&&!root.contains(e.target)){
+            const menu=document.getElementById('kashkool-theme-menu');
+            const trigger=root.querySelector('button[aria-controls="kashkool-theme-menu"]');
+            if(menu) menu.classList.add('hidden');
+            if(trigger) trigger.setAttribute('aria-expanded','false');
+        }
+    });
+    function init(){let saved='paper';try{saved=localStorage.getItem(KEY)||'paper';}catch(e){}applyTheme(saved);}
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
+})();
+</script>
+
 </body>
 </html>
