@@ -250,7 +250,7 @@
                     <span id="admin-reports-badge" class="bg-rose-600 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
                 </button>
 
-                <button id="admin-auth-btn" onclick="playSound('click'); openAdminAuthModal()" title="بوابة دخول المسؤول" class="bg-slate-800 hover:bg-slate-900 text-white border border-slate-600 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm">
+                <button id="admin-auth-btn" onclick="playSound('click'); openAdminAuthModal()" title="بوابة دخول المسؤول" class="hidden bg-slate-800 hover:bg-slate-900 text-white border border-slate-600 px-2.5 py-1.5 rounded-xl text-xs font-black transition items-center gap-1.5 shadow-sm">
                     <i id="admin-auth-icon" class="fa-solid fa-shield-halved text-amber-400"></i>
                     <span id="admin-auth-label" class="hidden md:inline">دخول المسؤول</span>
                 </button>
@@ -4375,10 +4375,8 @@
             const resetBtn = document.getElementById('header-reset-quiz-btn');
             if (!btn || !icon || !label) return;
 
-            btn.classList.remove('hidden');
-            btn.classList.add('flex');
-
             if (isAdminLoggedIn()) {
+                // لا يظهر زر المسؤول إلا بعد نجاح تسجيل دخول المسؤول.
                 btn.className = "bg-emerald-700 hover:bg-emerald-800 text-white border border-emerald-500 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm";
                 icon.className = "fa-solid fa-unlock-keyhole";
                 label.innerText = "وضع المسؤول مفعل";
@@ -4387,9 +4385,9 @@
                     resetBtn.classList.add('flex');
                 }
             } else {
-                btn.className = "bg-slate-800 hover:bg-slate-900 text-white border border-slate-600 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm";
-                icon.className = "fa-solid fa-shield-halved text-amber-400";
-                label.innerText = "دخول المسؤول";
+                // إخفاء أيقونة/زر المسؤول عن الطلاب والزوار.
+                btn.classList.add('hidden');
+                btn.classList.remove('flex');
                 if (resetBtn) {
                     resetBtn.classList.add('hidden');
                     resetBtn.classList.remove('flex');
