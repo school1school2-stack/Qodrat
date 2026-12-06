@@ -4083,17 +4083,28 @@
             msg.innerText = 'جارٍ إرسال ملاحظتك وحفظها... يرجى الانتظار وعدم الضغط مرة أخرى.';
             msg.classList.remove('hidden');
 
-            const previousReports = [...(studentQuestionReports || [])];
             try {
-                studentQuestionReports.unshift(newReport);
-                updateAdminReportsBadge();
-                if (!window.cloudStorage || !window.cloudStorage.saveQuestionReports) {
+                if (!window.cloudStorage || !window.cloudStorage.submitStudentReportWithLimit) {
                     throw new Error('خدمة حفظ التنبيهات غير متاحة حالياً.');
                 }
-                const saveResult = await window.cloudStorage.saveQuestionReports(studentQuestionReports);
+                const saveResult = await window.cloudStorage.submitStudentReportWithLimit(studentEmail, newReport);
+                if (saveResult && saveResult.limitReached) {
+                    const remainingMs = Number(saveResult.retryAfterMs) || 24 * 60 * 60 * 1000;
+                    const totalMinutes = Math.ceil(remainingMs / 60000);
+                    const hours = Math.floor(totalMinutes / 60);
+                    const minutes = totalMinutes % 60;
+                    studentReportSubmitting = false;
+                    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'تم بلوغ الحد اليومي'; }
+                    msg.className = 'text-xs font-bold p-3 rounded-xl bg-amber-100 text-amber-950 border border-amber-400';
+                    msg.innerText = `وصلت إلى الحد اليومي المسموح: 5 ملاحظات أو تنبيهات خلال 24 ساعة. يتجدد الإرسال تلقائياً بعد ${hours ? hours + ' ساعة' : ''}${hours && minutes ? ' و' : ''}${minutes ? minutes + ' دقيقة' : ''}.`;
+                    msg.classList.remove('hidden');
+                    return;
+                }
                 if (!saveResult || saveResult.ok !== true) {
                     throw new Error((saveResult && saveResult.error) || 'تعذر حفظ التنبيه في السحابة.');
                 }
+                studentQuestionReports = [newReport, ...(studentQuestionReports || [])];
+                updateAdminReportsBadge();
                 playSound('correct');
                 msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300';
                 msg.innerText = 'تم إرسال ملاحظتك بنجاح ✅ يمكنك متابعة الحل.';
@@ -4101,8 +4112,6 @@
                 if (submitBtn) submitBtn.textContent = '✓ تم الإرسال';
                 setTimeout(() => closeModal('modal-report-question'), 1500);
             } catch (err) {
-                studentQuestionReports = previousReports;
-                updateAdminReportsBadge();
                 studentReportSubmitting = false;
                 if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'إعادة المحاولة'; }
                 msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-900 border border-rose-300';
@@ -6080,7 +6089,7 @@ ${jsonStr}
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, onSnapshot, setLogLevel } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, onSnapshot, runTransaction, setLogLevel } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         setLogLevel("error");
 
@@ -6255,6 +6264,8 @@ ${jsonStr}
                 hiddenBaseKeys: Array.isArray(existing.hiddenBaseKeys) ? existing.hiddenBaseKeys : [],
                 overrides: (existing.overrides && typeof existing.overrides === 'object') ? existing.overrides : {},
                 reports: Array.isArray(existing.reports) ? existing.reports : [],
+                // سجل مستقل للحصص اليومية؛ لا يتأثر بحذف المسؤول للبلاغات.
+                reportQuota: (existing.reportQuota && typeof existing.reportQuota === 'object') ? existing.reportQuota : {},
                 approvedStudents: Array.isArray(existing.approvedStudents) ? existing.approvedStudents : [],
                 dailyChallenges: Array.isArray(existing.dailyChallenges) ? existing.dailyChallenges : [],
                 dailyChallengeCycleStartMs: existing.dailyChallengeCycleStartMs || dailyChallengeCycleStartMs || 0,
@@ -6586,6 +6597,48 @@ ${jsonStr}
             }
         }
 
+        // حجز بلاغ واحد ضمن حد 5 بلاغات لكل طالب خلال آخر 24 ساعة.
+        // يتم الحجز داخل معاملة Firestore حتى لا تتجاوز الأجهزة المتعددة الحد بالتزامن.
+        async function submitStudentReportWithLimit(studentEmail, report) {
+            await ensureFirebaseAuth();
+            const emailKey = String(studentEmail || '').trim().toLowerCase();
+            if (!emailKey) return { ok: false, error: 'تعذر تحديد بريد الطالب المسجل.' };
+            try {
+                const result = await runTransaction(db, async (transaction) => {
+                    const snap = await transaction.get(SHARED_BANK_DOC_PATH);
+                    const existing = snap.exists() ? snap.data() : {};
+                    const nextData = buildNormalizedBankDoc(existing);
+                    const now = Date.now();
+                    const windowMs = 24 * 60 * 60 * 1000;
+                    const ledger = nextData.reportQuota || {};
+                    const prior = Array.isArray(ledger[emailKey]) ? ledger[emailKey] : [];
+                    const recent = prior.map(Number).filter(ts => Number.isFinite(ts) && ts > now - windowMs && ts <= now);
+                    if (recent.length >= 5) {
+                        const oldest = Math.min(...recent);
+                        return { ok: false, limitReached: true, retryAfterMs: Math.max(1000, oldest + windowMs - now), count: recent.length };
+                    }
+                    recent.push(now);
+                    ledger[emailKey] = recent;
+                    nextData.reportQuota = ledger;
+                    nextData.reports = [report, ...(Array.isArray(nextData.reports) ? nextData.reports : [])];
+                    nextData.updatedAt = now;
+                    transaction.set(SHARED_BANK_DOC_PATH, nextData);
+                    return { ok: true, count: recent.length, snapshot: nextData };
+                });
+                if (result.ok && result.snapshot) {
+                    window.latestCloudDocSnapshot = result.snapshot;
+                    localStorage.setItem('kashkool_cloud_bank_cache_v1', JSON.stringify(result.snapshot));
+                    if (window.applyCloudQuestionsSnapshot) window.applyCloudQuestionsSnapshot(result.snapshot);
+                    setCloudBadge('connected', 'متصل بالسحابة ☁️');
+                    return { ok: true, count: result.count };
+                }
+                return result;
+            } catch (err) {
+                lastCloudError = `${err.code || 'write-error'}: ${err.message}`;
+                return { ok: false, error: err.message };
+            }
+        }
+
         async function saveQuestionReports(reportsArr) {
             await ensureFirebaseAuth();
             try {
@@ -6835,6 +6888,7 @@ ${jsonStr}
             fetchStudentProgressByEmail,
             resetStudentProgressByEmail,
             saveQuestionReports,
+            submitStudentReportWithLimit,
             saveOverridesAndReports,
             fetchLatestApprovedStudents,
             saveApprovedStudents,
