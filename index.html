@@ -4089,14 +4089,14 @@
                 }
                 const saveResult = await window.cloudStorage.submitStudentReportWithLimit(studentEmail, newReport);
                 if (saveResult && saveResult.limitReached) {
-                    const remainingMs = Number(saveResult.retryAfterMs) || 24 * 60 * 60 * 1000;
+                    const remainingMs = Number(saveResult.retryAfterMs) || 25 * 60 * 60 * 1000;
                     const totalMinutes = Math.ceil(remainingMs / 60000);
                     const hours = Math.floor(totalMinutes / 60);
                     const minutes = totalMinutes % 60;
                     studentReportSubmitting = false;
                     if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'تم بلوغ الحد اليومي'; }
                     msg.className = 'text-xs font-bold p-3 rounded-xl bg-amber-100 text-amber-950 border border-amber-400';
-                    msg.innerText = `وصلت إلى الحد اليومي المسموح: 5 ملاحظات أو تنبيهات خلال 24 ساعة. يتجدد الإرسال تلقائياً بعد ${hours ? hours + ' ساعة' : ''}${hours && minutes ? ' و' : ''}${minutes ? minutes + ' دقيقة' : ''}.`;
+                    msg.innerText = `وصلت إلى الحد اليومي المسموح: 5 ملاحظات أو تنبيهات خلال 25 ساعة، ما لم يمنحك المسؤول محاولات إضافية. يتجدد الإرسال تلقائياً بعد ${hours ? hours + ' ساعة' : ''}${hours && minutes ? ' و' : ''}${minutes ? minutes + ' دقيقة' : ''}.`;
                     msg.classList.remove('hidden');
                     return;
                 }
@@ -4242,6 +4242,26 @@
             renderAdminReportsList();
         }
 
+        function getStudentReportQuotaInfo(email) {
+            const key = String(email || '').trim().toLowerCase();
+            const snap = window.latestCloudDocSnapshot || {};
+            const ledger = snap.reportQuota || {};
+            const recent = (Array.isArray(ledger[key]) ? ledger[key] : []).map(Number)
+                .filter(ts => Number.isFinite(ts) && ts > Date.now() - 25 * 60 * 60 * 1000 && ts <= Date.now());
+            const bonus = Math.max(0, Number((snap.reportQuotaBonus || {})[key]) || 0);
+            return { sent: recent.length, bonus };
+        }
+
+        async function grantFiveReportAttempts(email) {
+            if (!isAdminLoggedIn()) { openAdminAuthModal(); return; }
+            if (!email) { alert('لا يوجد بريد إلكتروني مرتبط بهذا البلاغ.'); return; }
+            if (!confirm(`هل تمنح هذا الطالب خمس محاولات إضافية؟\n${email}`)) return;
+            const result = await window.cloudStorage.grantStudentReportAttempts(email);
+            if (!result || !result.ok) { alert('تعذر منح المحاولات: ' + ((result && result.error) || 'خطأ غير معروف')); return; }
+            alert(`تم منح الطالب 5 محاولات جديدة.\nالمحاولات الإضافية المتبقية لديه: ${result.remaining}`);
+            renderAdminReportsList();
+        }
+
         function renderAdminReportsList() {
             const box = document.getElementById('admin-reports-list');
             if (!box) return;
@@ -4269,9 +4289,11 @@
                             <div class="report-email text-xs font-extrabold text-indigo-800 break-all"></div>
                         </div>
                     </div>
+                    <div class="report-quota text-[11px] font-black text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2"></div>
                     <div class="report-question text-xs font-extrabold text-slate-900 bg-white p-2.5 rounded-xl border border-slate-200 whitespace-pre-line"></div>
                     <div class="report-note text-xs font-bold text-rose-950 bg-rose-100/70 p-2.5 rounded-xl border border-rose-200 whitespace-pre-line"></div>
                     <div class="flex flex-wrap justify-end gap-2 pt-1">
+                        <button type="button" class="grant-rep-btn bg-indigo-700 hover:bg-indigo-800 text-white font-black px-3.5 py-1.5 rounded-xl text-xs shadow">منح 5 محاولات إضافية 🎁</button>
                         <button type="button" class="edit-rep-q-btn bg-amber-500 hover:bg-amber-600 text-white font-black px-3.5 py-1.5 rounded-xl text-xs shadow">تعديل السؤال الآن ✏️</button>
                         ${!isResolved ? `<button type="button" class="resolve-rep-btn bg-emerald-600 hover:bg-emerald-700 text-white font-black px-3.5 py-1.5 rounded-xl text-xs shadow">تحديد كمُراجع ✓</button>` : ''}
                         <button type="button" class="delete-rep-btn bg-rose-700 hover:bg-rose-800 text-white font-black px-3.5 py-1.5 rounded-xl text-xs shadow">حذف التنبيه 🗑️</button>
@@ -4283,6 +4305,8 @@
                 card.querySelector('.report-email').textContent = rep.studentEmail || 'البريد غير متوفر في البلاغات القديمة';
                 card.querySelector('.report-question').textContent = rep.qText || 'لم يُرفق نص السؤال';
                 card.querySelector('.report-note').textContent = `ملاحظة الطالب: «${rep.note || 'لا توجد ملاحظة نصية'}»`;
+                const quotaInfo = getStudentReportQuotaInfo(rep.studentEmail);
+                card.querySelector('.report-quota').textContent = `عدد ملاحظاته خلال آخر 25 ساعة: ${quotaInfo.sent} • المحاولات الإضافية المتبقية: ${quotaInfo.bonus}`;
                 card.querySelector('.edit-rep-q-btn').onclick = () => {
                     const currentOverride = cloudQuestionOverrides[rep.qKey] || {};
                     openEditQuestionModal(rep.qKey, rep.sectionName, {
@@ -4292,6 +4316,7 @@
                         exp: currentOverride.exp || rep.exp
                     }, rep.id);
                 };
+                card.querySelector('.grant-rep-btn').onclick = () => grantFiveReportAttempts(rep.studentEmail);
                 const resolveBtn = card.querySelector('.resolve-rep-btn');
                 if (resolveBtn) resolveBtn.onclick = () => resolveStudentReportOnly(rep.id);
                 card.querySelector('.delete-rep-btn').onclick = () => deleteStudentReport(rep.id);
@@ -6266,6 +6291,7 @@ ${jsonStr}
                 reports: Array.isArray(existing.reports) ? existing.reports : [],
                 // سجل مستقل للحصص اليومية؛ لا يتأثر بحذف المسؤول للبلاغات.
                 reportQuota: (existing.reportQuota && typeof existing.reportQuota === 'object') ? existing.reportQuota : {},
+                reportQuotaBonus: (existing.reportQuotaBonus && typeof existing.reportQuotaBonus === 'object') ? existing.reportQuotaBonus : {},
                 approvedStudents: Array.isArray(existing.approvedStudents) ? existing.approvedStudents : [],
                 dailyChallenges: Array.isArray(existing.dailyChallenges) ? existing.dailyChallenges : [],
                 dailyChallengeCycleStartMs: existing.dailyChallengeCycleStartMs || dailyChallengeCycleStartMs || 0,
@@ -6609,21 +6635,24 @@ ${jsonStr}
                     const existing = snap.exists() ? snap.data() : {};
                     const nextData = buildNormalizedBankDoc(existing);
                     const now = Date.now();
-                    const windowMs = 24 * 60 * 60 * 1000;
+                    const windowMs = 25 * 60 * 60 * 1000;
                     const ledger = nextData.reportQuota || {};
                     const prior = Array.isArray(ledger[emailKey]) ? ledger[emailKey] : [];
                     const recent = prior.map(Number).filter(ts => Number.isFinite(ts) && ts > now - windowMs && ts <= now);
-                    if (recent.length >= 5) {
+                    const bonusLedger = nextData.reportQuotaBonus || {};
+                    let bonus = Math.max(0, Number(bonusLedger[emailKey]) || 0);
+                    if (recent.length >= 5 && bonus <= 0) {
                         const oldest = Math.min(...recent);
                         return { ok: false, limitReached: true, retryAfterMs: Math.max(1000, oldest + windowMs - now), count: recent.length };
                     }
+                    if (recent.length >= 5 && bonus > 0) { bonus -= 1; bonusLedger[emailKey] = bonus; nextData.reportQuotaBonus = bonusLedger; }
                     recent.push(now);
                     ledger[emailKey] = recent;
                     nextData.reportQuota = ledger;
                     nextData.reports = [report, ...(Array.isArray(nextData.reports) ? nextData.reports : [])];
                     nextData.updatedAt = now;
                     transaction.set(SHARED_BANK_DOC_PATH, nextData);
-                    return { ok: true, count: recent.length, snapshot: nextData };
+                    return { ok: true, count: recent.length, bonusRemaining: bonus, snapshot: nextData };
                 });
                 if (result.ok && result.snapshot) {
                     window.latestCloudDocSnapshot = result.snapshot;
@@ -6633,6 +6662,34 @@ ${jsonStr}
                     return { ok: true, count: result.count };
                 }
                 return result;
+            } catch (err) {
+                lastCloudError = `${err.code || 'write-error'}: ${err.message}`;
+                return { ok: false, error: err.message };
+            }
+        }
+
+        // يمنح المسؤول خمس محاولات إضافية لبريد الطالب المحدد.
+        async function grantStudentReportAttempts(studentEmail) {
+            if (!isAdminLoggedIn()) return { ok: false, error: 'يجب تسجيل دخول المسؤول أولاً.' };
+            await ensureFirebaseAuth();
+            const emailKey = String(studentEmail || '').trim().toLowerCase();
+            if (!emailKey) return { ok: false, error: 'بريد الطالب غير متوفر.' };
+            try {
+                const result = await runTransaction(db, async (transaction) => {
+                    const snap = await transaction.get(SHARED_BANK_DOC_PATH);
+                    const nextData = buildNormalizedBankDoc(snap.exists() ? snap.data() : {});
+                    const grants = nextData.reportQuotaBonus || {};
+                    const before = Math.max(0, Number(grants[emailKey]) || 0);
+                    grants[emailKey] = before + 5;
+                    nextData.reportQuotaBonus = grants;
+                    nextData.updatedAt = Date.now();
+                    transaction.set(SHARED_BANK_DOC_PATH, nextData);
+                    return { remaining: grants[emailKey], snapshot: nextData };
+                });
+                window.latestCloudDocSnapshot = result.snapshot;
+                localStorage.setItem('kashkool_cloud_bank_cache_v1', JSON.stringify(result.snapshot));
+                if (window.applyCloudQuestionsSnapshot) window.applyCloudQuestionsSnapshot(result.snapshot);
+                return { ok: true, remaining: result.remaining };
             } catch (err) {
                 lastCloudError = `${err.code || 'write-error'}: ${err.message}`;
                 return { ok: false, error: err.message };
@@ -6889,6 +6946,7 @@ ${jsonStr}
             resetStudentProgressByEmail,
             saveQuestionReports,
             submitStudentReportWithLimit,
+            grantStudentReportAttempts,
             saveOverridesAndReports,
             fetchLatestApprovedStudents,
             saveApprovedStudents,
