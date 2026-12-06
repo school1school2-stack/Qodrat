@@ -970,8 +970,9 @@
             <div class="space-y-3 text-xs font-bold text-slate-700">
                 <div id="report-q-preview" class="bg-slate-50 border border-slate-200 p-3 rounded-xl text-slate-900 font-extrabold whitespace-pre-line"></div>
                 <div>
-                    <label class="block text-xs font-black text-slate-800 mb-1">اسمك:</label>
-                    <input id="report-student-name" type="text" placeholder="مثال: أحمد محمد" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900">
+                    <label class="block text-xs font-black text-slate-800 mb-1">اسم الطالب المسجّل:</label>
+                    <input id="report-student-name" type="text" readonly required aria-readonly="true" autocomplete="off" placeholder="يظهر اسم حسابك المسجّل تلقائيًا" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-xs font-black text-slate-700 cursor-not-allowed"> 
+                    <p class="text-[10px] text-slate-500 mt-1">يُعتمد الاسم المسجّل في حسابك تلقائيًا ولا يمكن تغييره أو حذفه.</p>
                 </div>
                 <div>
                     <label class="block text-xs font-black text-slate-800 mb-1">ما الملاحظة أو الخطأ الذي لاحظته؟ *</label>
@@ -4019,7 +4020,9 @@
                 exp: qObj.exp || ''
             };
             document.getElementById('report-q-preview').innerText = `القسم: ${sectionName}\nالسؤال: ${activeReportPayload.qText}`;
-            document.getElementById('report-student-name').value = currentStudentSession ? currentStudentSession.name : '';
+            const reportNameInput = document.getElementById('report-student-name');
+            reportNameInput.value = currentStudentSession && currentStudentSession.name ? currentStudentSession.name : '';
+            reportNameInput.readOnly = true;
             document.getElementById('report-student-note').value = '';
             const msg = document.getElementById('report-status-msg');
             msg.classList.add('hidden');
@@ -4034,8 +4037,18 @@
             }
             if (!activeReportPayload) return;
             const note = (document.getElementById('report-student-note').value || '').trim();
-            const studentName = (document.getElementById('report-student-name').value || '').trim() || (currentStudentSession ? currentStudentSession.name : 'طالب');
             const msg = document.getElementById('report-status-msg');
+
+            // لا يُقبل أي بلاغ دون جلسة طالب مسجّلة؛ الاسم يؤخذ من الجلسة لا من حقل النموذج.
+            if (!currentStudentSession || !String(currentStudentSession.name || '').trim()) {
+                msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-900 border border-rose-300';
+                msg.innerText = 'يجب تسجيل الدخول بحساب الطالب أولاً حتى يظهر اسمك المسجّل ويرسل البلاغ.';
+                msg.classList.remove('hidden');
+                return;
+            }
+            const studentName = String(currentStudentSession.name).trim();
+            const studentEmail = String(currentStudentSession.email || '').trim().toLowerCase();
+            document.getElementById('report-student-name').value = studentName;
 
             if (!note) {
                 msg.className = 'text-xs font-bold p-2.5 rounded-xl bg-rose-100 text-rose-900 border border-rose-300';
@@ -4053,6 +4066,7 @@
                 ans: activeReportPayload.ans,
                 exp: activeReportPayload.exp,
                 studentName,
+                studentEmail,
                 note,
                 createdAt: new Date().toLocaleString('ar-SA'),
                 status: 'open'
