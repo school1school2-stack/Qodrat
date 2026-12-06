@@ -321,7 +321,7 @@
                                 <i class="fa-solid fa-trophy text-amber-600"></i>
                                 <span>🔥 تحدي اليوم ومستواي!</span>
                             </span>
-                            <span id="daily-challenge-status-chip" class="text-[10px] bg-emerald-600 text-white px-2.5 py-0.5 rounded-full">متاح الآن</span>
+                            <span id="daily-challenge-status-chip" dir="rtl" style="direction:rtl; unicode-bidi:isolate; text-align:right;" class="text-[10px] bg-emerald-600 text-white px-2.5 py-0.5 rounded-full">متاح الآن</span>
                         </div>
                         <p id="daily-challenge-banner-sub" class="text-xs text-slate-700 font-bold leading-relaxed">
                             اختبر نفسك في 25 سؤالاً يومياً، وتابع تطور مستواك ومقارنة أدائك بين كل يوم وآخر.
@@ -2633,6 +2633,10 @@
             const chip = document.getElementById('daily-challenge-status-chip');
             const sub = document.getElementById('daily-challenge-banner-sub');
             if (!chip || !sub) return;
+            chip.setAttribute('dir', 'rtl');
+            chip.style.direction = 'rtl';
+            chip.style.unicodeBidi = 'isolate';
+            chip.style.textAlign = 'right';
 
             const todayInfo = formatArabicDayAndDate(new Date());
             const resolution = resolveTodayDailyChallengeEntry();
@@ -2648,8 +2652,11 @@
             if (resolution.status === 'available' && !resolution.alreadySolvedToday) {
                 const endMs = getEndOfDayTimestampForDateKey(resolution.entry.dateKey);
                 const remStr = formatRemainingDuration(endMs - Date.now());
-                chip.className = "text-[10px] bg-emerald-600 text-white px-2.5 py-0.5 rounded-full font-mono";
-                chip.innerText = `متاح • ينتهي بعد ${remStr}`;
+                chip.className = "text-[10px] bg-emerald-600 text-white px-2.5 py-0.5 rounded-full";
+                chip.setAttribute('dir', 'rtl');
+                chip.style.direction = 'rtl';
+                chip.style.unicodeBidi = 'isolate';
+                chip.innerHTML = `متاح • ينتهي بعد <span dir="ltr" style="direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:monospace;">${remStr}</span>`;
                 sub.innerText = `مصفوفة تحدي ${resolution.entry.label} جاهزة للحل الآن (${resolution.entry.questions.length} سؤالاً) • ينتهي بنهاية اليوم.`;
             } else if (resolution.status === 'available' && resolution.alreadySolvedToday) {
                 const remMs = getNextMidnightTimestamp(Date.now()) - Date.now();
