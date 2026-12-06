@@ -283,7 +283,108 @@
         }
     }
 
-    </style>
+    
+    /* بطاقات تحدي اليوم - متناسقة مع بطاقات التدريب والثيمات */
+    .kk-daily-question-card {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        padding: clamp(15px, 2.7vw, 23px) !important;
+        border: 1px solid #f3d58b !important;
+        border-radius: 22px !important;
+        background: linear-gradient(145deg, #fffdf7 0%, #fff 58%, #fffbeb 100%) !important;
+        box-shadow: 0 8px 22px rgba(146, 97, 18, .075), 0 1px 3px rgba(30,41,59,.05);
+        transition: transform .2s ease, box-shadow .2s ease;
+        animation: kk-card-in .38s ease both;
+    }
+    .kk-daily-question-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 4px;
+        background: linear-gradient(90deg, #f59e0b, #fbbf24, #34d399);
+        z-index: -1;
+    }
+    .kk-daily-question-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 13px 28px rgba(146, 97, 18, .12);
+    }
+    .kk-daily-kicker {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0 0 12px;
+    }
+    .kk-daily-number {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 11px;
+        border-radius: 999px;
+        color: #92400e;
+        background: #fef3c7;
+        border: 1px solid #fcd34d;
+        font-size: 11px;
+        font-weight: 900;
+    }
+    .kk-daily-encourage {
+        color: #a16207;
+        font-size: 10px;
+        font-weight: 800;
+    }
+    .kk-daily-question-card > .flex.flex-wrap p {
+        color: #292524 !important;
+        font-size: clamp(13px, 1.5vw, 15px) !important;
+        line-height: 2 !important;
+        padding: 4px 1px 7px;
+    }
+    .kk-daily-question-card .opts-box {
+        gap: 10px !important;
+        margin-top: 5px;
+    }
+    .kk-daily-question-card .opts-box button {
+        min-height: 52px;
+        padding: 12px 14px !important;
+        border-radius: 15px !important;
+        border: 1px solid #eadfc7 !important;
+        background: linear-gradient(135deg, #fff, #fffcf4) !important;
+        color: #3f3a32 !important;
+        font-size: 12px !important;
+        font-weight: 800 !important;
+        line-height: 1.8;
+        box-shadow: 0 2px 5px rgba(120,83,20,.045);
+        transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    }
+    .kk-daily-question-card .opts-box button:not(:disabled):hover {
+        transform: translateY(-2px);
+        border-color: #fbbf24 !important;
+        box-shadow: 0 7px 15px rgba(217,119,6,.12);
+    }
+    .kk-daily-question-card .opts-box button:focus-visible {
+        outline: 3px solid rgba(245,158,11,.35);
+        outline-offset: 2px;
+    }
+    .kk-daily-question-card .dc-report-q-btn {
+        border-radius: 999px !important;
+        padding: 5px 10px !important;
+    }
+    .kk-daily-question-card .exp-box {
+        margin-top: 12px;
+        padding: 13px !important;
+        border-radius: 15px !important;
+        line-height: 2 !important;
+        animation: kk-feedback-in .25s ease both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .kk-daily-question-card, .kk-daily-question-card * {
+            animation: none !important;
+            transition: none !important;
+        }
+    }
+
+</style>
 </head>
 <body class="pb-16 text-slate-800 antialiased">
 
@@ -3650,8 +3751,12 @@
             questions.forEach((item, idx) => {
                 const qKey = getStableQuestionKey('dc', item.qText);
                 const card = document.createElement('div');
-                card.className = 'p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3';
+                card.className = 'kk-daily-question-card p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3';
                 card.innerHTML = `
+                    <div class="kk-daily-kicker">
+                        <span class="kk-daily-number"><i class="fa-solid fa-trophy"></i> تحدي اليوم</span>
+                        <span class="kk-daily-encourage">كل سؤال يقربك من هدفك 🌟</span>
+                    </div>
                     <div class="flex flex-wrap justify-between items-center gap-2">
                         <span class="text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full">${item.section}</span>
                         <div class="flex items-center gap-2">
