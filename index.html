@@ -6245,6 +6245,18 @@ ${jsonStr}
             if (diagBox) diagBox.innerText = window.getCloudDiagnosticsText();
         };
 
+        // تحديث عداد تحدي اليوم مباشرة كل ثانية دون الحاجة لإعادة تحميل الصفحة.
+        // يعيد حساب حالة التحدي أيضاً عند العودة إلى تبويب الصفحة بعد الخمول.
+        if (!window.dailyChallengeBannerLiveTimer) {
+            window.dailyChallengeBannerLiveTimer = setInterval(() => {
+                const bannerChip = document.getElementById('daily-challenge-status-chip');
+                if (bannerChip) updateDailyChallengeBannerStatus();
+            }, 1000);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) updateDailyChallengeBannerStatus();
+            });
+        }
+
         window.cloudStorage = {
             appendMatrixToCloud,
             renameModelInCloud,
