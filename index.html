@@ -2542,32 +2542,64 @@
             return isAdminLoggedIn() || Number(modelIdx) === getStudentModelIndex(groupKey);
         }
 
-        function handleStudentModelCompletion(groupKey, modelIdx, modelsList, questions, prefix, renderCallback) {
-            if (isAdminLoggedIn() || !Array.isArray(questions) || questions.length === 0) return;
-            const allCorrect = questions.every(item => {
-                const raw = (prefix === 'odd' || prefix === 'rt')
-                    ? ((item.text || item.word || '') + JSON.stringify(item.opts || []))
-                    : (item.q || item.text || '');
-                return correctQuestionsSet.has(getStableQuestionKey(prefix, raw));
-            });
-            if (!allCorrect || getStudentModelIndex(groupKey) !== Number(modelIdx)) return;
+        // لا ينتقل الطالب تلقائياً عند الإجابة الصحيحة؛ الانتقال يتم بزر الاعتماد فقط.
+        function handleStudentModelCompletion() { return; }
 
-            const nextIdx = Number(modelIdx) + 1;
-            if (nextIdx < modelsList.length) {
-                studentModelSequenceState[groupKey] = nextIdx;
-                if (renderCallback) renderCallback();
-            } else {
-                // اكتملت جميع نماذج هذا القسم: يبدأ الطالب دورة جديدة من النموذج الأول.
-                const belongsToPrefix = key => String(key).startsWith(`${prefix}_`);
-                Array.from(correctQuestionsSet).forEach(key => { if (belongsToPrefix(key)) correctQuestionsSet.delete(key); });
-                Array.from(mistakesMap.keys()).forEach(key => { if (belongsToPrefix(key)) mistakesMap.delete(key); });
-                studentModelSequenceState[groupKey] = 0;
-                currentScore = correctQuestionsSet.size;
-                updateScoreDisplay();
-                updateMistakesUI();
-                if (renderCallback) renderCallback();
-            }
-            if (window.cloudStorage && window.cloudStorage.saveUserProgress) window.cloudStorage.saveUserProgress();
+        function mountStudentModelSubmit(container, groupKey, modelIdx, modelsList, renderCallback) {
+            if (!container || isAdminLoggedIn()) return;
+            const cards = Array.from(container.querySelectorAll('.kk-question-card'));
+            if (!cards.length) return;
+
+            const footer = document.createElement('div');
+            footer.className = 'my-6 p-4 rounded-2xl border-2 border-blue-200 bg-blue-50 text-center space-y-3';
+            footer.innerHTML = `
+                <p class="text-sm font-black text-slate-800">أكملت الإجابة؟ راجع اختياراتك ثم اعتمد النموذج.</p>
+                <p class="student-submit-status text-xs font-bold text-slate-600"></p>
+                <button type="button" class="student-submit-model px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black shadow-md disabled:opacity-40 disabled:cursor-not-allowed" disabled>
+                    اعتماد وإرسال الإجابات
+                </button>`;
+            const status = footer.querySelector('.student-submit-status');
+            const submit = footer.querySelector('.student-submit-model');
+
+            const refresh = () => {
+                const answered = cards.filter(card => card.querySelector('.opts-box.answered')).length;
+                const remaining = cards.length - answered;
+                status.textContent = remaining ? `أجبت عن ${answered} من ${cards.length} — تبقى ${remaining} سؤالاً` : `اكتملت إجابة جميع الأسئلة (${cards.length})`;
+                submit.disabled = remaining > 0;
+            };
+            cards.forEach(card => {
+                const opts = card.querySelector('.opts-box');
+                if (opts) new MutationObserver(refresh).observe(opts, { attributes: true, attributeFilter: ['class'] });
+            });
+            refresh();
+            submit.onclick = async () => {
+                if (cards.some(card => !card.querySelector('.opts-box.answered'))) {
+                    alert('أجب عن جميع أسئلة النموذج أولاً.');
+                    return;
+                }
+                submit.disabled = true;
+                submit.textContent = 'جارٍ حفظ الإجابات...';
+                try {
+                    const nextIdx = Number(modelIdx) + 1;
+                    if (nextIdx < modelsList.length) {
+                        studentModelSequenceState[groupKey] = nextIdx;
+                        if (window.cloudStorage && window.cloudStorage.saveUserProgress) await window.cloudStorage.saveUserProgress();
+                        if (renderCallback) renderCallback();
+                    } else {
+                        studentModelSequenceState[groupKey] = Number(modelIdx);
+                        if (window.cloudStorage && window.cloudStorage.saveUserProgress) await window.cloudStorage.saveUserProgress();
+                        status.textContent = 'أحسنت! أنهيت جميع نماذج هذا القسم.';
+                        submit.textContent = 'اكتملت جميع النماذج';
+                        submit.disabled = true;
+                    }
+                } catch (e) {
+                    console.error('Student model submission failed:', e);
+                    submit.disabled = false;
+                    submit.textContent = 'إعادة محاولة الاعتماد';
+                    alert('تعذر حفظ التقدم الآن. تحقق من الاتصال ثم أعد المحاولة.');
+                }
+            };
+            container.appendChild(footer);
         }
 
         // رسم شريط التنقل بين النماذج المتسلسلة + أزرار التحكم للمسؤول
@@ -5972,6 +6004,7 @@ ${jsonStr}
                 });
                 body.appendChild(qCard);
             });
+            mountStudentModelSubmit(body, groupKey, activeIdx, modelsList, renderActiveRelationQuestions);
         }
 
         function startRelQuizView() {
@@ -6112,6 +6145,10 @@ ${jsonStr}
 
                 container.appendChild(card);
             });
+            if (modelMeta) {
+                const models = sectionModelsMap[modelMeta.sectionKey] || [];
+                mountStudentModelSubmit(container, getStudentModelGroupKey(modelMeta.sectionKey), modelMeta.modelIdx, models, () => renderSingleSectionWithModels(modelMeta.sectionKey));
+            }
         }
 
         function qCardReportBind(card, qKey, sectionLabel, item, modelMeta = null) {
@@ -6198,14 +6235,14 @@ ${jsonStr}
         setLogLevel("error");
 
         const firebaseConfig = {
-            // Firebase Web App configuration for project qodorat123-628c8.
-            apiKey: "AIzaSyBOdK9eXCVQQ3YZ1mhexdNtvft3VSYx_wQ",
-            authDomain: "qodorat123-628c8.firebaseapp.com",
-            projectId: "qodorat123-628c8",
-            storageBucket: "qodorat123-628c8.firebasestorage.app",
-            messagingSenderId: "132573496790",
-            appId: "1:132573496790:web:a28868b60eb8099abf9077",
-            measurementId: "G-BENTXSNSXY"
+            // Values copied from the Firebase Web App configuration supplied by the user.
+            apiKey: "AIzaSyDKxTLrlsqPoqhk3_qNWLfKADQJtga-7d0",
+            authDomain: "qodrat1.firebaseapp.com",
+            projectId: "qodrat1",
+            storageBucket: "qodrat1.firebasestorage.app",
+            messagingSenderId: "335554178062",
+            appId: "1:335554178062:web:baa4f432d05b489785e05f",
+            measurementId: "G-FJL3DJJ9D"
         };
 
         const app = initializeApp(firebaseConfig);
@@ -6968,31 +7005,9 @@ ${jsonStr}
             await ensureFirebaseAuth();
             if (!currentUserId) throw new Error('تعذر الاتصال بحساب السحابة؛ لم يتم إنشاء النسخة.');
 
-            // في المشروع السحابي الجديد قد لا يكون مستند البنك قد أُنشئ بعد.
-            // ننشئه مرة واحدة فقط بمعاملة ذرية، مع الاحتفاظ بأي بيانات مخزنة محلياً
-            // من مزامنة سابقة، ولا نستبدل أبداً مستنداً موجوداً في السحابة.
-            const sharedBank = await runTransaction(db, async (transaction) => {
-                const bankSnap = await transaction.get(SHARED_BANK_DOC_PATH);
-                if (bankSnap.exists()) return bankSnap.data();
-
-                let cachedBank = {};
-                const cachedRaw = localStorage.getItem('kashkool_cloud_bank_cache_v1');
-                if (cachedRaw) {
-                    try {
-                        const parsedCache = JSON.parse(cachedRaw);
-                        if (!parsedCache || typeof parsedCache !== 'object' || Array.isArray(parsedCache)) {
-                            throw new Error('صيغة ذاكرة بنك الأسئلة المحلية غير صالحة؛ لم يتم إنشاء مستند سحابي.');
-                        }
-                        cachedBank = parsedCache;
-                    } catch (cacheError) {
-                        throw new Error(cacheError.message || 'تعذر قراءة ذاكرة بنك الأسئلة المحلية؛ لم يتم إنشاء مستند سحابي.');
-                    }
-                }
-
-                const initialBank = buildNormalizedBankDoc(cachedBank);
-                transaction.set(SHARED_BANK_DOC_PATH, initialBank);
-                return initialBank;
-            });
+            const bankSnap = await getDoc(SHARED_BANK_DOC_PATH);
+            if (!bankSnap.exists()) throw new Error('لم يتم العثور على بيانات الكشكول في السحابة.');
+            const sharedBank = bankSnap.data();
             const approvedStudents = Array.isArray(sharedBank.approvedStudents) ? sharedBank.approvedStudents : [];
             const studentProgress = [];
             const backupErrors = [];
