@@ -485,6 +485,88 @@
 }
 </style>
 
+
+<style id="kk-question-visual-separation-v2">
+/* تمييز نص السؤال عن الخيارات في صفحات التدريب */
+.kk-question-card > .flex.flex-wrap.justify-between.items-start > p {
+    display: block !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    padding: 15px 16px !important;
+    margin: 3px 0 10px !important;
+    border: 1px solid #a9c9f5 !important;
+    border-right: 5px solid #3978c5 !important;
+    border-radius: 14px !important;
+    background: linear-gradient(135deg,#eaf3ff 0%,#f4f8ff 100%) !important;
+    color: #173b68 !important;
+    line-height: 2 !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 3px 9px rgba(45,95,160,.07) !important;
+}
+/* السؤال في تحدي اليوم بلون مستقل، والخيارات تبقى بيضاء */
+.kk-daily-question-card > p {
+    display: block !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    margin: 10px 0 12px !important;
+    padding: 16px !important;
+    border: 1px solid #b8b4f2 !important;
+    border-right: 5px solid #7065c8 !important;
+    border-radius: 15px !important;
+    background: linear-gradient(135deg,#f0efff 0%,#f8f7ff 100%) !important;
+    color: #302b68 !important;
+    font-weight: 900 !important;
+    line-height: 2 !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 3px 9px rgba(91,81,170,.07) !important;
+}
+/* نوع السؤال في تحدي اليوم بلون ثالث واضح ومغاير */
+.kk-daily-type-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    color: #075b55 !important;
+    background: linear-gradient(135deg,#ccfbf1,#e6fffb) !important;
+    border: 1px solid #5eead4 !important;
+    box-shadow: 0 2px 5px rgba(13,148,136,.10) !important;
+    line-height: 1.7 !important;
+}
+/* وضوح الخيارات مع الحفاظ على خلفيتها المحايدة */
+.kk-question-card .kk-answer-option,
+.kk-daily-question-card .opts-box button {
+    background: linear-gradient(135deg,#fff 0%,#f8fafc 100%) !important;
+}
+@media(max-width:640px){
+    .kk-question-card > .flex.flex-wrap.justify-between.items-start > p,
+    .kk-daily-question-card > p { padding: 13px !important; }
+}
+
+/* تمييز نص السؤال نفسه عن خيارات الإجابة */
+.kk-question-card .kk-question-prompt,
+.kk-daily-question-card .kk-daily-question-prompt {
+    display:block !important; box-sizing:border-box !important; width:100% !important;
+    margin:8px 0 13px !important; padding:15px 16px !important;
+    border:1px solid #8bb8e8 !important; border-right:5px solid #3478c5 !important;
+    border-radius:14px !important;
+    background:linear-gradient(135deg,#e8f3ff 0%,#f3f8ff 100%) !important;
+    color:#173b68 !important; font-weight:900 !important; line-height:2 !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 3px 9px rgba(45,95,160,.07) !important;
+}
+/* نوع السؤال بين الأقواس: لون ثالث مستقل عن نص السؤال والخيارات */
+.kk-inline-question-type {
+    display:inline-block !important; margin:0 0 4px 4px !important; padding:2px 9px !important;
+    border-radius:8px !important; border:1px solid #d6a2e8 !important;
+    background:linear-gradient(135deg,#f5e8ff,#ead7ff) !important;
+    color:#7026a5 !important; font-weight:1000 !important; white-space:nowrap !important;
+}
+.kk-inline-question-body { color:inherit !important; }
+.kk-question-card .kk-answer-option,
+.kk-daily-question-card .opts-box button {
+    background:#fff !important; border-color:#dbe5f0 !important;
+}
+@media(max-width:640px){
+ .kk-question-card .kk-question-prompt, .kk-daily-question-card .kk-daily-question-prompt {padding:12px !important;}
+}
+</style>
+
 </head>
 <body class="pb-16 text-slate-800 antialiased">
 
@@ -4038,7 +4120,7 @@
                         <span class="kk-daily-encourage">كل سؤال يقربك من هدفك 🌟</span>
                     </div>
                     <div class="flex flex-wrap justify-between items-center gap-2">
-                        <span class="text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full">${item.section}</span>
+                        <span class="kk-daily-type-badge text-[11px] font-black px-2.5 py-1 rounded-full">🏷️ ${item.section}</span>
                         <div class="flex items-center gap-2">
                             <span class="text-[11px] font-bold text-slate-400">سؤال ${idx + 1} من ${questions.length}</span>
                             <button type="button" class="dc-report-q-btn text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 px-2 py-1 rounded-lg font-black transition flex items-center gap-1" title="إرسال ملاحظة للأستاذ حول هذا السؤال">
@@ -4046,7 +4128,7 @@
                             </button>
                         </div>
                     </div>
-                    <p class="font-extrabold text-xs sm:text-sm text-slate-900 whitespace-pre-line">${idx + 1}. ${item.qText}</p>
+                    <p class="kk-daily-question-prompt font-extrabold text-xs sm:text-sm whitespace-pre-line">${idx + 1}. ${formatQuestionWithTypeBadge(item.qText)}</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 opts-box"></div>
                     <div class="hidden exp-box p-3 rounded-xl text-xs font-bold leading-relaxed"></div>
                 `;
@@ -6196,6 +6278,14 @@ ${jsonStr}
             currentActiveRelId = null;
         }
 
+        // إبراز نوع السؤال المكتوب بين الأقواس المربعة بلون مستقل، مع إبقاء نص السؤال واضحاً.
+        function formatQuestionWithTypeBadge(rawText) {
+            const value = String(rawText || '');
+            const match = value.match(/^\s*(\[[^\]]+\])\s*(.*)$/s);
+            if (!match) return value;
+            return `<span class="kk-inline-question-type">${match[1]}</span><span class="kk-inline-question-body"> ${match[2]}</span>`;
+        }
+
         function renderQuestions(containerId, list, sectionLabel, prefix, modelMeta = null) {
             const container = document.getElementById(containerId);
             if (!container) return;
@@ -6225,7 +6315,7 @@ ${jsonStr}
                         <span class="kk-question-hint">فكّر بهدوء، واختر إجابتك ✨</span>
                     </div>
                     <div class="flex flex-wrap justify-between items-start gap-2">
-                        <p class="font-extrabold text-xs sm:text-sm text-slate-900 whitespace-pre-line">${idx + 1}. ${displayTxt}</p>
+                        <p class="kk-question-prompt font-extrabold text-xs sm:text-sm whitespace-pre-line">${idx + 1}. ${formatQuestionWithTypeBadge(displayTxt)}</p>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button type="button" class="report-q-btn text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 px-2 py-1 rounded-lg font-black transition flex items-center gap-1" title="إرسال تنبيه للأستاذ لمراجعة السؤال">
                                 <i class="fa-solid fa-flag"></i><span>مراجعة</span>
