@@ -390,8 +390,8 @@
 #kashkoolFloatingClock {
     --clock-accent: var(--kk-accent, #2563eb);
     position: fixed !important;
-    right: 18px !important;
-    bottom: 18px !important;
+    right: 18px;
+    bottom: 18px;
     left: auto;
     top: auto;
     z-index: 2147483000 !important;
@@ -7474,7 +7474,7 @@ ${jsonStr}
     badge.dataset.ready = '1';
 
     const HIDDEN_KEY = 'kashkool_floating_clock_hidden_v1';
-    const POS_KEY = 'kashkool_floating_clock_position_compact_v2';
+    const POS_KEY = 'kashkool_floating_clock_position_drag_v3';
     let dragged = false, down = false, startX = 0, startY = 0, baseLeft = 0, baseTop = 0;
 
     function updateClock() {
@@ -7489,12 +7489,14 @@ ${jsonStr}
 
     function clampPosition(left, top) {
         const margin = 8;
-        const maxLeft = Math.max(margin, window.innerWidth - badge.offsetWidth - margin);
-        const maxTop = Math.max(margin, window.innerHeight - badge.offsetHeight - margin);
+        const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+        const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        const maxLeft = Math.max(margin, vw - badge.offsetWidth - margin);
+        const maxTop = Math.max(margin, vh - badge.offsetHeight - margin);
         badge.style.left = Math.min(Math.max(margin, left), maxLeft) + 'px';
         badge.style.top = Math.min(Math.max(margin, top), maxTop) + 'px';
-        badge.style.right = 'auto';
-        badge.style.bottom = 'auto';
+        badge.style.setProperty('right', 'auto', 'important');
+        badge.style.setProperty('bottom', 'auto', 'important');
     }
 
     function restorePosition() {
@@ -7528,6 +7530,7 @@ ${jsonStr}
 
     badge.addEventListener('pointerdown', function (event) {
         if (event.target.closest('button')) return;
+        event.preventDefault();
         if (event.pointerType === 'mouse' && event.button !== 0) return;
         down = true; dragged = false;
         startX = event.clientX; startY = event.clientY;
@@ -7535,7 +7538,7 @@ ${jsonStr}
         baseLeft = rect.left; baseTop = rect.top;
         badge.style.left = baseLeft + 'px';
         badge.style.top = baseTop + 'px';
-        badge.style.right = 'auto'; badge.style.bottom = 'auto';
+        badge.style.setProperty('right', 'auto', 'important'); badge.style.setProperty('bottom', 'auto', 'important');
         badge.classList.add('is-dragging');
         try { badge.setPointerCapture(event.pointerId); } catch (e) {}
     });
