@@ -389,11 +389,15 @@
 <style id="kashkool-floating-clock-styles">
 #kashkoolFloatingClock {
     --clock-accent: var(--kk-accent, #2563eb);
-    position: fixed;
-    right: 18px;
-    bottom: 18px;
-    z-index: 9990;
-    display: flex;
+    position: fixed !important;
+    right: 18px !important;
+    bottom: 18px !important;
+    left: auto;
+    top: auto;
+    z-index: 2147483000 !important;
+    display: flex !important;
+    visibility: visible;
+    opacity: 1;
     align-items: center;
     gap: 10px;
     max-width: min( calc(100vw - 24px), 310px );
@@ -440,6 +444,12 @@
     color: #94a3b8;
     font: 800 9px/1.4 'Cairo', sans-serif;
 }
+#kashkoolFloatingClock .kk-clock-owner {
+    color: var(--clock-accent);
+    font: 900 10px/1.5 'Cairo', sans-serif;
+    white-space: nowrap;
+    margin-top: 2px;
+}
 #kashkoolFloatingClock .kk-clock-hide {
     width: 27px; height: 27px; flex: 0 0 27px;
     display: grid; place-items: center;
@@ -456,7 +466,7 @@
     box-shadow: 0 6px 20px rgba(30,41,59,.14);
     font: 900 11px 'Cairo', sans-serif; cursor: pointer;
 }
-#kashkoolFloatingClock[hidden], #kashkoolShowClock[hidden] { display: none !important; }
+#kashkoolFloatingClock[hidden], #kashkoolShowClock[hidden] { display: none !important; visibility: hidden !important; }
 @media (orientation: landscape) and (max-height: 600px) {
     #kashkoolFloatingClock { bottom: 8px; right: 8px; padding: 6px 9px; }
     #kashkoolFloatingClock .kk-clock-icon { width: 29px; height: 29px; flex-basis: 29px; }
@@ -7436,6 +7446,7 @@ ${jsonStr}
         <div class="kk-clock-time" id="kashkoolClockTime">--:--:--</div>
         <div class="kk-clock-date" id="kashkoolClockDate">جاري تحديث التاريخ...</div>
         <div class="kk-clock-caption">كشكول القدرات اللفظية</div>
+        <div class="kk-clock-owner">أ / عبدالعزيز الفيفي</div>
     </div>
     <button type="button" class="kk-clock-hide" id="kashkoolClockHide" aria-label="إخفاء الساعة" title="إخفاء الساعة">
         <i class="fa-solid fa-xmark"></i>
@@ -7557,6 +7568,13 @@ ${jsonStr}
     try { setVisible(localStorage.getItem(HIDDEN_KEY) !== '1'); }
     catch (e) { setVisible(true); }
     restorePosition();
+    // تأكيد ظهور الساعة فوق عناصر الصفحة حتى مع أنماط القالب العامة.
+    if (localStorage.getItem(HIDDEN_KEY) !== '1') {
+        badge.hidden = false;
+        badge.style.setProperty('display', 'flex', 'important');
+        badge.style.setProperty('visibility', 'visible', 'important');
+        badge.style.setProperty('opacity', '1', 'important');
+    }
 })();
 </script>
 
