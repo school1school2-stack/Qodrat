@@ -7677,5 +7677,76 @@ ${jsonStr}
 })();
 </script>
 
+
+<!-- تمييز أي عبارة محصورة بين أقواس بلون نص فقط دون خلفية أو ظل -->
+<style id="kk-bracket-text-color-style">
+.kk-bracket-colored-text {
+  color: #8b3fa0 !important;
+  font-weight: 800 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  padding: 0 !important;
+}
+</style>
+<script id="kk-bracket-text-color-script">
+(function () {
+  const pattern = /(\([^()\n]{1,100}\)|\[[^\[\]\n]{1,100}\]|（[^（）\n]{1,100}）|【[^【】\n]{1,100}】|﴿[^﴿﴾\n]{1,100}﴾)/g;
+  const blocked = new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','OPTION','NOSCRIPT']);
+  function processTextNode(node) {
+    if (!node || !node.nodeValue || !/[()[\]（）【】﴿﴾]/.test(node.nodeValue)) return;
+    const parent = node.parentElement;
+    if (!parent || blocked.has(parent.tagName) || parent.closest('.kk-bracket-colored-text, #kashkoolFloatingClock, #kashkoolShowClock')) return;
+    const value = node.nodeValue;
+    pattern.lastIndex = 0;
+    if (!pattern.test(value)) return;
+    pattern.lastIndex = 0;
+    const frag = document.createDocumentFragment();
+    let last = 0, match;
+    while ((match = pattern.exec(value))) {
+      if (match.index > last) frag.appendChild(document.createTextNode(value.slice(last, match.index)));
+      const span = document.createElement('span');
+      span.className = 'kk-bracket-colored-text';
+      span.textContent = match[0];
+      frag.appendChild(span);
+      last = match.index + match[0].length;
+    }
+    if (last < value.length) frag.appendChild(document.createTextNode(value.slice(last)));
+    if (last > 0) node.parentNode.replaceChild(frag, node);
+  }
+  function scan(root) {
+    if (!root) return;
+    if (root.nodeType === Node.TEXT_NODE) { processTextNode(root); return; }
+    if (root.nodeType !== Node.ELEMENT_NODE && root !== document) return;
+    if (root.nodeType === Node.ELEMENT_NODE && (blocked.has(root.tagName) || root.closest('#kashkoolFloatingClock, #kashkoolShowClock'))) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(processTextNode);
+  }
+  function start() {
+    scan(document.body);
+    let queued = false;
+    const observer = new MutationObserver(records => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        records.forEach(record => {
+          if (record.type === 'characterData') processTextNode(record.target);
+          record.addedNodes && record.addedNodes.forEach(node => scan(node));
+        });
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
+})();
+</script>
+
 </body>
 </html>
