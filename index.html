@@ -552,10 +552,10 @@
 }
 /* نوع السؤال بين الأقواس: لون ثالث مستقل عن نص السؤال والخيارات */
 .kk-inline-question-type {
-    display:inline-block !important; margin:0 0 4px 4px !important; padding:2px 9px !important;
-    border-radius:8px !important; border:1px solid #d6a2e8 !important;
-    background:linear-gradient(135deg,#f5e8ff,#ead7ff) !important;
-    color:#7026a5 !important; font-weight:1000 !important; white-space:nowrap !important;
+    display:inline !important; margin:0 !important; padding:0 !important;
+    border:0 !important; border-radius:0 !important; background:transparent !important;
+    box-shadow:none !important; color:#8b35b5 !important;
+    font-weight:1000 !important; white-space:normal !important;
 }
 .kk-inline-question-body { color:inherit !important; }
 .kk-question-card .kk-answer-option,
@@ -4119,8 +4119,7 @@
                         <span class="kk-daily-number"><i class="fa-solid fa-trophy"></i> تحدي اليوم</span>
                         <span class="kk-daily-encourage">كل سؤال يقربك من هدفك 🌟</span>
                     </div>
-                    <div class="flex flex-wrap justify-between items-center gap-2">
-                        <span class="kk-daily-type-badge text-[11px] font-black px-2.5 py-1 rounded-full">🏷️ ${item.section}</span>
+                    <div class="flex flex-wrap justify-end items-center gap-2">
                         <div class="flex items-center gap-2">
                             <span class="text-[11px] font-bold text-slate-400">سؤال ${idx + 1} من ${questions.length}</span>
                             <button type="button" class="dc-report-q-btn text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 px-2 py-1 rounded-lg font-black transition flex items-center gap-1" title="إرسال ملاحظة للأستاذ حول هذا السؤال">
