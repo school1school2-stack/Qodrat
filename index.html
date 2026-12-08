@@ -519,6 +519,11 @@
                     <span id="cloud-sync-text">جاري الاتصال...</span>
                 </div>
 
+                <button id="site-language-toggle" type="button" onclick="toggleSiteLanguage()" title="Translate the website into English" aria-label="Translate the website into English" class="bg-blue-100 hover:bg-blue-200 text-blue-900 border border-blue-400 px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm whitespace-nowrap">
+                    <i class="fa-solid fa-language text-blue-700"></i>
+                    <span id="site-language-toggle-label">English</span>
+                </button>
+
                 <div class="relative" id="kashkool-theme-picker">
                     <button type="button" onclick="toggleKashkoolThemeMenu()" aria-haspopup="true" aria-expanded="false" aria-controls="kashkool-theme-menu" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-2.5 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-sm">
                         <i class="fa-solid fa-palette text-violet-600"></i><span>الثيم</span><i class="fa-solid fa-chevron-down text-[9px]"></i>
@@ -7294,6 +7299,71 @@ ${jsonStr}
     });
     function init(){let saved='paper';try{saved=localStorage.getItem(KEY)||'paper';}catch(e){}applyTheme(saved);}
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
+})();
+</script>
+
+<!-- Automatic Arabic/English translation control. The original content and stored data remain unchanged. -->
+<div id="google_translate_element" aria-hidden="true" style="position:fixed;left:-10000px;top:0;width:1px;height:1px;overflow:hidden;"></div>
+<script>
+(function () {
+    let currentLanguage = 'ar';
+    let pendingTarget = null;
+
+    window.googleTranslateElementInit = function () {
+        if (!window.google || !google.translate || !google.translate.TranslateElement) return;
+        new google.translate.TranslateElement({
+            pageLanguage: 'ar',
+            includedLanguages: 'ar,en',
+            autoDisplay: false,
+            layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+        }, 'google_translate_element');
+        if (pendingTarget) {
+            const target = pendingTarget;
+            pendingTarget = null;
+            setTimeout(() => applyLanguage(target), 300);
+        }
+    };
+
+    function updateLanguageButton() {
+        const label = document.getElementById('site-language-toggle-label');
+        const button = document.getElementById('site-language-toggle');
+        const english = currentLanguage === 'en';
+        if (label) label.textContent = english ? 'العربية' : 'English';
+        if (button) {
+            button.title = english ? 'Switch the website back to Arabic' : 'Translate the website into English';
+            button.setAttribute('aria-label', button.title);
+        }
+    }
+
+    function applyLanguage(target, attempts = 0) {
+        const combo = document.querySelector('#google_translate_element select.goog-te-combo');
+        if (!combo) {
+            if (attempts < 40) {
+                setTimeout(() => applyLanguage(target, attempts + 1), 250);
+            } else {
+                const label = document.getElementById('site-language-toggle-label');
+                if (label) label.textContent = 'English';
+            }
+            return;
+        }
+        combo.value = target === 'en' ? 'en' : '';
+        combo.dispatchEvent(new Event('change', { bubbles: true }));
+        currentLanguage = target;
+        document.documentElement.lang = target;
+        document.documentElement.dir = target === 'en' ? 'ltr' : 'rtl';
+        document.body.style.top = '0';
+        updateLanguageButton();
+    }
+
+    window.toggleSiteLanguage = function () {
+        const target = currentLanguage === 'en' ? 'ar' : 'en';
+        applyLanguage(target);
+    };
+
+    const translateScript = document.createElement('script');
+    translateScript.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+    translateScript.async = true;
+    document.head.appendChild(translateScript);
 })();
 </script>
 
