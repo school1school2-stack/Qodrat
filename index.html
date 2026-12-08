@@ -385,6 +385,89 @@
     }
 
 </style>
+
+<style id="kashkool-floating-clock-styles">
+#kashkoolFloatingClock {
+    --clock-accent: var(--kk-accent, #2563eb);
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 9990;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: min( calc(100vw - 24px), 310px );
+    padding: 9px 12px;
+    border: 1.5px solid color-mix(in srgb, var(--clock-accent) 42%, white);
+    border-radius: 17px;
+    color: #263449;
+    background: rgba(255, 255, 255, .96);
+    box-shadow: 0 7px 24px rgba(30, 41, 59, .16), 3px 4px 0 color-mix(in srgb, var(--clock-accent) 17%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    cursor: grab;
+    transition: box-shadow .2s ease, border-color .2s ease;
+}
+#kashkoolFloatingClock.is-dragging {
+    cursor: grabbing;
+    box-shadow: 0 12px 30px rgba(30, 41, 59, .23);
+    transition: none;
+}
+#kashkoolFloatingClock .kk-clock-icon {
+    width: 34px; height: 34px; flex: 0 0 34px;
+    display: grid; place-items: center;
+    border-radius: 11px;
+    color: white;
+    background: var(--clock-accent);
+    font-size: 15px;
+}
+#kashkoolFloatingClock .kk-clock-time {
+    color: var(--clock-accent);
+    font: 900 15px/1.35 'Cairo', sans-serif;
+    letter-spacing: .3px;
+    direction: ltr;
+    text-align: right;
+}
+#kashkoolFloatingClock .kk-clock-date {
+    color: #64748b;
+    font: 800 10px/1.5 'Cairo', sans-serif;
+    white-space: nowrap;
+}
+#kashkoolFloatingClock .kk-clock-caption {
+    color: #94a3b8;
+    font: 800 9px/1.4 'Cairo', sans-serif;
+}
+#kashkoolFloatingClock .kk-clock-hide {
+    width: 27px; height: 27px; flex: 0 0 27px;
+    display: grid; place-items: center;
+    border: 0; border-radius: 9px;
+    color: #64748b; background: #f1f5f9;
+    cursor: pointer; touch-action: manipulation;
+}
+#kashkoolFloatingClock .kk-clock-hide:hover { color: #be123c; background: #ffe4e6; }
+#kashkoolShowClock {
+    position: fixed; right: 18px; bottom: 18px; z-index: 9990;
+    border: 1.5px solid color-mix(in srgb, var(--kk-accent, #2563eb) 42%, white);
+    border-radius: 13px; padding: 9px 13px;
+    color: var(--kk-accent, #2563eb); background: #fff;
+    box-shadow: 0 6px 20px rgba(30,41,59,.14);
+    font: 900 11px 'Cairo', sans-serif; cursor: pointer;
+}
+#kashkoolFloatingClock[hidden], #kashkoolShowClock[hidden] { display: none !important; }
+@media (orientation: landscape) and (max-height: 600px) {
+    #kashkoolFloatingClock { bottom: 8px; right: 8px; padding: 6px 9px; }
+    #kashkoolFloatingClock .kk-clock-icon { width: 29px; height: 29px; flex-basis: 29px; }
+    #kashkoolFloatingClock .kk-clock-time { font-size: 13px; }
+    #kashkoolShowClock { bottom: 8px; right: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #kashkoolFloatingClock { transition: none; }
+}
+</style>
+
 </head>
 <body class="pb-16 text-slate-800 antialiased">
 
@@ -7342,6 +7425,138 @@ ${jsonStr}
     });
     function init(){let saved='paper';try{saved=localStorage.getItem(KEY)||'paper';}catch(e){}applyTheme(saved);}
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
+})();
+</script>
+
+
+<!-- الساعة العائمة المتحركة الخاصة بكشكول القدرات -->
+<div id="kashkoolFloatingClock" role="group" aria-label="الساعة والتاريخ المتحركان في كشكول القدرات" title="اسحب البطاقة لتحريكها، واضغط على الوقت للعودة إلى أعلى الصفحة">
+    <div class="kk-clock-icon" aria-hidden="true"><i class="fa-regular fa-clock"></i></div>
+    <div style="min-width:0; flex:1" id="kashkoolClockTap">
+        <div class="kk-clock-time" id="kashkoolClockTime">--:--:--</div>
+        <div class="kk-clock-date" id="kashkoolClockDate">جاري تحديث التاريخ...</div>
+        <div class="kk-clock-caption">كشكول القدرات اللفظية</div>
+    </div>
+    <button type="button" class="kk-clock-hide" id="kashkoolClockHide" aria-label="إخفاء الساعة" title="إخفاء الساعة">
+        <i class="fa-solid fa-xmark"></i>
+    </button>
+</div>
+<button type="button" id="kashkoolShowClock" hidden>
+    <i class="fa-regular fa-clock"></i> إظهار الساعة
+</button>
+<script id="kashkool-floating-clock-controller">
+(function () {
+    const badge = document.getElementById('kashkoolFloatingClock');
+    const timeEl = document.getElementById('kashkoolClockTime');
+    const dateEl = document.getElementById('kashkoolClockDate');
+    const hideBtn = document.getElementById('kashkoolClockHide');
+    const showBtn = document.getElementById('kashkoolShowClock');
+    const tapArea = document.getElementById('kashkoolClockTap');
+    if (!badge || !timeEl || !dateEl || !hideBtn || !showBtn || badge.dataset.ready === '1') return;
+    badge.dataset.ready = '1';
+
+    const HIDDEN_KEY = 'kashkool_floating_clock_hidden_v1';
+    const POS_KEY = 'kashkool_floating_clock_position_v1';
+    let dragged = false, down = false, startX = 0, startY = 0, baseLeft = 0, baseTop = 0;
+
+    function updateClock() {
+        const now = new Date();
+        timeEl.textContent = new Intl.DateTimeFormat('ar-SA', {
+            hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+        }).format(now);
+        dateEl.textContent = new Intl.DateTimeFormat('ar-SA', {
+            weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
+        }).format(now);
+    }
+
+    function clampPosition(left, top) {
+        const margin = 8;
+        const maxLeft = Math.max(margin, window.innerWidth - badge.offsetWidth - margin);
+        const maxTop = Math.max(margin, window.innerHeight - badge.offsetHeight - margin);
+        badge.style.left = Math.min(Math.max(margin, left), maxLeft) + 'px';
+        badge.style.top = Math.min(Math.max(margin, top), maxTop) + 'px';
+        badge.style.right = 'auto';
+        badge.style.bottom = 'auto';
+    }
+
+    function restorePosition() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
+            if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+                clampPosition(saved.left, saved.top);
+            }
+        } catch (e) {}
+    }
+
+    function setVisible(visible) {
+        badge.hidden = !visible;
+        showBtn.hidden = visible;
+        try { localStorage.setItem(HIDDEN_KEY, visible ? '0' : '1'); } catch (e) {}
+    }
+
+    hideBtn.addEventListener('click', function (event) {
+        event.stopPropagation();
+        setVisible(false);
+    });
+    showBtn.addEventListener('click', function () {
+        setVisible(true);
+        restorePosition();
+    });
+
+    tapArea.addEventListener('click', function () {
+        if (dragged) { dragged = false; return; }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    badge.addEventListener('pointerdown', function (event) {
+        if (event.target.closest('button')) return;
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        down = true; dragged = false;
+        startX = event.clientX; startY = event.clientY;
+        const rect = badge.getBoundingClientRect();
+        baseLeft = rect.left; baseTop = rect.top;
+        badge.style.left = baseLeft + 'px';
+        badge.style.top = baseTop + 'px';
+        badge.style.right = 'auto'; badge.style.bottom = 'auto';
+        badge.classList.add('is-dragging');
+        try { badge.setPointerCapture(event.pointerId); } catch (e) {}
+    });
+
+    badge.addEventListener('pointermove', function (event) {
+        if (!down) return;
+        const dx = event.clientX - startX, dy = event.clientY - startY;
+        if (Math.hypot(dx, dy) > 5) dragged = true;
+        if (dragged) clampPosition(baseLeft + dx, baseTop + dy);
+    });
+
+    function finishDrag(event) {
+        if (!down) return;
+        down = false;
+        badge.classList.remove('is-dragging');
+        try { if (badge.hasPointerCapture(event.pointerId)) badge.releasePointerCapture(event.pointerId); } catch (e) {}
+        if (dragged) {
+            try {
+                const rect = badge.getBoundingClientRect();
+                localStorage.setItem(POS_KEY, JSON.stringify({ left: rect.left, top: rect.top }));
+            } catch (e) {}
+            setTimeout(() => { dragged = false; }, 80);
+        }
+    }
+    badge.addEventListener('pointerup', finishDrag);
+    badge.addEventListener('pointercancel', finishDrag);
+
+    window.addEventListener('resize', function () {
+        if (!badge.hidden) {
+            const rect = badge.getBoundingClientRect();
+            clampPosition(rect.left, rect.top);
+        }
+    });
+
+    updateClock();
+    window.setInterval(updateClock, 1000);
+    try { setVisible(localStorage.getItem(HIDDEN_KEY) !== '1'); }
+    catch (e) { setVisible(true); }
+    restorePosition();
 })();
 </script>
 
