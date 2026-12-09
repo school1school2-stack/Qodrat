@@ -530,8 +530,8 @@
     line-height: 1.7 !important;
 }
 /* وضوح الخيارات مع الحفاظ على خلفيتها المحايدة */
-.kk-question-card .kk-answer-option,
-.kk-daily-question-card .opts-box button {
+.kk-question-card .kk-answer-option:not(.border-emerald-500):not(.border-red-500),
+.kk-daily-question-card .opts-box button:not(.border-emerald-500):not(.border-red-500) {
     background: linear-gradient(135deg,#fff 0%,#f8fafc 100%) !important;
 }
 @media(max-width:640px){
@@ -558,12 +558,213 @@
     font-weight:1000 !important; white-space:normal !important;
 }
 .kk-inline-question-body { color:inherit !important; }
-.kk-question-card .kk-answer-option,
-.kk-daily-question-card .opts-box button {
+.kk-question-card .kk-answer-option:not(.border-emerald-500):not(.border-red-500),
+.kk-daily-question-card .opts-box button:not(.border-emerald-500):not(.border-red-500) {
     background:#fff !important; border-color:#dbe5f0 !important;
 }
 @media(max-width:640px){
  .kk-question-card .kk-question-prompt, .kk-daily-question-card .kk-daily-question-prompt {padding:12px !important;}
+}
+</style>
+
+
+
+<style id="kk-soft-modern-question-cards-preview">
+/* تجربة مؤقتة: بطاقات هادئة وعصرية مع الحفاظ على هوية الكشكول الورقية */
+.kk-question-card,
+.kk-daily-question-card {
+    position: relative !important;
+    overflow: hidden !important;
+    isolation: isolate !important;
+    border: 1px solid #d9e5f2 !important;
+    border-radius: 18px !important;
+    background: #ffffff !important;
+    box-shadow: 0 5px 16px rgba(65, 95, 130, .075), 0 1px 2px rgba(65, 95, 130, .04) !important;
+    transform: none !important;
+    transition: box-shadow .18s ease, border-color .18s ease !important;
+}
+.kk-question-card::before,
+.kk-daily-question-card::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 0 auto !important;
+    height: 3px !important;
+    background: linear-gradient(90deg, #c7ddf4, #a9c9e9, #d8e8f7) !important;
+    opacity: 1 !important;
+    z-index: 0 !important;
+}
+.kk-question-card:hover,
+.kk-daily-question-card:hover {
+    transform: none !important;
+    border-color: #c4d8ed !important;
+    box-shadow: 0 8px 20px rgba(65, 95, 130, .10) !important;
+}
+/* مساحة السؤال: أزرق ثلجي هادئ يميّزه عن الإجابات */
+.kk-question-card .kk-question-prompt,
+.kk-question-card > .flex.flex-wrap.justify-between.items-start > p,
+.kk-daily-question-card .kk-daily-question-prompt,
+.kk-daily-question-card > p {
+    display: block !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    margin: 8px 0 12px !important;
+    padding: 14px 16px !important;
+    border: 1px solid #d4e5f6 !important;
+    border-right: 4px solid #8fb6dc !important;
+    border-radius: 13px !important;
+    background: linear-gradient(120deg, #f0f7fd 0%, #f7fbff 100%) !important;
+    color: #29496b !important;
+    font-size: clamp(13px, 1.45vw, 15px) !important;
+    font-weight: 900 !important;
+    line-height: 2 !important;
+    letter-spacing: 0 !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+/* نوع السؤال بين الأقواس يحتفظ بلونه المختلف دون خلفية أو ظل */
+.kk-inline-question-type {
+    color: #8b5aa8 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+/* خيارات الإجابة: بيضاء، هادئة، وحدود واضحة مع مساحة لمس مريحة */
+.kk-question-card .opts-box,
+.kk-daily-question-card .opts-box {
+    gap: 9px !important;
+    margin-top: 7px !important;
+}
+.kk-question-card .kk-answer-option:not(.border-emerald-500):not(.border-red-500),
+.kk-daily-question-card .opts-box button:not(.border-emerald-500):not(.border-red-500) {
+    box-sizing: border-box !important;
+    min-height: 48px !important;
+    padding: 11px 13px !important;
+    border: 1px solid #dce6f0 !important;
+    border-radius: 13px !important;
+    background: #ffffff !important;
+    color: #35485e !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    line-height: 1.85 !important;
+    box-shadow: 0 2px 5px rgba(50, 75, 105, .035) !important;
+    transition: background .16s ease, border-color .16s ease, box-shadow .16s ease !important;
+}
+.kk-question-card .kk-answer-option:not(:disabled):not(.border-emerald-500):not(.border-red-500):hover,
+.kk-daily-question-card .opts-box button:not(:disabled):not(.border-emerald-500):not(.border-red-500):hover {
+    transform: none !important;
+    border-color: #a9c8e6 !important;
+    background: #f5f9fd !important;
+    box-shadow: 0 4px 10px rgba(75, 115, 155, .08) !important;
+}
+.kk-question-card .kk-answer-option:focus-visible,
+.kk-daily-question-card .opts-box button:focus-visible {
+    outline: 2px solid rgba(125, 169, 211, .35) !important;
+    outline-offset: 2px !important;
+}
+.kk-question-card .kk-answer-option > span:first-child,
+.kk-daily-question-card .opts-box button > span:first-child {
+    flex: 1 1 auto !important;
+    text-align: right !important;
+}
+.kk-question-card .kk-answer-option .icon,
+.kk-daily-question-card .opts-box button .icon {
+    min-width: 22px !important;
+    min-height: 22px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+/* شارات رقم السؤال وتحدي اليوم بألوان هادئة */
+.kk-question-number {
+    color: #496b8e !important;
+    background: #eef5fb !important;
+    border: 1px solid #d5e4f2 !important;
+}
+.kk-question-hint { color: #8192a5 !important; }
+.kk-daily-question-card {
+    border-color: #eadfc9 !important;
+}
+.kk-daily-question-card::before {
+    background: linear-gradient(90deg, #eadfca, #f2e8d8, #d8e8f7) !important;
+}
+.kk-daily-question-card .kk-daily-number {
+    color: #8a7046 !important;
+    background: #faf6ed !important;
+    border: 1px solid #eee2cb !important;
+}
+.kk-daily-question-card .kk-daily-encourage { color: #9a896d !important; }
+.kk-question-card .exp-box,
+.kk-daily-question-card .exp-box {
+    border-radius: 12px !important;
+    line-height: 1.95 !important;
+}
+@media (max-width: 640px) {
+    .kk-question-card,
+    .kk-daily-question-card { border-radius: 15px !important; }
+    .kk-question-card .kk-question-prompt,
+    .kk-question-card > .flex.flex-wrap.justify-between.items-start > p,
+    .kk-daily-question-card .kk-daily-question-prompt,
+    .kk-daily-question-card > p { padding: 11px 12px !important; }
+    .kk-question-card .kk-answer-option:not(.border-emerald-500):not(.border-red-500),
+    .kk-daily-question-card .opts-box button:not(.border-emerald-500):not(.border-red-500) { min-height: 46px !important; padding: 10px 11px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .kk-question-card, .kk-daily-question-card,
+    .kk-question-card *, .kk-daily-question-card * { transition: none !important; }
+}
+</style>
+
+
+<style id="kk-soft-modern-preview-refinement">
+/* تحسين إضافي للمعاينة: فرق بصري أوضح مع ألوان هادئة */
+.kk-question-card, .kk-daily-question-card {
+  background:#fff !important;
+  border:1px solid #d8e4ef !important;
+  border-radius:17px !important;
+  padding:clamp(13px,2vw,19px) !important;
+  box-shadow:0 4px 13px rgba(49,79,112,.065) !important;
+}
+.kk-question-card::before, .kk-daily-question-card::before {height:3px !important; opacity:.8 !important;}
+.kk-question-card > .flex.flex-wrap.justify-between.items-start {
+  display:flex !important; align-items:center !important; gap:9px !important;
+}
+.kk-question-card .kk-question-prompt,
+.kk-question-card > .flex.flex-wrap.justify-between.items-start > p,
+.kk-daily-question-card .kk-daily-question-prompt {
+  flex:1 1 100% !important; width:100% !important;
+  margin:4px 0 8px !important; padding:12px 15px !important;
+  border:1px solid #d7e6f4 !important; border-right:4px solid #9bbbd9 !important;
+  border-radius:12px !important; background:#f1f7fc !important;
+  color:#344f6b !important; font-size:clamp(14px,1.6vw,17px) !important;
+  font-weight:900 !important; line-height:1.9 !important;
+  box-shadow:none !important;
+}
+.kk-question-card .report-q-btn, .kk-daily-question-card .dc-report-q-btn {
+  border-radius:9px !important; padding:5px 10px !important;
+  background:#fff7f7 !important; border:1px solid #f1d6d9 !important;
+  color:#a45c68 !important; box-shadow:none !important;
+}
+.kk-question-card .opts-box, .kk-daily-question-card .opts-box {
+  display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:9px !important; margin-top:8px !important;
+}
+.kk-question-card .kk-answer-option:not(.border-emerald-500):not(.border-red-500),
+.kk-daily-question-card .opts-box button:not(.border-emerald-500):not(.border-red-500) {
+  min-height:48px !important; padding:10px 12px !important;
+  border:1px solid #dce5ed !important; border-radius:11px !important;
+  background:#fff !important; color:#3c4d60 !important;
+  font-size:clamp(12px,1.3vw,14px) !important; font-weight:800 !important;
+  line-height:1.8 !important; box-shadow:0 1px 3px rgba(40,65,90,.035) !important;
+}
+.kk-question-card .kk-answer-option:not(:disabled):hover,
+.kk-daily-question-card .opts-box button:not(:disabled):hover {
+  background:#f6f9fc !important; border-color:#b8cfe4 !important; transform:none !important;
+}
+.kk-question-card .kk-question-number {background:#f0f5fa !important;color:#607b96 !important;border-color:#dce7f1 !important;}
+.kk-daily-question-card {border-color:#e8e1d5 !important;}
+.kk-daily-question-card::before {background:linear-gradient(90deg,#e8dfd0,#dce8f2) !important;}
+.kk-daily-question-card .kk-daily-number {background:#faf7f1 !important;color:#8a7758 !important;border-color:#eee5d7 !important;}
+@media(max-width:420px){
+ .kk-question-card .opts-box, .kk-daily-question-card .opts-box {grid-template-columns:1fr !important;}
 }
 </style>
 
