@@ -7855,35 +7855,59 @@ ${jsonStr}
     if (!badge || !timeEl || !dateEl || !hideBtn || !showBtn || badge.dataset.ready === '1') return;
     badge.dataset.ready = '1';
 
-    const HIDDEN_KEY = 'kashkool_floating_clock_hidden_v1';
+    const HIDDEN_KEY = 'kashkool_floating_clock_hidden_v2';
     const POS_KEY = 'kashkool_floating_clock_position_drag_v3';
     let dragged = false, down = false, startX = 0, startY = 0, baseLeft = 0, baseTop = 0;
+    let activePointerId = null;
+
+    function safeGet(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSet(key, value) {
+        try { localStorage.setItem(key, value); } catch (e) {}
+    }
 
     function updateClock() {
         const now = new Date();
-        timeEl.textContent = new Intl.DateTimeFormat('ar-SA', {
-            hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
-        }).format(now);
-        dateEl.textContent = new Intl.DateTimeFormat('ar-SA', {
-            weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
-        }).format(now);
+        try {
+            timeEl.textContent = new Intl.DateTimeFormat('ar-SA', {
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+            }).format(now);
+            dateEl.textContent = new Intl.DateTimeFormat('ar-SA', {
+                weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
+            }).format(now);
+        } catch (e) {
+            timeEl.textContent = now.toLocaleTimeString();
+            dateEl.textContent = now.toLocaleDateString();
+        }
+    }
+
+    function viewportSize() {
+        const root = document.documentElement;
+        return {
+            width: Math.max(1, root.clientWidth || window.innerWidth || 1),
+            height: Math.max(1, window.innerHeight || root.clientHeight || 1)
+        };
     }
 
     function clampPosition(left, top) {
         const margin = 8;
-        const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
-        const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-        const maxLeft = Math.max(margin, vw - badge.offsetWidth - margin);
-        const maxTop = Math.max(margin, vh - badge.offsetHeight - margin);
-        badge.style.left = Math.min(Math.max(margin, left), maxLeft) + 'px';
-        badge.style.top = Math.min(Math.max(margin, top), maxTop) + 'px';
-        badge.style.setProperty('right', 'auto', 'important');
-        badge.style.setProperty('bottom', 'auto', 'important');
+        const vp = viewportSize();
+        const width = badge.offsetWidth || 220;
+        const height = badge.offsetHeight || 75;
+        const maxLeft = Math.max(margin, vp.width - width - margin);
+        const maxTop = Math.max(margin, vp.height - height - margin);
+        badge.style.setProperty('left', Math.min(Math.max(margin, left), maxLeft) + 'px');
+        badge.style.setProperty('top', Math.min(Math.max(margin, top), maxTop) + 'px');
+        badge.style.setProperty('right', 'auto');
+        badge.style.setProperty('bottom', 'auto');
     }
 
     function restorePosition() {
+        const raw = safeGet(POS_KEY);
+        if (!raw) return;
         try {
-            const saved = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
+            const saved = JSON.parse(raw);
             if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
                 clampPosition(saved.left, saved.top);
             }
@@ -7891,18 +7915,28 @@ ${jsonStr}
     }
 
     function setVisible(visible) {
+        // إزالة أي display inline قديم؛ خاصية hidden هي المرجع الوحيد للإظهار والإخفاء.
+        badge.style.removeProperty('display');
+        badge.style.removeProperty('visibility');
+        badge.style.removeProperty('opacity');
         badge.hidden = !visible;
-        showBtn.hidden = visible;
-        try { localStorage.setItem(HIDDEN_KEY, visible ? '0' : '1'); } catch (e) {}
+        showBtn.hidden = !!visible;
+        safeSet(HIDDEN_KEY, visible ? '0' : '1');
+        if (visible) requestAnimationFrame(restorePosition);
     }
 
     hideBtn.addEventListener('click', function (event) {
+        event.preventDefault();
         event.stopPropagation();
+        down = false;
+        badge.classList.remove('is-dragging');
         setVisible(false);
     });
-    showBtn.addEventListener('click', function () {
+
+    showBtn.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
         setVisible(true);
-        restorePosition();
     });
 
     tapArea.addEventListener('click', function () {
@@ -7912,61 +7946,72 @@ ${jsonStr}
 
     badge.addEventListener('pointerdown', function (event) {
         if (event.target.closest('button')) return;
-        event.preventDefault();
         if (event.pointerType === 'mouse' && event.button !== 0) return;
-        down = true; dragged = false;
-        startX = event.clientX; startY = event.clientY;
+        down = true;
+        dragged = false;
+        activePointerId = event.pointerId;
+        startX = event.clientX;
+        startY = event.clientY;
         const rect = badge.getBoundingClientRect();
-        baseLeft = rect.left; baseTop = rect.top;
-        badge.style.left = baseLeft + 'px';
-        badge.style.top = baseTop + 'px';
-        badge.style.setProperty('right', 'auto', 'important'); badge.style.setProperty('bottom', 'auto', 'important');
+        baseLeft = rect.left;
+        baseTop = rect.top;
         badge.classList.add('is-dragging');
         try { badge.setPointerCapture(event.pointerId); } catch (e) {}
     });
 
     badge.addEventListener('pointermove', function (event) {
-        if (!down) return;
-        const dx = event.clientX - startX, dy = event.clientY - startY;
-        if (Math.hypot(dx, dy) > 5) dragged = true;
-        if (dragged) clampPosition(baseLeft + dx, baseTop + dy);
+        if (!down || (activePointerId !== null && event.pointerId !== activePointerId)) return;
+        const dx = event.clientX - startX;
+        const dy = event.clientY - startY;
+        if (Math.hypot(dx, dy) > 6) dragged = true;
+        if (dragged) {
+            event.preventDefault();
+            clampPosition(baseLeft + dx, baseTop + dy);
+        }
     });
 
     function finishDrag(event) {
-        if (!down) return;
+        if (!down || (activePointerId !== null && event.pointerId !== activePointerId)) return;
         down = false;
         badge.classList.remove('is-dragging');
-        try { if (badge.hasPointerCapture(event.pointerId)) badge.releasePointerCapture(event.pointerId); } catch (e) {}
+        try {
+            if (event.pointerId !== undefined && badge.hasPointerCapture(event.pointerId)) {
+                badge.releasePointerCapture(event.pointerId);
+            }
+        } catch (e) {}
+        activePointerId = null;
         if (dragged) {
-            try {
-                const rect = badge.getBoundingClientRect();
-                localStorage.setItem(POS_KEY, JSON.stringify({ left: rect.left, top: rect.top }));
-            } catch (e) {}
-            setTimeout(() => { dragged = false; }, 80);
+            const rect = badge.getBoundingClientRect();
+            safeSet(POS_KEY, JSON.stringify({ left: rect.left, top: rect.top }));
+            setTimeout(function () { dragged = false; }, 100);
         }
     }
     badge.addEventListener('pointerup', finishDrag);
     badge.addEventListener('pointercancel', finishDrag);
-
-    window.addEventListener('resize', function () {
-        if (!badge.hidden) {
-            const rect = badge.getBoundingClientRect();
-            clampPosition(rect.left, rect.top);
-        }
+    window.addEventListener('blur', function () {
+        down = false;
+        activePointerId = null;
+        badge.classList.remove('is-dragging');
     });
+
+    function fitClockToScreen() {
+        if (badge.hidden) return;
+        const rect = badge.getBoundingClientRect();
+        clampPosition(rect.left, rect.top);
+    }
+    window.addEventListener('resize', fitClockToScreen, { passive: true });
+    window.addEventListener('orientationchange', function () {
+        setTimeout(fitClockToScreen, 180);
+    }, { passive: true });
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', fitClockToScreen, { passive: true });
+    }
 
     updateClock();
     window.setInterval(updateClock, 1000);
-    try { setVisible(localStorage.getItem(HIDDEN_KEY) !== '1'); }
-    catch (e) { setVisible(true); }
+    const isHidden = safeGet(HIDDEN_KEY) === '1' || safeGet('kashkool_floating_clock_hidden_v1') === '1';
+    setVisible(!isHidden);
     restorePosition();
-    // تأكيد ظهور الساعة فوق عناصر الصفحة حتى مع أنماط القالب العامة.
-    if (localStorage.getItem(HIDDEN_KEY) !== '1') {
-        badge.hidden = false;
-        badge.style.setProperty('display', 'flex', 'important');
-        badge.style.setProperty('visibility', 'visible', 'important');
-        badge.style.setProperty('opacity', '1', 'important');
-    }
 })();
 </script>
 
@@ -8040,6 +8085,137 @@ ${jsonStr}
   else start();
 })();
 </script>
+
+
+<style id="kk-universal-responsive-fix">
+/* أساسيات عرض مرنة لجميع الأجهزة */
+*, *::before, *::after { box-sizing: border-box; }
+html { width: 100%; max-width: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  width: 100%; max-width: 100%; min-width: 0;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+main, header, footer, section, article, nav, form { min-width: 0; }
+main { width: 100%; max-width: 80rem; margin-inline: auto; }
+main > *, main section, .notebook-card, .kk-question-card, .kk-daily-question-card {
+  min-width: 0; max-width: 100%;
+}
+img, video, canvas, iframe { max-width: 100%; }
+input, select, textarea, button { max-width: 100%; }
+p, h1, h2, h3, label, a, span { overflow-wrap: anywhere; }
+table { max-width: 100%; }
+.overflow-x-auto, .overflow-auto { -webkit-overflow-scrolling: touch; }
+.kk-question-card .opts-box,
+.kk-daily-question-card .opts-box {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  width: 100%; min-width: 0;
+}
+.kk-question-card .opts-box > *,
+.kk-daily-question-card .opts-box > * { min-width: 0; max-width: 100%; white-space: normal; }
+#kashkoolFloatingClock { max-width: min(255px, calc(100vw - 16px)) !important; }
+#kashkoolFloatingClock[hidden], #kashkoolShowClock[hidden] {
+  display: none !important; visibility: hidden !important; pointer-events: none !important;
+}
+#kashkoolClockHide { flex: 0 0 23px; min-width: 23px; min-height: 23px; touch-action: manipulation; }
+#kashkoolShowClock { max-width: calc(100vw - 16px); }
+
+/* نوافذ الاختبار والإدارة: لا تتجاوز الشاشة وتسمح بالتمرير الداخلي */
+[id^="modal-"], #relation-quiz-modal {
+  box-sizing: border-box;
+}
+[id^="modal-"] > div, #relation-quiz-modal > div {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: min(100%, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#modal-pdf-viewer > div { max-width: 100%; max-height: 100%; }
+#modal-daily-challenge, #relation-quiz-modal { overscroll-behavior: contain; }
+#dc-questions-list, #dc-quiz-area, #rel-quiz-area,
+#rel-intro-example, #modal-student-guide .overflow-x-auto {
+  min-width: 0; max-width: 100%;
+}
+#modal-student-guide table { display: block; width: 100%; overflow-x: auto; }
+
+/* أجهزة متوسطة: آيباد وتابلت وأجهزة أفقية */
+@media (min-width: 641px) and (max-width: 1024px) {
+  main { padding-left: clamp(14px, 2.5vw, 26px) !important; padding-right: clamp(14px, 2.5vw, 26px) !important; }
+  .kk-question-card, .kk-daily-question-card { padding: clamp(14px, 2vw, 20px) !important; }
+  header > div { gap: 10px !important; }
+  #kashkoolFloatingClock { max-width: 235px !important; }
+}
+
+/* الهواتف: عمود واحد للخيارات، أزرار لمس مريحة، ومسافات مضبوطة */
+@media (max-width: 640px) {
+  body { font-size: 14px; }
+  header { position: relative !important; }
+  header > div {
+    align-items: stretch !important;
+    padding-inline: 12px !important;
+    gap: 9px !important;
+  }
+  header > div > div:first-child { width: 100%; }
+  header h1 { font-size: clamp(15px, 4vw, 19px) !important; line-height: 1.65 !important; }
+  header p { font-size: 10px !important; line-height: 1.7 !important; }
+  header > div > div:nth-child(2) {
+    width: 100%; justify-content: center; flex-wrap: wrap;
+    padding: 8px !important; gap: 7px !important;
+  }
+  main { padding: 14px 10px 28px !important; }
+  main > section { border-radius: 16px !important; }
+  main > section, .notebook-card { padding: 13px !important; }
+  .kk-question-card, .kk-daily-question-card {
+    padding: 13px !important; border-radius: 14px !important;
+  }
+  .kk-question-card .opts-box,
+  .kk-daily-question-card .opts-box {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+  }
+  .kk-question-card .opts-box button,
+  .kk-daily-question-card .opts-box button {
+    width: 100%; min-height: 44px !important;
+    white-space: normal !important; text-align: right;
+  }
+  [id^="modal-"], #relation-quiz-modal { padding: 8px !important; align-items: flex-start !important; }
+  [id^="modal-"] > div, #relation-quiz-modal > div {
+    width: 100% !important; max-width: 100% !important;
+    max-height: calc(100dvh - 16px) !important;
+    margin-block: auto !important;
+    padding: 14px !important;
+  }
+  #modal-pdf-viewer { padding: 0 !important; }
+  #modal-pdf-viewer > div { padding: 0 !important; }
+  #kashkoolFloatingClock {
+    right: 8px; bottom: calc(8px + env(safe-area-inset-bottom));
+    left: auto; top: auto;
+    padding: 6px 8px !important; gap: 6px !important;
+    max-width: min(220px, calc(100vw - 16px)) !important;
+  }
+  #kashkoolFloatingClock .kk-clock-icon { width: 27px; height: 27px; flex-basis: 27px; }
+  #kashkoolFloatingClock .kk-clock-date { font-size: 8px; }
+  #kashkoolFloatingClock .kk-clock-owner { font-size: 8px; }
+  #kashkoolShowClock { right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 380px) {
+  .kk-question-card .kk-question-prompt,
+  .kk-daily-question-card .kk-daily-question-prompt { font-size: 12px !important; padding: 10px !important; }
+  .kk-question-card .opts-box button,
+  .kk-daily-question-card .opts-box button { font-size: 11px !important; padding: 9px !important; }
+  #kashkoolFloatingClock { max-width: min(205px, calc(100vw - 16px)) !important; }
+}
+/* الشاشات القصيرة بالوضع الأفقي */
+@media (orientation: landscape) and (max-height: 600px) {
+  [id^="modal-"], #relation-quiz-modal { align-items: flex-start !important; }
+  [id^="modal-"] > div, #relation-quiz-modal > div { max-height: calc(100dvh - 12px) !important; }
+  #kashkoolFloatingClock { bottom: 6px !important; right: 6px !important; }
+}
+</style>
 
 </body>
 </html>
