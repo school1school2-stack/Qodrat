@@ -7253,6 +7253,21 @@ ${jsonStr}
                 }
 
                 if (sectionKey === 'relation' && relId) {
+                    // إصلاح خاص بالعلاقات المكانية (r12): عند إنشاء نموذج إضافي
+                    // ثبّت نسخة مستقلة من أسئلة النموذج الأساسي في السحابة قبل إضافة النموذج الجديد.
+                    // هذا يمنع اعتماد عدّاد الأساسي على قائمة النماذج الإضافية أو انتقال بياناتها إليه.
+                    if (relId === 'r12') {
+                        nextData.baseModelReplacements = nextData.baseModelReplacements || {};
+                        const spatialBaseKey = 'rel_r12';
+                        const savedSpatialBase = nextData.baseModelReplacements[spatialBaseKey];
+                        if (!Array.isArray(savedSpatialBase) || savedSpatialBase.length === 0) {
+                            nextData.baseModelReplacements[spatialBaseKey] =
+                                (baseRelationsData.r12 && Array.isArray(baseRelationsData.r12.questions))
+                                    ? [...baseRelationsData.r12.questions]
+                                    : [];
+                        }
+                    }
+
                     if (!Array.isArray(nextData.relationModels[relId])) {
                         nextData.relationModels[relId] = [];
                         if (Array.isArray(nextData.relations[relId]) && nextData.relations[relId].length > 0) {
