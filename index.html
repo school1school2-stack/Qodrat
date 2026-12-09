@@ -8327,5 +8327,33 @@ table { max-width: 100%; }
 }
 </style>
 
+
+<style id="kk-owner-signature-portrait-layout-fix">
+/* في الوضع الطولي: اجعل توقيع صاحب الكشكول أسفل الخيارات ضمن تدفق البطاقة
+   بدلاً من وضعه فوق آخر اختيار */
+@media (orientation: portrait) and (max-width: 1024px) {
+    .kk-question-card,
+    .kk-daily-question-card {
+        padding-bottom: 16px !important;
+    }
+
+    .kk-question-card::after,
+    .kk-daily-question-card::after {
+        position: static !important;
+        display: block !important;
+        width: max-content !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        margin: 12px 0 0 auto !important;
+        padding: 3px 10px !important;
+        font-size: 9px !important;
+        line-height: 1.7 !important;
+        white-space: nowrap !important;
+        clear: both !important;
+        transform: none !important;
+    }
+}
+</style>
+
 </body>
 </html>
