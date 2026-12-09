@@ -1872,7 +1872,7 @@
             <div class="sticky top-0 bg-white/95 backdrop-blur-md pb-3 mb-4 border-b border-slate-200 flex justify-between items-center z-10">
                 <div class="flex items-center gap-2.5">
                     <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-800 font-black flex items-center justify-center text-sm border-2 border-blue-400">1</span>
-                    <h3 class="text-base sm:text-lg font-black text-slate-900">قسم التناظر اللفظي (35 علاقة + التناظر المتنوع)</h3>
+                    <h3 class="text-base sm:text-lg font-black text-slate-900">قسم التناظر اللفظي (36 علاقة + التناظر المتنوع)</h3>
                 </div>
                 <div class="flex items-center gap-2">
                     <a href="https://aztlaztl1512-bit.github.io/TALEMAT/" target="_blank" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-400 px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 guide-pulse shadow-sm">
@@ -6574,7 +6574,12 @@ ${jsonStr}
             const grid = document.getElementById('relations-cards-grid');
             if (!grid) return;
             grid.innerHTML = '';
-            Object.keys(realRelationsData).forEach(key => {
+            // عرض العلاقات المرقمة أولاً (1 إلى 36)، ثم قسم المتنوع في نهاية القائمة.
+            // نُبقي المعرّف r31 كما هو حتى لا تتأثر بياناته أو النماذج المحفوظة سحابياً.
+            const relationDisplayOrder = Object.keys(realRelationsData)
+                .filter(key => key !== 'r31')
+                .concat(Object.prototype.hasOwnProperty.call(realRelationsData, 'r31') ? ['r31'] : []);
+            relationDisplayOrder.forEach(key => {
                 const rel = realRelationsData[key];
                 const modelsList = relationModelsMap[key] || [{ modelNum: 1, questions: rel.questions || [] }];
                 const mCount = modelsList.length;
