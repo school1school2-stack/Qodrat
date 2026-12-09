@@ -2976,6 +2976,21 @@
                     });
                 }
 
+                // حماية قسم العلاقات المكانية (12): إذا أخفت بيانات السحابة أسئلة النموذج الأساسي
+                // أو وصل نموذج سحابي فارغ، أعد أسئلة القسم الأصلية بدلاً من عرض قسم فارغ.
+                if (rKey === 'r12' && !modelsList.some(m => Array.isArray(m.questions) && m.questions.length > 0)) {
+                    const restoredSpatialQuestions = (baseRelationsData.r12.questions || []).map(q =>
+                        shuffleQuestionOptions(applyOverridesToQuestionItem('rel_r12', q))
+                    );
+                    modelsList.length = 0;
+                    modelsList.push({
+                        modelNum: 1,
+                        cloudModelIndex: -1,
+                        title: baseModelNames['rel_r12'] || 'نموذج 1 (الأساسي)',
+                        questions: shuffleArray(restoredSpatialQuestions)
+                    });
+                }
+
                 relationModelsMap[rKey] = modelsList;
                 if (activeRelationModelIndex[rKey] === undefined || activeRelationModelIndex[rKey] >= modelsList.length) {
                     activeRelationModelIndex[rKey] = 0;
@@ -6465,8 +6480,28 @@ ${jsonStr}
             const modelsList = relationModelsMap[currentActiveRelId] || [{ modelNum: 1, title: 'نموذج 1 (الأساسي)', questions: rel.questions }];
             const groupKey = getStudentModelGroupKey('relation', currentActiveRelId);
             if (!isAdminLoggedIn()) activeRelationModelIndex[currentActiveRelId] = getStudentModelIndex(groupKey);
-            const activeIdx = activeRelationModelIndex[currentActiveRelId] || 0;
-            const currentModel = modelsList[activeIdx] || modelsList[0];
+            let activeIdx = activeRelationModelIndex[currentActiveRelId] || 0;
+            // إذا كان النموذج المحدد فارغاً، انتقل تلقائياً إلى أول نموذج يحتوي أسئلة.
+            if (!modelsList[activeIdx] || !Array.isArray(modelsList[activeIdx].questions) || modelsList[activeIdx].questions.length === 0) {
+                const firstNonEmptyIdx = modelsList.findIndex(m => Array.isArray(m.questions) && m.questions.length > 0);
+                if (firstNonEmptyIdx >= 0) {
+                    activeIdx = firstNonEmptyIdx;
+                    activeRelationModelIndex[currentActiveRelId] = firstNonEmptyIdx;
+                }
+            }
+            let currentModel = modelsList[activeIdx] || modelsList[0];
+            // احتياط أخير لقسم 12 إذا كانت كل النماذج المحفوظة فارغة.
+            if (currentActiveRelId === 'r12' && (!currentModel || !currentModel.questions || currentModel.questions.length === 0)) {
+                currentModel = {
+                    modelNum: 1,
+                    title: 'نموذج 1 (الأساسي)',
+                    questions: (baseRelationsData.r12.questions || []).map(q => shuffleQuestionOptions(q))
+                };
+                relationModelsMap.r12 = [currentModel];
+                activeRelationModelIndex.r12 = 0;
+                realRelationsData.r12.questions = currentModel.questions;
+                activeIdx = 0;
+            }
 
             renderModelsSelectorBar('models-tabs-relation', modelsList, activeIdx, 'switchRelationModel', currentActiveRelId);
 
