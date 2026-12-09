@@ -2934,7 +2934,10 @@
             // 1. بناء نماذج العلاقات (r1 .. r36)
             relationModelsMap = {};
             Object.keys(baseRelationsData).forEach(rKey => {
-                const baseQs = (baseRelationsData[rKey].questions || [])
+                const relBaseReplacement = cloudData && cloudData.baseModelReplacements && Array.isArray(cloudData.baseModelReplacements[`rel_${rKey}`])
+                    ? cloudData.baseModelReplacements[`rel_${rKey}`]
+                    : (baseRelationsData[rKey].questions || []);
+                const baseQs = relBaseReplacement
                     .filter(q => !hiddenBaseKeys.has(getStableQuestionKey(`rel_${rKey}`, q.q)))
                     .map(q => shuffleQuestionOptions(applyOverridesToQuestionItem(`rel_${rKey}`, q)));
 
@@ -3008,7 +3011,10 @@
             ];
 
             sectionConfigs.forEach(cfg => {
-                const baseQs = cfg.baseArr
+                const sectionBaseReplacement = cloudData && cloudData.baseModelReplacements && Array.isArray(cloudData.baseModelReplacements[`sec_${cfg.key}`])
+                    ? cloudData.baseModelReplacements[`sec_${cfg.key}`]
+                    : cfg.baseArr;
+                const baseQs = sectionBaseReplacement
                     .filter(item => {
                         const rawMain = item.text || item.word || '';
                         const hashBase = (cfg.prefix === 'odd' || cfg.prefix === 'rt') ? (rawMain + JSON.stringify(item.opts)) : rawMain;
@@ -5826,6 +5832,7 @@ ${jsonStr}
                             <select id="matrix-target-mode-${sectionKey}" onchange="toggleCustomModelNameInput('${sectionKey}')" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-2.5 py-2 text-xs font-black text-white outline-none">
                                 <option value="new_model">إنشاء نموذج جديد مستقل (نموذج ${nextModelNum})</option>
                                 <option value="append_current">إضافة الأسئلة داخل النموذج المحدد (${activeModelTitle})</option>
+                                <option value="replace_current">استبدال أسئلة النموذج المحدد بالكامل (${activeModelTitle})</option>
                             </select>
                         </div>
                         <div id="matrix-new-title-wrap-${sectionKey}">
@@ -5955,8 +5962,12 @@ ${jsonStr}
                 ? (activeRelationModelIndex[currentActiveRelId] || 0)
                 : (activeModelIndexMap[sectionKey] || 0);
 
+            if (targetMode === 'replace_current' && !window.confirm(`تنبيه: سيتم حذف أسئلة النموذج المحدد الحالية واستبدالها بالكامل بالأسئلة الجديدة (${validItems.length} سؤالاً). هل تريد المتابعة؟`)) return;
+
             msgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-blue-950/90 text-blue-200 border border-blue-500 block";
-            msgBox.innerText = "جاري الفحص لمنع التكرار وحفظ الأسئلة في السحابة...";
+            msgBox.innerText = targetMode === 'replace_current'
+                ? "جاري استبدال أسئلة النموذج المحدد بالكامل وحفظها في السحابة..."
+                : "جاري الفحص لمنع التكرار وحفظ الأسئلة في السحابة...";
 
             const res = await window.cloudStorage.appendMatrixToCloud(
                 sectionKey,
@@ -5998,9 +6009,11 @@ ${jsonStr}
                 const finalMsgBox = document.getElementById(`matrix-msg-${sectionKey}`);
                 if (finalMsgBox) {
                     finalMsgBox.className = "text-xs font-bold p-2.5 rounded-xl bg-emerald-950/90 text-emerald-200 border border-emerald-500 block";
-                    finalMsgBox.innerText = res.addedCount > 0
-                        ? `تم الحفظ بنجاح في «${res.modelTitle || 'النموذج'}»! ✅ أُضيف (${res.addedCount}) سؤالاً جديداً، وتم تجاهل (${res.duplicateCount}) مكرراً.${ghStatusNote}`
-                        : `تنبيه: جميع الأسئلة الملصقة (${res.duplicateCount}) موجودة مسبقاً في هذا القسم، لذا لم يتم تكرارها.`;
+                    finalMsgBox.innerText = res.replaced
+                        ? `تم استبدال أسئلة «${res.modelTitle || 'النموذج'}» بالكامل بنجاح! ✅ أصبح يحتوي على (${res.addedCount}) سؤالاً، وتم نشر التحديث للطلاب.${ghStatusNote}`
+                        : (res.addedCount > 0
+                            ? `تم الحفظ بنجاح في «${res.modelTitle || 'النموذج'}»! ✅ أُضيف (${res.addedCount}) سؤالاً جديداً، وتم تجاهل (${res.duplicateCount}) مكرراً.${ghStatusNote}`
+                            : `تنبيه: جميع الأسئلة الملصقة (${res.duplicateCount}) موجودة مسبقاً في هذا القسم، لذا لم يتم تكرارها.`);
                 }
             } else {
                 playSound('wrong');
@@ -7038,6 +7051,7 @@ ${jsonStr}
                 relationType: Array.isArray(existing.relationType) ? existing.relationType : [],
                 sectionModels: (existing.sectionModels && typeof existing.sectionModels === 'object') ? existing.sectionModels : {},
                 baseModelNames: (existing.baseModelNames && typeof existing.baseModelNames === 'object') ? existing.baseModelNames : {},
+                baseModelReplacements: (existing.baseModelReplacements && typeof existing.baseModelReplacements === 'object') ? existing.baseModelReplacements : {},
                 hiddenBaseKeys: Array.isArray(existing.hiddenBaseKeys) ? existing.hiddenBaseKeys : [],
                 overrides: (existing.overrides && typeof existing.overrides === 'object') ? existing.overrides : {},
                 reports: Array.isArray(existing.reports) ? existing.reports : [],
@@ -7202,6 +7216,41 @@ ${jsonStr}
                 let duplicateCount = 0;
                 let targetModelIdx = 0;
                 let modelTitle = '';
+
+                if (targetMode === 'replace_current') {
+                    if (!Array.isArray(newItems) || newItems.length === 0) {
+                        return { ok: false, error: 'لا يمكن استبدال النموذج بمصفوفة فارغة.' };
+                    }
+                    nextData.baseModelReplacements = nextData.baseModelReplacements || {};
+
+                    if (sectionKey === 'relation' && relId) {
+                        const modelList = Array.isArray(nextData.relationModels[relId]) ? nextData.relationModels[relId] : [];
+                        if (activeModelIdx === 0) {
+                            nextData.baseModelReplacements[`rel_${relId}`] = newItems;
+                            modelTitle = nextData.baseModelNames?.[`rel_${relId}`] || 'نموذج 1 (الأساسي)';
+                        } else {
+                            const target = modelList[activeModelIdx - 1];
+                            if (!target) return { ok: false, error: 'النموذج المحدد لم يعد موجوداً. حدّث الصفحة وحاول مجدداً.' };
+                            target.questions = newItems;
+                            modelTitle = target.title || `نموذج ${activeModelIdx + 1}`;
+                        }
+                    } else {
+                        const modelList = Array.isArray(nextData.sectionModels[sectionKey]) ? nextData.sectionModels[sectionKey] : [];
+                        if (activeModelIdx === 0) {
+                            nextData.baseModelReplacements[`sec_${sectionKey}`] = newItems;
+                            modelTitle = nextData.baseModelNames?.[`sec_${sectionKey}`] || 'نموذج 1 (الأساسي)';
+                        } else {
+                            const target = modelList[activeModelIdx - 1];
+                            if (!target) return { ok: false, error: 'النموذج المحدد لم يعد موجوداً. حدّث الصفحة وحاول مجدداً.' };
+                            target.questions = newItems;
+                            modelTitle = target.title || `نموذج ${activeModelIdx + 1}`;
+                        }
+                    }
+                    addedCount = newItems.length;
+                    targetModelIdx = activeModelIdx;
+                    await commitBankDocToCloud(nextData);
+                    return { ok: true, addedCount, duplicateCount: 0, targetModelIdx, modelTitle, replaced: true };
+                }
 
                 if (sectionKey === 'relation' && relId) {
                     if (!Array.isArray(nextData.relationModels[relId])) {
