@@ -768,6 +768,54 @@
 }
 </style>
 
+
+<style id="kk-owner-signature-everywhere">
+/* توقيع صاحب الكشكول: صغير وهادئ ومتكرر داخل بطاقات الأسئلة */
+.kk-question-card,
+.kk-daily-question-card {
+    position: relative !important;
+    padding-bottom: 31px !important;
+}
+.kk-question-card::after,
+.kk-daily-question-card::after {
+    content: "أ/عبدالعزيز الفيفي";
+    position: absolute;
+    left: 12px;
+    bottom: 7px;
+    z-index: 2;
+    display: inline-block;
+    color: #8a9bad;
+    background: rgba(248,250,252,.88);
+    border: 1px solid rgba(203,216,230,.72);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font: 800 8px/1.5 'Cairo', sans-serif;
+    letter-spacing: 0;
+    pointer-events: none;
+    white-space: nowrap;
+}
+.kk-daily-question-card::after {
+    color: #9b8b70;
+    background: rgba(255,252,245,.92);
+    border-color: rgba(232,220,197,.8);
+}
+#kk-owner-header-signature {
+    display: inline-block;
+    margin-inline-start: 7px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1px solid #dbe5ef;
+    background: #f8fafc;
+    color: #71849a;
+    font: 800 9px/1.7 'Cairo', sans-serif;
+    white-space: nowrap;
+}
+@media(max-width:640px) {
+    .kk-question-card::after,
+    .kk-daily-question-card::after { font-size: 7px; bottom: 6px; left: 9px; }
+}
+</style>
+
 </head>
 <body class="pb-16 text-slate-800 antialiased">
 
@@ -886,7 +934,7 @@
                     <h1 class="text-lg sm:text-xl font-black text-slate-900 leading-tight">
                         كشكول المذاكرة التفاعلي • القدرات اللفظية <span class="text-xs font-extrabold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full border border-amber-400">معيار 2026 📝</span>
                     </h1>
-                    <p class="text-xs text-slate-500 font-bold">35 علاقة متخصصة + قسم متنوع + نماذج قابلة للتسمية والتعديل والحذف + تحدي اليوم ☁️</p>
+                    <p class="text-xs text-slate-500 font-bold">35 علاقة متخصصة + قسم متنوع + نماذج قابلة للتسمية والتعديل والحذف + تحدي اليوم ☁️ <span id="kk-owner-header-signature">أ/عبدالعزيز الفيفي</span></p>
                 </div>
             </div>
 
