@@ -769,7 +769,52 @@
 </style>
 
 
-
+<style id="kk-owner-signature-everywhere">
+/* توقيع صاحب الكشكول: صغير وهادئ ومتكرر داخل بطاقات الأسئلة */
+.kk-question-card,
+.kk-daily-question-card {
+    position: relative !important;
+    padding-bottom: 31px !important;
+}
+.kk-question-card::after,
+.kk-daily-question-card::after {
+    content: "أ/عبدالعزيز الفيفي";
+    position: absolute;
+    left: 12px;
+    bottom: 7px;
+    z-index: 2;
+    display: inline-block;
+    color: #8a9bad;
+    background: rgba(248,250,252,.88);
+    border: 1px solid rgba(203,216,230,.72);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font: 800 8px/1.5 'Cairo', sans-serif;
+    letter-spacing: 0;
+    pointer-events: none;
+    white-space: nowrap;
+}
+.kk-daily-question-card::after {
+    color: #9b8b70;
+    background: rgba(255,252,245,.92);
+    border-color: rgba(232,220,197,.8);
+}
+#kk-owner-header-signature {
+    display: inline-block;
+    margin-inline-start: 7px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1px solid #dbe5ef;
+    background: #f8fafc;
+    color: #71849a;
+    font: 800 9px/1.7 'Cairo', sans-serif;
+    white-space: nowrap;
+}
+@media(max-width:640px) {
+    .kk-question-card::after,
+    .kk-daily-question-card::after { font-size: 7px; bottom: 6px; left: 9px; }
+}
+</style>
 
 </head>
 <body class="pb-16 text-slate-800 antialiased">
@@ -7973,69 +8018,6 @@ ${jsonStr}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
-})();
-</script>
-
-
-<style id="kk-owner-signature-fixed">
-.kk-owner-card-signature {
-    position: absolute !important;
-    left: 10px !important;
-    bottom: 6px !important;
-    z-index: 20 !important;
-    display: inline-block !important;
-    padding: 2px 8px !important;
-    border: 1px solid rgba(203,216,230,.8) !important;
-    border-radius: 999px !important;
-    background: rgba(248,250,252,.96) !important;
-    color: #71849a !important;
-    font: 800 8px/1.5 'Cairo', sans-serif !important;
-    white-space: nowrap !important;
-    pointer-events: none !important;
-}
-.kk-daily-question-card .kk-owner-card-signature {
-    color: #9b8b70 !important;
-    background: rgba(255,252,245,.97) !important;
-    border-color: rgba(232,220,197,.9) !important;
-}
-.kk-question-card,
-.kk-daily-question-card { position: relative !important; }
-@media(max-width:640px) {
-    .kk-owner-card-signature { font-size: 7px !important; }
-}
-</style>
-<script id="kk-owner-signature-injector">
-(function () {
-    const signatureText = 'أ/عبدالعزيز الفيفي';
-    function addSignatures(root) {
-        if (!root || !root.querySelectorAll) return;
-        const cards = [];
-        if (root.matches && root.matches('.kk-question-card, .kk-daily-question-card')) cards.push(root);
-        root.querySelectorAll('.kk-question-card, .kk-daily-question-card').forEach(card => cards.push(card));
-        cards.forEach(card => {
-            if (card.querySelector(':scope > .kk-owner-card-signature')) return;
-            const tag = document.createElement('span');
-            tag.className = 'kk-owner-card-signature';
-            tag.textContent = signatureText;
-            tag.setAttribute('aria-label', signatureText);
-            card.appendChild(tag);
-            card.style.position = 'relative';
-        });
-    }
-    function start() {
-        addSignatures(document);
-        const observer = new MutationObserver(records => {
-            records.forEach(record => record.addedNodes.forEach(node => {
-                if (node.nodeType === 1) addSignatures(node);
-            }));
-        });
-        observer.observe(document.body, { childList: true, subtree: true });
-    }
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', start, { once: true });
-    } else {
-        start();
-    }
 })();
 </script>
 
