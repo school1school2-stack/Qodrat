@@ -2237,17 +2237,172 @@
                 badgeBg: "bg-rose-100 text-rose-800 border-rose-400", tagBg: "text-rose-800 bg-rose-50 border-rose-200", linkColor: "text-rose-600",
                 name: "12. العلاقات المكانية", desc: "مكان تواجد الشيء أو الحدث (مثل: نقود : بنك).", ex: "مثال: [طواف : كعبة] ➔ [سعي : صفا ومروة].",
                 questions: [
-                    { q: "طواف : كعبة", opts: ["أ) سعي : صفا ومروة", "ب) صلاة : وضوء", "ج) سفر : حقيبة", "د) قراءة : كتاب"], ans: 0, exp: "العلاقة مكانية؛ فالطرف الثاني هو المكان الذي يوجد فيه الطرف الأول أو يُؤدّى فيه." },
-                    { q: "عرين : أسد", opts: ["أ) وكر : نسر", "ب) أسد : غابة", "ج) عرين : افتراس", "د) أسد : زئير"], ans: 0, exp: "العلاقة مكانية؛ فالطرف الثاني هو المكان الذي يوجد فيه الطرف الأول أو يُؤدّى فيه." },
-                    { q: "بضاعة : دكان", opts: ["أ) كتاب : مكتبة", "ب) بضاعة : تاجر", "ج) بيع : شراء", "د) دكان : شارع"], ans: 0, exp: "العلاقة مكانية؛ فالطرف الثاني هو المكان الذي يوجد فيه الطرف الأول أو يُؤدّى فيه." },
-                    { q: "صلاة : محراب", opts: ["أ) خطبة : منبر", "ب) صلاة : مسجد", "ج) إمام : مصلون", "د) محراب : مسجد"], ans: 0, exp: "العلاقة مكانية؛ فالطرف الثاني هو المكان الذي يوجد فيه الطرف الأول أو يُؤدّى فيه." },
-                    { q: "حرم : مكة", opts: ["أ) المسجد الأقصى : القدس", "ب) مكة : الكعبة", "ج) نبي : رسالة", "د) جبل : ارتفاع"], ans: 0, exp: "العلاقة مكانية؛ فالطرف الثاني هو المكان الذي يوجد فيه الطرف الأول أو يُؤدّى فيه." },
-                    { q: "طائرات : مطار", opts: ["أ) سفن : ميناء", "ب) طائرات : طيارون", "ج) مطار : مدرج", "د) قطار : وقود"], ans: 0, exp: "العلاقة مكانية؛ فالطرف الثاني هو المكان الذي يوجد فيه الطرف الأول أو يُؤدّى فيه." },
-                    { q: "مريض : مستشفى", opts: ["أ) طالب : مدرسة", "ب) مريض : علاج", "ج) طبيب : سماعة", "د) مستشفى : دواء"], ans: 0, exp: "العلاقة مكانية؛ فالطرف الثاني هو المكان الذي يوجد فيه الطرف الأول أو يُؤدّى فيه." },
-                    { q: "مباريات : ملعب", opts: ["أ) عروض : مسرح", "ب) لاعب : كرة", "ج) ملعب : مدرجات", "د) حكم : صافرة"], ans: 0, exp: "العلاقة مكانية؛ فالطرف الثاني هو المكان الذي يوجد فيه الطرف الأول أو يُؤدّى فيه." },
-                    { q: "لوحة : متحف", opts: ["أ) كتاب : مكتبة", "ب) لوحة : رسام", "ج) متحف : زائر", "د) إطار : صورة"], ans: 0, exp: "العلاقة مكانية؛ فالطرف الثاني هو المكان الذي يوجد فيه الطرف الأول أو يُؤدّى فيه." },
-                    { q: "تجربة : مختبر", opts: ["أ) جراحة : غرفة عمليات", "ب) تجربة : نتيجة", "ج) مختبر : أجهزة", "د) طبيب : مريض"], ans: 0, exp: "العلاقة مكانية؛ فالطرف الثاني هو المكان الذي يوجد فيه الطرف الأول أو يُؤدّى فيه." }
-                ]
+                    {
+                                        "q": "خيل : إسطبل",
+                                        "opts": [
+                                                            "أ) طير : عش",
+                                                            "ب) غابة : شجر",
+                                                            "ج) صياد : شبكة",
+                                                            "د) بحر : سفينة"
+                                        ],
+                                        "ans": 0,
+                                        "exp": "علاقة مكانية (الكائن ومأواه): الإسطبل مكان إيواء الخيل، والعش مكان إيواء الطير."
+                    },
+                    {
+                                        "q": "نحل : خلية",
+                                        "opts": [
+                                                            "أ) زهرة : رحيق",
+                                                            "ب) نمل : قرية",
+                                                            "ج) عسل : شمع",
+                                                            "د) غابة : أسد"
+                                        ],
+                                        "ans": 1,
+                                        "exp": "علاقة مكانية (الكائن ومأواه الجماعي): الخلية مسكن النحل، والقرية (الجحر) مسكن النمل."
+                    },
+                    {
+                                        "q": "قاضٍ : محكمة",
+                                        "opts": [
+                                                            "أ) متهم : براءة",
+                                                            "ب) دستور : قانون",
+                                                            "ج) عالم : مرصد",
+                                                            "د) كتاب : مؤلف"
+                                        ],
+                                        "ans": 2,
+                                        "exp": "علاقة مكانية (صاحب المهنة ومقر عمله): المحكمة مقر عمل القاضي، والمرصد مقر عمل العالم الفلكي."
+                    },
+                    {
+                                        "q": "أموال : خزينة",
+                                        "opts": [
+                                                            "أ) ربح : تجارة",
+                                                            "ب) ثروة : فقر",
+                                                            "ج) أمتعة : حقيبة",
+                                                            "د) محاسب : مصرف"
+                                        ],
+                                        "ans": 2,
+                                        "exp": "علاقة مكانية للحفظ: الخزينة مكان حفظ الأموال، والحقيبة مكان حفظ الأمتعة."
+                    },
+                    {
+                                        "q": "غمد : سيف",
+                                        "opts": [
+                                                            "أ) رمح : درع",
+                                                            "ب) قراب : خنجر",
+                                                            "ج) فارس : جواد",
+                                                            "د) معركة : نصر"
+                                        ],
+                                        "ans": 1,
+                                        "exp": "علاقة مكانية معكوسة (المكان وما يوضع بداخله): الغمد مكان حفظ السيف، والقراب مكان حفظ الخنجر."
+                    },
+                    {
+                                        "q": "نجوم : مجرة",
+                                        "opts": [
+                                                            "أ) شمس : ضياء",
+                                                            "ب) ليل : ظلام",
+                                                            "ج) قمر : خسوف",
+                                                            "د) لآلئ : محارة"
+                                        ],
+                                        "ans": 3,
+                                        "exp": "علاقة مكانية (الشيء وموطن تجمعه - جمع : مفرد): المجرة مكان وجود النجوم، والمحارة مكان وجود اللآلئ."
+                    },
+                    {
+                                        "q": "جندي : ثكنة",
+                                        "opts": [
+                                                            "أ) سلاح : ذخيرة",
+                                                            "ب) معركة : هزيمة",
+                                                            "ج) راهب : صومعة",
+                                                            "د) قائد : كتيبة"
+                                        ],
+                                        "ans": 2,
+                                        "exp": "علاقة مكانية (الشخص ومقر إقامته): الثكنة مقر إقامة الجندي، والصومعة مقر إقامة الراهب."
+                    },
+                    {
+                                        "q": "بذور : تربة",
+                                        "opts": [
+                                                            "أ) حصاد : سنابل",
+                                                            "ب) غيوم : مطر",
+                                                            "ج) جنين : رحم",
+                                                            "د) فلاح : محراث"
+                                        ],
+                                        "ans": 2,
+                                        "exp": "علاقة مكانية للنمو والتكون: التربة مكان نمو البذور، والرحم مكان نمو الجنين."
+                    },
+                    {
+                                        "q": "مشاة : رصيف",
+                                        "opts": [
+                                                            "أ) سيارات : طريق",
+                                                            "ب) جسر : نهر",
+                                                            "ج) إشارة : تقاطع",
+                                                            "د) سائق : رخصة"
+                                        ],
+                                        "ans": 0,
+                                        "exp": "علاقة مكانية مخصصة للحركة (جمع : مفرد): الرصيف مسار مخصص للمشاة، والطريق مسار مخصص للسيارات."
+                    },
+                    {
+                                        "q": "محراب : مسجد",
+                                        "opts": [
+                                                            "أ) أذان : منارة",
+                                                            "ب) منصة : ملعب",
+                                                            "ج) إمام : مصلون",
+                                                            "د) وضوء : طهارة"
+                                        ],
+                                        "ans": 1,
+                                        "exp": "علاقة مكانية (معلم بارز وموقعه العام): المحراب يقع في مقدمة المسجد، والمنصة تقع في واجهة الملعب."
+                    },
+                    {
+                                        "q": "آثار : متحف",
+                                        "opts": [
+                                                            "أ) مخطوطات : أرشيف",
+                                                            "ب) سائح : تذكرة",
+                                                            "ج) تاريخ : حضارة",
+                                                            "د) نقوش : حجر"
+                                        ],
+                                        "ans": 0,
+                                        "exp": "علاقة مكانية للحفظ والتوثيق (جمع : مفرد): المتحف مكان حفظ الآثار، والأرشيف مكان حفظ المخطوطات."
+                    },
+                    {
+                                        "q": "ماء : قربة",
+                                        "opts": [
+                                                            "أ) بئر : دلو",
+                                                            "ب) سحاب : برق",
+                                                            "ج) تمر : جراب",
+                                                            "د) نبع : عطش"
+                                        ],
+                                        "ans": 2,
+                                        "exp": "علاقة مكانية للحفظ والتخزين: القربة وعاء لحفظ الماء، والجراب وعاء لحفظ التمر."
+                    },
+                    {
+                                        "q": "فصل : مدرسة",
+                                        "opts": [
+                                                            "أ) جناح : مستشفى",
+                                                            "ب) معلم : سبورة",
+                                                            "ج) حقيبة : قلم",
+                                                            "د) اختبار : نجاح"
+                                        ],
+                                        "ans": 0,
+                                        "exp": "علاقة مكانية (جزء مكاني داخل مؤسسة): الفصل يقع داخل المدرسة، والجناح يقع داخل المستشفى."
+                    },
+                    {
+                                        "q": "تمثيل : مسرح",
+                                        "opts": [
+                                                            "أ) مخرج : نص",
+                                                            "ب) تزلج : جليد",
+                                                            "ج) جمهور : تصفيق",
+                                                            "د) قناع : وجه"
+                                        ],
+                                        "ans": 1,
+                                        "exp": "علاقة مكانية (النشاط ومكان ممارسته): المسرح مكان ممارسة التمثيل، والجليد مكان ممارسة التزلج."
+                    },
+                    {
+                                        "q": "طائر : سماء",
+                                        "opts": [
+                                                            "أ) ريش : جناح",
+                                                            "ب) حوت : محيط",
+                                                            "ج) صقر : مخلب",
+                                                            "د) عش : بيض"
+                                        ],
+                                        "ans": 1,
+                                        "exp": "علاقة مكانية (الكائن وبيئة حركته): السماء فضاء حركة الطائر، والمحيط فضاء حركة الحوت."
+                    }
+]
             },
             r13: {
                 idNum: 13, icon: "fa-solid fa-clock", themeClass: "notebook-card", titleColor: "text-blue-900",
@@ -2934,9 +3089,11 @@
             // 1. بناء نماذج العلاقات (r1 .. r36)
             relationModelsMap = {};
             Object.keys(baseRelationsData).forEach(rKey => {
-                const relBaseReplacement = cloudData && cloudData.baseModelReplacements && Array.isArray(cloudData.baseModelReplacements[`rel_${rKey}`]) && cloudData.baseModelReplacements[`rel_${rKey}`].length > 0
-                    ? cloudData.baseModelReplacements[`rel_${rKey}`]
-                    : (baseRelationsData[rKey].questions || []);
+                const hasSavedBaseReplacement = cloudData && cloudData.baseModelReplacements && Array.isArray(cloudData.baseModelReplacements[`rel_${rKey}`]) && cloudData.baseModelReplacements[`rel_${rKey}`].length > 0;
+                // العلاقات المكانية: اعتمد المصفوفة الجديدة كأساس افتراضي حتى تُرحّل للسحابة مرة واحدة.
+                const relBaseReplacement = rKey === 'r12' && Number(cloudData && cloudData.spatialBaseVersion) !== 2
+                    ? (baseRelationsData.r12.questions || [])
+                    : (hasSavedBaseReplacement ? cloudData.baseModelReplacements[`rel_${rKey}`] : (baseRelationsData[rKey].questions || []));
                 const baseQs = relBaseReplacement
                     .filter(q => !hiddenBaseKeys.has(getStableQuestionKey(`rel_${rKey}`, q.q)))
                     .map(q => shuffleQuestionOptions(applyOverridesToQuestionItem(`rel_${rKey}`, q)));
@@ -7052,6 +7209,7 @@ ${jsonStr}
                 sectionModels: (existing.sectionModels && typeof existing.sectionModels === 'object') ? existing.sectionModels : {},
                 baseModelNames: (existing.baseModelNames && typeof existing.baseModelNames === 'object') ? existing.baseModelNames : {},
                 baseModelReplacements: (existing.baseModelReplacements && typeof existing.baseModelReplacements === 'object') ? existing.baseModelReplacements : {},
+                spatialBaseVersion: Number(existing.spatialBaseVersion) || 0,
                 hiddenBaseKeys: Array.isArray(existing.hiddenBaseKeys) ? existing.hiddenBaseKeys : [],
                 overrides: (existing.overrides && typeof existing.overrides === 'object') ? existing.overrides : {},
                 reports: Array.isArray(existing.reports) ? existing.reports : [],
@@ -7227,6 +7385,7 @@ ${jsonStr}
                         const modelList = Array.isArray(nextData.relationModels[relId]) ? nextData.relationModels[relId] : [];
                         if (activeModelIdx === 0) {
                             nextData.baseModelReplacements[`rel_${relId}`] = newItems;
+                            if (relId === 'r12') nextData.spatialBaseVersion = 2;
                             modelTitle = nextData.baseModelNames?.[`rel_${relId}`] || 'نموذج 1 (الأساسي)';
                         } else {
                             const target = modelList[activeModelIdx - 1];
@@ -7259,12 +7418,9 @@ ${jsonStr}
                     if (relId === 'r12') {
                         nextData.baseModelReplacements = nextData.baseModelReplacements || {};
                         const spatialBaseKey = 'rel_r12';
-                        const savedSpatialBase = nextData.baseModelReplacements[spatialBaseKey];
-                        if (!Array.isArray(savedSpatialBase) || savedSpatialBase.length === 0) {
-                            nextData.baseModelReplacements[spatialBaseKey] =
-                                (baseRelationsData.r12 && Array.isArray(baseRelationsData.r12.questions))
-                                    ? [...baseRelationsData.r12.questions]
-                                    : [];
+                        if (Number(nextData.spatialBaseVersion) !== 2) {
+                            nextData.baseModelReplacements[spatialBaseKey] = [...(baseRelationsData.r12.questions || [])];
+                            nextData.spatialBaseVersion = 2;
                         }
                     }
 
