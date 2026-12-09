@@ -1315,7 +1315,7 @@
                             <i class="fa-solid fa-calendar-week text-blue-600"></i>
                             <span>جدول مصفوفات تحدي اليوم الموزعة على الأيام والتواريخ</span>
                         </h4>
-                        <p class="text-[11px] text-slate-500 font-bold">تُفتح مصفوفة كل يوم تلقائياً في تاريخها المحدد، وتُحجب مصفوفات الأيام اللاحقة عن الطالب حتى يحين موعدها.</p>
+                        <p class="text-[11px] text-slate-500 font-bold">كل يوم ينتظرك تحدٍّ جديد من 25 سؤالاً. أجب عن الأسئلة، واكتشف نتيجتك، وتابع تطوّر مستواك يوماً بعد يوم.</p>
                     </div>
                     <span id="dc-today-date-pill" class="bg-blue-100 text-blue-900 border border-blue-300 px-3 py-1 rounded-xl text-[11px] font-black"></span>
                 </div>
@@ -3666,7 +3666,15 @@
             if (todayPill) todayPill.innerText = `اليوم: ${todayInfo.fullLabel}`;
             if (!listBox) return;
 
-            const entries = resolution.allEntries || [];
+            const allEntries = resolution.allEntries || [];
+            // في عرض الطالب (ومن ضمنه معاينة المسؤول) تظهر بطاقة واحدة فقط لكل تاريخ.
+            const isStudentScheduleView = !isAdminLoggedIn() ||
+                document.body.classList.contains('student-preview-mode');
+            const entries = isStudentScheduleView
+                ? allEntries.filter((entry, idx, arr) =>
+                    arr.findIndex(item => item.dateKey === entry.dateKey) === idx
+                )
+                : allEntries;
             const state = getStudentDailyState();
             const solvedKeys = new Set(state.completedDateKeys || []);
 
