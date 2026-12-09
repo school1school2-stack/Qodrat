@@ -2934,7 +2934,7 @@
             // 1. بناء نماذج العلاقات (r1 .. r36)
             relationModelsMap = {};
             Object.keys(baseRelationsData).forEach(rKey => {
-                const relBaseReplacement = cloudData && cloudData.baseModelReplacements && Array.isArray(cloudData.baseModelReplacements[`rel_${rKey}`])
+                const relBaseReplacement = cloudData && cloudData.baseModelReplacements && Array.isArray(cloudData.baseModelReplacements[`rel_${rKey}`]) && cloudData.baseModelReplacements[`rel_${rKey}`].length > 0
                     ? cloudData.baseModelReplacements[`rel_${rKey}`]
                     : (baseRelationsData[rKey].questions || []);
                 const baseQs = relBaseReplacement
@@ -3011,7 +3011,7 @@
             ];
 
             sectionConfigs.forEach(cfg => {
-                const sectionBaseReplacement = cloudData && cloudData.baseModelReplacements && Array.isArray(cloudData.baseModelReplacements[`sec_${cfg.key}`])
+                const sectionBaseReplacement = cloudData && cloudData.baseModelReplacements && Array.isArray(cloudData.baseModelReplacements[`sec_${cfg.key}`]) && cloudData.baseModelReplacements[`sec_${cfg.key}`].length > 0
                     ? cloudData.baseModelReplacements[`sec_${cfg.key}`]
                     : cfg.baseArr;
                 const baseQs = sectionBaseReplacement
