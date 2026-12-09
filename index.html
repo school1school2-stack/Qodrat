@@ -8278,5 +8278,54 @@ table { max-width: 100%; }
 }
 </style>
 
+
+<style id="kk-student-name-portrait-fix">
+/* إصلاح ظهور اسم الطالب داخل بطاقات البلاغات في الوضع الطولي للجوال والتابلت */
+@media (orientation: portrait) and (max-width: 1024px) {
+    .report-student-identity {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        gap: 10px !important;
+        padding: 12px 14px !important;
+        min-width: 0 !important;
+    }
+
+    .report-student-identity > div {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        text-align: right !important;
+        line-height: 1.8 !important;
+    }
+
+    .report-student-name {
+        display: block !important;
+        position: static !important;
+        transform: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 2px 0 !important;
+        line-height: 1.9 !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+        word-break: normal !important;
+        vertical-align: middle !important;
+    }
+
+    .report-email {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        line-height: 1.8 !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+    }
+}
+</style>
+
 </body>
 </html>
