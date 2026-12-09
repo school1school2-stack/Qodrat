@@ -4391,11 +4391,17 @@
                 const qKey = getStableQuestionKey('dc', item.qText);
                 const card = document.createElement('div');
                 card.className = 'kk-daily-question-card p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3';
+                const dailyTypeMatch = String(item.qText || '').match(/^\s*(\[[^\]]+\])\s*(.*)$/s);
+                const dailyTypeBadge = dailyTypeMatch
+                    ? `<div class="kk-daily-type-row"><span class="kk-daily-type-badge">${dailyTypeMatch[1].slice(1, -1)}</span></div>`
+                    : '';
+                const dailyQuestionText = dailyTypeMatch ? dailyTypeMatch[2] : item.qText;
                 card.innerHTML = `
                     <div class="kk-daily-kicker">
                         <span class="kk-daily-number"><i class="fa-solid fa-trophy"></i> تحدي اليوم</span>
                         <span class="kk-daily-encourage">كل سؤال يقربك من هدفك 🌟</span>
                     </div>
+                    ${dailyTypeBadge}
                     <div class="flex flex-wrap justify-end items-center gap-2">
                         <div class="flex items-center gap-2">
                             <span class="text-[11px] font-bold text-slate-400">سؤال ${idx + 1} من ${questions.length}</span>
@@ -4404,7 +4410,7 @@
                             </button>
                         </div>
                     </div>
-                    <p class="kk-daily-question-prompt font-extrabold text-xs sm:text-sm whitespace-pre-line">${idx + 1}. ${formatQuestionWithTypeBadge(item.qText)}</p>
+                    <p class="kk-daily-question-prompt font-extrabold text-xs sm:text-sm whitespace-pre-line">${idx + 1}. ${dailyQuestionText}</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 opts-box"></div>
                     <div class="hidden exp-box p-3 rounded-xl text-xs font-bold leading-relaxed"></div>
                 `;
@@ -8351,6 +8357,42 @@ table { max-width: 100%; }
         white-space: nowrap !important;
         clear: both !important;
         transform: none !important;
+    }
+}
+</style>
+
+
+<style id="kk-daily-question-category-badge">
+/* تصنيف السؤال يظهر كوسم صغير أسفل شارة تحدي اليوم وخارج مساحة السؤال */
+.kk-daily-type-row {
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    width: 100% !important;
+    margin: -3px 0 0 !important;
+    padding: 0 2px !important;
+}
+.kk-daily-type-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: fit-content !important;
+    max-width: 100% !important;
+    padding: 4px 10px !important;
+    border: 1px solid #e8d8f1 !important;
+    border-radius: 999px !important;
+    background: #faf5ff !important;
+    color: #81509b !important;
+    font-family: 'Cairo', system-ui, sans-serif !important;
+    font-size: 10px !important;
+    font-weight: 900 !important;
+    line-height: 1.5 !important;
+    white-space: normal !important;
+}
+@media (max-width: 640px) {
+    .kk-daily-type-badge {
+        padding: 3px 9px !important;
+        font-size: 9px !important;
     }
 }
 </style>
