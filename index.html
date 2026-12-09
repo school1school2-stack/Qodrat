@@ -8225,5 +8225,58 @@ table { max-width: 100%; }
 }
 </style>
 
+
+<style id="kk-readable-question-typography">
+/* تكبير وتحسين قراءة السؤال والاختيارات على الجوال والتابلت والحاسوب */
+.kk-question-card .kk-question-prompt,
+.kk-question-card > .flex.flex-wrap.justify-between.items-start > p,
+.kk-daily-question-card .kk-daily-question-prompt,
+.kk-daily-question-card > p {
+    font-family: 'Cairo', system-ui, sans-serif !important;
+    font-size: clamp(18px, calc(15px + 0.55vw), 22px) !important;
+    font-weight: 900 !important;
+    line-height: 2 !important;
+    letter-spacing: 0 !important;
+    padding: clamp(13px, 1.5vw, 18px) clamp(14px, 1.8vw, 20px) !important;
+    overflow-wrap: anywhere !important;
+}
+
+.kk-question-card .opts-box button,
+.kk-daily-question-card .opts-box button {
+    font-family: 'Cairo', system-ui, sans-serif !important;
+    font-size: clamp(16px, calc(14px + 0.35vw), 19px) !important;
+    font-weight: 800 !important;
+    line-height: 1.9 !important;
+    min-height: 56px !important;
+    padding: 13px 16px !important;
+    text-align: right !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+}
+
+.kk-question-card .opts-box button > span:first-child,
+.kk-daily-question-card .opts-box button > span:first-child {
+    font-size: inherit !important;
+    line-height: inherit !important;
+}
+
+@media (max-width: 480px) {
+    .kk-question-card .kk-question-prompt,
+    .kk-question-card > .flex.flex-wrap.justify-between.items-start > p,
+    .kk-daily-question-card .kk-daily-question-prompt,
+    .kk-daily-question-card > p {
+        font-size: 18px !important;
+        line-height: 1.95 !important;
+        padding: 13px 14px !important;
+    }
+    .kk-question-card .opts-box button,
+    .kk-daily-question-card .opts-box button {
+        font-size: 16px !important;
+        min-height: 54px !important;
+        padding: 12px 14px !important;
+    }
+}
+</style>
+
 </body>
 </html>
