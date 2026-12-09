@@ -1381,8 +1381,17 @@
             </div>
 
             <div class="space-y-2">
-                <div class="flex justify-between items-center">
+                <div class="flex flex-wrap justify-between items-center gap-2">
                     <h4 class="text-xs sm:text-sm font-black text-slate-900">قائمة الطلاب المعتمدين وحالة دخولهم ومستواهم (<span id="approved-students-count-label">0</span>):</h4>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="inline-flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 text-[11px] font-black text-blue-900 cursor-pointer">
+                            <input id="approved-students-select-all" type="checkbox" onchange="toggleAllApprovedStudents(this.checked)" class="w-4 h-4 accent-blue-600">
+                            تحديد الكل
+                        </label>
+                        <button type="button" onclick="deleteSelectedApprovedStudents()" class="bg-rose-600 hover:bg-rose-700 text-white rounded-lg px-3 py-2 text-[11px] font-black shadow-sm">
+                            حذف المحددين (<span id="approved-students-selected-count">0</span>)
+                        </button>
+                    </div>
                 </div>
                 <div id="approved-students-list-container" class="space-y-2 max-h-[320px] overflow-y-auto pr-1"></div>
             </div>
@@ -3033,6 +3042,7 @@
         let studentReportSubmitting = false;
         let activeEditPayload = null;
         let approvedStudentsList = [];
+        const selectedApprovedStudentEmails = new Set();
         let currentStudentSession = null;
         let dailyChallengeDays = [];
         let dailyChallengeCycleStartMs = 0;
@@ -4727,46 +4737,84 @@
             }
         }
 
+        function updateApprovedStudentSelectionUI() {
+            const count = selectedApprovedStudentEmails.size;
+            const countEl = document.getElementById('approved-students-selected-count');
+            if (countEl) countEl.innerText = count;
+            const allBox = document.getElementById('approved-students-select-all');
+            if (allBox) {
+                const total = (approvedStudentsList || []).length;
+                allBox.checked = total > 0 && count === total;
+                allBox.indeterminate = count > 0 && count < total;
+            }
+        }
+
+        function toggleApprovedStudentSelection(email, checked) {
+            const key = String(email || '').trim().toLowerCase();
+            if (!key) return;
+            if (checked) selectedApprovedStudentEmails.add(key);
+            else selectedApprovedStudentEmails.delete(key);
+            updateApprovedStudentSelectionUI();
+        }
+
+        function toggleAllApprovedStudents(checked) {
+            selectedApprovedStudentEmails.clear();
+            if (checked) {
+                (approvedStudentsList || []).forEach(stu => {
+                    const email = String(stu.email || '').trim().toLowerCase();
+                    if (email) selectedApprovedStudentEmails.add(email);
+                });
+            }
+            renderApprovedStudentsList();
+        }
+
         function renderApprovedStudentsList() {
             const countLabel = document.getElementById('approved-students-count-label');
             const container = document.getElementById('approved-students-list-container');
             if (countLabel) countLabel.innerText = (approvedStudentsList || []).length;
             if (!container) return;
 
+            const validEmails = new Set((approvedStudentsList || []).map(s => String(s.email || '').trim().toLowerCase()));
+            Array.from(selectedApprovedStudentEmails).forEach(email => {
+                if (!validEmails.has(email)) selectedApprovedStudentEmails.delete(email);
+            });
+
             if (!approvedStudentsList || approvedStudentsList.length === 0) {
                 container.innerHTML = `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center text-xs font-bold text-slate-500">لا يوجد طلاب معتمدون في القائمة حتى الآن.</div>`;
+                updateApprovedStudentSelectionUI();
                 return;
             }
 
             container.innerHTML = '';
             approvedStudentsList.forEach(stu => {
                 const hasPin = Boolean(stu.pin);
+                const emailKey = String(stu.email || '').trim().toLowerCase();
                 const row = document.createElement('div');
                 row.className = 'bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs';
                 row.innerHTML = `
-                    <div class="space-y-0.5">
-                        <div class="font-black text-slate-900 flex items-center gap-2">
-                            <span>${stu.registeredName || stu.name}</span>
-                            <span class="text-[10px] px-2 py-0.5 rounded-full ${hasPin ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-amber-100 text-amber-900 border border-amber-300'}">
-                                ${hasPin ? 'فعّل حسابه ✓' : 'بانتظار أول دخول ⏳'}
+                    <label class="flex items-start gap-2 min-w-0 flex-1 cursor-pointer">
+                        <input type="checkbox" class="approved-student-select mt-1 w-4 h-4 accent-blue-600 shrink-0" ${selectedApprovedStudentEmails.has(emailKey) ? 'checked' : ''} aria-label="تحديد الطالب" />
+                        <span class="space-y-0.5 min-w-0">
+                            <span class="font-black text-slate-900 flex flex-wrap items-center gap-2">
+                                <span>${stu.registeredName || stu.name}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full ${hasPin ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-amber-100 text-amber-900 border border-amber-300'}">
+                                    ${hasPin ? 'فعّل حسابه ✓' : 'بانتظار أول دخول ⏳'}
+                                </span>
                             </span>
-                        </div>
-                        <div class="font-mono text-[11px] text-blue-700 font-bold" dir="ltr">${stu.email}</div>
-                    </div>
+                            <span class="block font-mono text-[11px] text-blue-700 font-bold" dir="ltr">${stu.email}</span>
+                        </span>
+                    </label>
                     <div class="flex flex-wrap items-center gap-1.5">
-                        <button type="button" onclick="openStudentProgressInspector('${stu.email}')" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-950 border border-indigo-300 px-2.5 py-1.5 rounded-xl text-[11px] font-black transition">
-                            مستوى الطالب 📊
-                        </button>
-                        <button type="button" onclick="resetStudentPin('${stu.email}')" class="bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 px-2.5 py-1.5 rounded-xl text-[11px] font-black transition" title="تصفير الرقم السري للطالب">
-                            تصفير الرمز 🔑
-                        </button>
-                        <button type="button" onclick="removeApprovedStudent('${stu.email}')" class="bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 px-2.5 py-1.5 rounded-xl text-[11px] font-black transition" title="إزالة الطالب">
-                            حذف 🗑️
-                        </button>
+                        <button type="button" onclick="openStudentProgressInspector('${stu.email}')" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-950 border border-indigo-300 px-2.5 py-1.5 rounded-xl text-[11px] font-black transition">مستوى الطالب 📊</button>
+                        <button type="button" onclick="resetStudentPin('${stu.email}')" class="bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 px-2.5 py-1.5 rounded-xl text-[11px] font-black transition" title="تصفير الرقم السري للطالب">تصفير الرمز 🔑</button>
+                        <button type="button" onclick="removeApprovedStudent('${stu.email}')" class="bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 px-2.5 py-1.5 rounded-xl text-[11px] font-black transition" title="إزالة الطالب">حذف 🗑️</button>
                     </div>
                 `;
+                const checkbox = row.querySelector('.approved-student-select');
+                checkbox.addEventListener('change', () => toggleApprovedStudentSelection(emailKey, checkbox.checked));
                 container.appendChild(row);
             });
+            updateApprovedStudentSelectionUI();
         }
 
         window.applyCloudQuestionsSnapshot = function(cloudData) {
@@ -5401,14 +5449,48 @@
             renderApprovedStudentsList();
         }
 
+        async function persistApprovedStudentsAfterRemoval(previousList) {
+            if (window.cloudStorage && window.cloudStorage.saveApprovedStudents) {
+                const result = await window.cloudStorage.saveApprovedStudents(approvedStudentsList);
+                if (result && result.ok === false) {
+                    approvedStudentsList = previousList;
+                    updateApprovedStudentsBadge();
+                    renderApprovedStudentsList();
+                    alert('تعذر حفظ الحذف في السحابة: ' + (result.error || 'يرجى المحاولة مرة أخرى.'));
+                    return false;
+                }
+            }
+            updateApprovedStudentsBadge();
+            renderApprovedStudentsList();
+            return true;
+        }
+
         async function removeApprovedStudent(email) {
             if (!isAdminLoggedIn()) return;
-            approvedStudentsList = approvedStudentsList.filter(s => s.email.toLowerCase() !== email.toLowerCase());
-            updateApprovedStudentsBadge();
-            if (window.cloudStorage && window.cloudStorage.saveApprovedStudents) {
-                await window.cloudStorage.saveApprovedStudents(approvedStudentsList);
+            if (!confirm('هل تريد إزالة هذا الطالب من قائمة المعتمدين؟')) return;
+            const previousList = approvedStudentsList.slice();
+            const key = String(email || '').trim().toLowerCase();
+            approvedStudentsList = approvedStudentsList.filter(s => String(s.email || '').trim().toLowerCase() !== key);
+            selectedApprovedStudentEmails.delete(key);
+            await persistApprovedStudentsAfterRemoval(previousList);
+        }
+
+        async function deleteSelectedApprovedStudents() {
+            if (!isAdminLoggedIn()) return;
+            const selected = new Set(Array.from(selectedApprovedStudentEmails).map(e => String(e).toLowerCase()));
+            if (!selected.size) {
+                alert('حدد طالباً واحداً على الأقل أولاً.');
+                return;
             }
-            renderApprovedStudentsList();
+            const count = approvedStudentsList.filter(s => selected.has(String(s.email || '').trim().toLowerCase())).length;
+            if (!count) return;
+            if (!confirm(`سيتم حذف اعتماد ${count} طالب/طلاب من قائمة الدخول. هل تريد المتابعة؟`)) return;
+
+            const previousList = approvedStudentsList.slice();
+            approvedStudentsList = approvedStudentsList.filter(s => !selected.has(String(s.email || '').trim().toLowerCase()));
+            selectedApprovedStudentEmails.clear();
+            await persistApprovedStudentsAfterRemoval(previousList);
+            playSound('correct');
         }
 
         async function resetStudentPin(email, customNewPin = '') {
