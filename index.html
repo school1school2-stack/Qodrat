@@ -816,6 +816,22 @@
 }
 </style>
 
+
+<style id="kk-owner-signature-under-guide">
+#kk-owner-header-signature {
+    display: inline-block !important;
+    margin: 0 !important;
+    padding: 3px 11px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 999px !important;
+    background: rgba(255,255,255,.92) !important;
+    color: #718096 !important;
+    font: 800 9px/1.5 'Cairo', sans-serif !important;
+    white-space: nowrap !important;
+    box-shadow: 0 1px 3px rgba(15,23,42,.05) !important;
+}
+</style>
+
 </head>
 <body class="pb-16 text-slate-800 antialiased">
 
@@ -934,7 +950,7 @@
                     <h1 class="text-lg sm:text-xl font-black text-slate-900 leading-tight">
                         كشكول المذاكرة التفاعلي • القدرات اللفظية <span class="text-xs font-extrabold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full border border-amber-400">معيار 2026 📝</span>
                     </h1>
-                    <p class="text-xs text-slate-500 font-bold">35 علاقة متخصصة + قسم متنوع + نماذج قابلة للتسمية والتعديل والحذف + تحدي اليوم ☁️ <span id="kk-owner-header-signature">أ/عبدالعزيز الفيفي</span></p>
+                    <p class="text-xs text-slate-500 font-bold">35 علاقة متخصصة + قسم متنوع + نماذج قابلة للتسمية والتعديل والحذف + تحدي اليوم ☁️</p>
                 </div>
             </div>
 
@@ -1019,10 +1035,13 @@
                         تعرف على الفرق بين اللفظي والكمي، والفرق بين الورقي والمحوسب، واحذر من فخاخ التناظر والأسئلة المخادعة في قياس.
                     </p>
                 </div>
-                <button onclick="playSound('click'); openModal('modal-student-guide')" class="bg-amber-600 hover:bg-amber-700 text-white font-black px-5 py-2.5 rounded-xl text-xs sm:text-sm transition shadow-md whitespace-nowrap flex items-center gap-2">
-                    <span>افتح الدليل والفخاخ 📖</span>
-                    <i class="fa-solid fa-book-open"></i>
-                </button>
+                <div class="flex flex-col items-center gap-2 shrink-0">
+                    <button onclick="playSound('click'); openModal('modal-student-guide')" class="bg-amber-600 hover:bg-amber-700 text-white font-black px-5 py-2.5 rounded-xl text-xs sm:text-sm transition shadow-md whitespace-nowrap flex items-center gap-2">
+                        <span>افتح الدليل والفخاخ 📖</span>
+                        <i class="fa-solid fa-book-open"></i>
+                    </button>
+                    <span id="kk-owner-header-signature" class="inline-block px-3 py-1 rounded-full border border-slate-200 bg-white/90 text-slate-500 text-[10px] font-extrabold whitespace-nowrap shadow-sm">أ/عبدالعزيز الفيفي</span>
+                </div>
             </div>
         </section>
 
