@@ -4395,7 +4395,12 @@
                 const dailyTypeBadge = dailyTypeMatch
                     ? `<span class="kk-daily-type-badge">${dailyTypeMatch[1].slice(1, -1)}</span>`
                     : '';
-                const dailyQuestionText = dailyTypeMatch ? dailyTypeMatch[2] : item.qText;
+                let dailyQuestionText = dailyTypeMatch ? dailyTypeMatch[2] : item.qText;
+                const isDailyRelationQuestion =
+                    /ارتباط لفظي|الارتباط اللفظي/i.test(String(item.section || '') + ' ' + String(item.qText || ''));
+                if (isDailyRelationQuestion) {
+                    dailyQuestionText = cleanRelationWordQuestion(dailyQuestionText);
+                }
                 card.innerHTML = `
                     <div class="kk-daily-kicker">
                         <span class="kk-daily-number"><i class="fa-solid fa-trophy"></i> تحدي اليوم</span>
@@ -6584,7 +6589,19 @@ ${jsonStr}
             currentActiveRelId = null;
         }
 
-        // إبراز نوع السؤال المكتوب بين الأقواس المربعة بلون مستقل، مع إبقاء نص السؤال واضحاً.
+        // أسئلة الارتباط اللفظي تعرض الكلمة وحدها دون عناوين أو أقواس.
+        function cleanRelationWordQuestion(rawText, wordValue = '') {
+            const source = String(wordValue || rawText || '').trim();
+            if (!source) return '';
+            const bracketed = source.match(/\[([^\]]+)\]/);
+            if (bracketed && /الكلمة|ارتباط لفظي/.test(source)) return bracketed[1].trim();
+            return source
+                .replace(/^\s*(?:\[ارتباط لفظي\]\s*)?(?:الكلمة الرئيسية|الكلمة)\s*:\s*/i, '')
+                .replace(/^\s*\[([^\]]+)\]\s*$/, '$1')
+                .trim();
+        }
+
+        // إبراز نوع السؤال المكتوب بين الأقواس المربعة، مع إبقاء نص السؤال واضحاً.
         function formatQuestionWithTypeBadge(rawText) {
             const value = String(rawText || '');
             const match = value.match(/^\s*(\[[^\]]+\])\s*(.*)$/s);
@@ -6607,7 +6624,10 @@ ${jsonStr}
             }
 
             list.forEach((item, idx) => {
-                const displayTxt = item.q || item.text || (item.word ? `الكلمة الرئيسية: [${item.word}]` : '');
+                const rawDisplayTxt = item.q || item.text || (item.word ? `الكلمة الرئيسية: [${item.word}]` : '');
+                const displayTxt = prefix === 'rt'
+                    ? cleanRelationWordQuestion(rawDisplayTxt, item.word)
+                    : rawDisplayTxt;
                 const rawHashInput = (prefix === 'odd' || prefix === 'rt')
                     ? ((item.text || item.word || '') + JSON.stringify(item.opts || []))
                     : (item.q || item.text || '');
