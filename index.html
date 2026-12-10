@@ -1575,12 +1575,22 @@
     <div id="modal-vocabulary-treasure" class="fixed inset-0 z-[125] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto border-4 border-sky-300 shadow-2xl modal-animate p-4 sm:p-6 space-y-4">
             <div class="sticky top-0 bg-white/95 backdrop-blur-md pb-3 border-b border-slate-200 flex justify-between items-center gap-2 z-10">
-                <div class="flex items-center gap-3"><span class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-lg"><i class="fa-solid fa-book-open"></i></span><div><h3 class="font-black text-slate-900">كنز المفردات 📚</h3><p class="text-[11px] text-slate-500 font-bold">تعلم معنى الكلمة ومرادفها وضدها.</p></div></div>
+                <div class="flex items-center gap-3"><span class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-lg"><i class="fa-solid fa-book-open"></i></span><div><h3 class="font-black text-slate-900">كنز المفردات 📚</h3><p class="text-[11px] text-slate-500 font-bold">مفردات تُضاف على دفعات متجددة، ابحث وتعلّم كل دفعة.</p></div></div>
                 <button onclick="closeModal('modal-vocabulary-treasure')" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 font-black">✕</button>
+            </div>
+            <div id="kk-vocab-admin-tools" class="hidden rounded-2xl border-2 border-sky-200 bg-sky-50 p-3 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2"><b class="text-sm text-sky-950">إدارة كنز المفردات — للمعلم فقط</b><button type="button" onclick="kkBatchNew('vocab')" class="bg-sky-700 text-white rounded-lg px-3 py-2 text-xs font-black">＋ إضافة مصفوفة</button></div>
+                <div id="kk-vocab-batch-list" class="space-y-2"></div>
+                <div id="kk-vocab-editor" class="hidden space-y-2 border-t border-sky-200 pt-3">
+                    <input id="kk-vocab-batch-title" class="w-full rounded-lg border border-sky-300 p-2 text-xs font-bold" placeholder="اسم المصفوفة">
+                    <textarea id="kk-vocab-batch-json" rows="9" dir="ltr" class="w-full rounded-lg border border-sky-300 p-3 text-xs font-mono" placeholder='[{"w":"أريب","m":"ذكي وفطن","s":"لبيب","a":"بليد","e":"مثال"}]'></textarea>
+                    <p class="text-[10px] text-slate-600 font-bold">الصق مصفوفة المفردات بصيغة JSON. الحقول: w الكلمة، m المعنى، s المرادف، a الضد، e المثال.</p>
+                    <div class="flex flex-wrap gap-2"><button onclick="kkBatchSave('vocab')" class="bg-emerald-600 text-white rounded-lg px-4 py-2 text-xs font-black">حفظ المصفوفة</button><button onclick="kkBatchCancel('vocab')" class="bg-slate-200 text-slate-800 rounded-lg px-4 py-2 text-xs font-black">إلغاء</button><span id="kk-vocab-editor-msg" class="text-xs font-bold self-center"></span></div>
+                </div>
             </div>
             <input id="kk-vocab-search" type="search" oninput="renderVocabularyTreasure()" placeholder="ابحث عن كلمة أو معنى..." class="w-full border-2 border-sky-200 focus:border-sky-500 rounded-xl px-4 py-3 text-sm font-bold outline-none">
             <div id="kk-vocab-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-            <p class="text-[10px] text-slate-400 font-bold text-center">محتوى تأسيسي للمراجعة اللغوية، وليس بديلاً عن التدريب على أسئلة القدرات.</p>
+            <p class="text-[10px] text-slate-400 font-bold text-center">تُضاف المفردات على دفعات صغيرة ومتجددة؛ وسيظهر مجموع الدفعات في هذا الكنز مع كل تحديث.</p>
         </div>
     </div>
 
@@ -1588,8 +1598,18 @@
     <div id="modal-relationship-map" class="fixed inset-0 z-[125] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto border-4 border-emerald-300 shadow-2xl modal-animate p-4 sm:p-6 space-y-4">
             <div class="sticky top-0 bg-white/95 backdrop-blur-md pb-3 border-b border-slate-200 flex justify-between items-center gap-2 z-10">
-                <div class="flex items-center gap-3"><span class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg"><i class="fa-solid fa-diagram-project"></i></span><div><h3 class="font-black text-slate-900">خريطة العلاقات 🧩</h3><p class="text-[11px] text-slate-500 font-bold">اختر نوع العلاقة لتفهم الرابط بين الكلمتين.</p></div></div>
+                <div class="flex items-center gap-3"><span class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg"><i class="fa-solid fa-diagram-project"></i></span><div><h3 class="font-black text-slate-900">خريطة العلاقات 🧩</h3><p class="text-[11px] text-slate-500 font-bold">علاقات وأمثلة جديدة تُضاف على دفعات متجددة.</p></div></div>
                 <button onclick="closeModal('modal-relationship-map')" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 font-black">✕</button>
+            </div>
+            <div id="kk-relation-admin-tools" class="hidden rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-3 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2"><b class="text-sm text-emerald-950">إدارة خريطة العلاقات — للمعلم فقط</b><button type="button" onclick="kkBatchNew('relation')" class="bg-emerald-700 text-white rounded-lg px-3 py-2 text-xs font-black">＋ إضافة مصفوفة</button></div>
+                <div id="kk-relation-batch-list" class="space-y-2"></div>
+                <div id="kk-relation-editor" class="hidden space-y-2 border-t border-emerald-200 pt-3">
+                    <input id="kk-relation-batch-title" class="w-full rounded-lg border border-emerald-300 p-2 text-xs font-bold" placeholder="اسم المصفوفة">
+                    <textarea id="kk-relation-batch-json" rows="9" dir="ltr" class="w-full rounded-lg border border-emerald-300 p-3 text-xs font-mono" placeholder='[{"n":"جزء وكل","d":"شرح العلاقة","e":"عجلة : سيارة","x":"العجلة جزء من السيارة"}]'></textarea>
+                    <p class="text-[10px] text-slate-600 font-bold">الصق مصفوفة العلاقات بصيغة JSON. الحقول: n اسم العلاقة، d الشرح، e المثال، x توضيح الرابط.</p>
+                    <div class="flex flex-wrap gap-2"><button onclick="kkBatchSave('relation')" class="bg-emerald-600 text-white rounded-lg px-4 py-2 text-xs font-black">حفظ المصفوفة</button><button onclick="kkBatchCancel('relation')" class="bg-slate-200 text-slate-800 rounded-lg px-4 py-2 text-xs font-black">إلغاء</button><span id="kk-relation-editor-msg" class="text-xs font-bold self-center"></span></div>
+                </div>
             </div>
             <div id="kk-relation-map-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
             <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-950 font-bold leading-7">💡 تذكّر: لا يكفي أن تكون الكلمتان مرتبطتين؛ ابحث عن نوع الرابط نفسه، ثم طبّقه على الخيار.</div>
@@ -8510,46 +8530,120 @@ ${jsonStr}
 })();
 
 
-        // إضافات تعليمية مستقلة لا تغيّر بنك الأسئلة أو النماذج أو تحدي اليوم.
-        const kkVocabularyItems = [
-            {w:'أريب',m:'ذكيّ وفطن',s:'لبيب، نبيه',a:'غبيّ، بليد',e:'طالب أريب يفهم المسألة من أول شرح.'},
-            {w:'وجل',m:'خوف وفزع',s:'رهبة، خشية',a:'أمن، طمأنينة',e:'شعر بالوجل عند سماع الخبر.'},
-            {w:'نضيد',m:'منظّم ومتراصّ',s:'مرصوص، منسّق',a:'مبعثر، متفرق',e:'وضع الكتب في صف نضيد.'},
-            {w:'ضنين',m:'بخيل أو شديد الإمساك',s:'شحيح',a:'سخيّ، جواد',e:'لا يكن الإنسان ضنينًا بالعلم النافع.'},
-            {w:'أفول',m:'غياب أو غروب',s:'غياب، مغيب',a:'شروق، ظهور',e:'أفول الشمس إيذان بقدوم المساء.'},
-            {w:'دؤوب',m:'مواظب ومجتهد',s:'مثابر، مجدّ',a:'متكاسل، خامل',e:'الطالب الدؤوب يداوم على المراجعة.'},
-            {w:'قَسْوَرَة',m:'الأسد',s:'أسد',a:'—',e:'من ألفاظ اللغة العربية التي تدل على الأسد.'},
-            {w:'الوَنى',m:'الفتور والضعف',s:'الفتور، الكسل',a:'النشاط، العزم',e:'واصل عمله دون وَنى.'},
-            {w:'غضّ',m:'طريّ أو حديث، ويأتي بمعنى خفض',s:'طريّ، ناعم',a:'يابس، خشن',e:'غصن غضّ أي طريّ.'},
-            {w:'مآل',m:'مصير وعاقبة',s:'عاقبة، منتهى',a:'مبدأ، بداية',e:'حسن التخطيط يؤثر في مآل العمل.'},
-            {w:'سَداد',m:'صواب واستقامة',s:'رشاد، صواب',a:'خطأ، انحراف',e:'الرأي السديد هو الرأي الصائب.'},
-            {w:'موئل',m:'ملجأ ومكان يُلجأ إليه',s:'ملاذ، مأوى',a:'—',e:'اتخذ المسافر الظل موئلًا من الحر.'}
+        // إضافات تعليمية مستقلة: إدارة دفعات المفردات والعلاقات داخل كل قسم.
+        // تخزين مستقل بمفاتيح منفصلة، ولا يغيّر بنك الأسئلة أو النماذج أو تحدي اليوم.
+        const kkVocabularySeed = [
+            {id:'vocab-001',title:'الدفعة الأولى • مفردات تأسيسية',date:'الدفعة الحالية',items:[
+                {w:'أريب',m:'ذكيّ وفطن',s:'لبيب، نبيه',a:'غبيّ، بليد',e:'طالب أريب يفهم المسألة من أول شرح.'},
+                {w:'وجل',m:'خوف وفزع',s:'رهبة، خشية',a:'أمن، طمأنينة',e:'شعر بالوجل عند سماع الخبر.'},
+                {w:'نضيد',m:'منظّم ومتراصّ',s:'مرصوص، منسّق',a:'مبعثر، متفرق',e:'وضع الكتب في صف نضيد.'},
+                {w:'ضنين',m:'بخيل أو شديد الإمساك',s:'شحيح',a:'سخيّ، جواد',e:'لا يكن الإنسان ضنينًا بالعلم النافع.'},
+                {w:'أفول',m:'غياب أو غروب',s:'غياب، مغيب',a:'شروق، ظهور',e:'أفول الشمس إيذان بقدوم المساء.'},
+                {w:'دؤوب',m:'مواظب ومجتهد',s:'مثابر، مجدّ',a:'متكاسل، خامل',e:'الطالب الدؤوب يداوم على المراجعة.'},
+                {w:'قَسْوَرَة',m:'الأسد',s:'أسد',a:'—',e:'من ألفاظ اللغة العربية التي تدل على الأسد.'},
+                {w:'الوَنى',m:'الفتور والضعف',s:'الفتور، الكسل',a:'النشاط، العزم',e:'واصل عمله دون وَنى.'},
+                {w:'غضّ',m:'طريّ أو حديث، ويأتي بمعنى خفض',s:'طريّ، ناعم',a:'يابس، خشن',e:'غصن غضّ أي طريّ.'},
+                {w:'مآل',m:'مصير وعاقبة',s:'عاقبة، منتهى',a:'مبدأ، بداية',e:'حسن التخطيط يؤثر في مآل العمل.'},
+                {w:'سَداد',m:'صواب واستقامة',s:'رشاد، صواب',a:'خطأ، انحراف',e:'الرأي السديد هو الرأي الصائب.'},
+                {w:'موئل',m:'ملجأ ومكان يُلجأ إليه',s:'ملاذ، مأوى',a:'—',e:'اتخذ المسافر الظل موئلًا من الحر.'}
+            ]}
         ];
+        const kkRelationshipSeed = [
+            {id:'rel-001',title:'الدفعة الأولى • أساسيات العلاقات',date:'الدفعة الحالية',items:[
+                {n:'جزء وكل',d:'إحدى الكلمتين جزء يدخل في تكوين الأخرى.',e:'عجلة : سيارة',x:'العجلة جزء من السيارة.'},
+                {n:'سبب ونتيجة',d:'إحدى الكلمتين تؤدي إلى حدوث الأخرى.',e:'اجتهاد : نجاح',x:'الاجتهاد قد يكون سببًا في النجاح.'},
+                {n:'مكان وساكن',d:'الأولى مكان تعيش فيه الثانية أو تستقر فيه.',e:'خلية : نحل',x:'الخلية مسكن النحل.'},
+                {n:'أداة واستخدام',d:'الأولى أداة تُستخدم في أداء العمل المذكور.',e:'مقص : قص',x:'المقص أداة للقص.'},
+                {n:'شيء ومادته',d:'الأولى شيء صُنع من المادة الثانية.',e:'باب : خشب',x:'قد يُصنع الباب من الخشب.'},
+                {n:'تضاد',d:'الكلمتان تحملان معنيين متقابلين.',e:'ليل : نهار',x:'الليل يقابل النهار.'},
+                {n:'مهنة وأداة',d:'الأداة مما يستخدمه صاحب المهنة في عمله.',e:'نجار : منشار',x:'النجار يستخدم المنشار.'},
+                {n:'كائن وغذاؤه',d:'الثانية مما يتغذى عليه الكائن الأول.',e:'نحلة : رحيق',x:'تتغذى النحلة على رحيق الأزهار.'}
+            ]}
+        ];
+        function kkLoadBatches(kind){
+            const key=kind==='vocab'?'kk_vocabulary_batches_v1':'kk_relationship_batches_v1';
+            try { const saved=JSON.parse(localStorage.getItem(key)||'null'); if(Array.isArray(saved)) return saved; } catch(e){}
+            return JSON.parse(JSON.stringify(kind==='vocab'?kkVocabularySeed:kkRelationshipSeed));
+        }
+        let kkVocabularyBatches=kkLoadBatches('vocab');
+        let kkRelationshipBatches=kkLoadBatches('relation');
+        let kkEditingBatch={vocab:null,relation:null};
+        const kkEscape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        function kkIsManager(){return typeof isAdminLoggedIn==='function'&&isAdminLoggedIn()&&!document.body.classList.contains('student-preview-mode');}
+        function kkItems(kind){return (kind==='vocab'?kkVocabularyBatches:kkRelationshipBatches).flatMap(b=>Array.isArray(b.items)?b.items:[]);}
+        function kkRefresh(kind){
+            if(kind==='vocab'){renderVocabularyTreasure();kkRenderBatchList('vocab');}
+            else {renderRelationshipCards();kkRenderBatchList('relation');}
+        }
+        function kkRenderBatchList(kind){
+            const box=document.getElementById(kind==='vocab'?'kk-vocab-batch-list':'kk-relation-batch-list'); if(!box)return;
+            const batches=kind==='vocab'?kkVocabularyBatches:kkRelationshipBatches;
+            box.innerHTML=batches.map((b,i)=>`<div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl p-2"><div class="min-w-0"><b class="block text-xs text-slate-900">${kkEscape(b.title||'مصفوفة بلا عنوان')}</b><span class="text-[10px] text-slate-500">${(b.items||[]).length} عنصر</span></div><div class="flex gap-1"><button onclick="kkBatchEdit('${kind}',${i})" class="bg-indigo-100 text-indigo-900 rounded-lg px-2 py-1 text-[10px] font-black">تعديل</button><button onclick="kkBatchCopy('${kind}',${i})" class="bg-blue-100 text-blue-900 rounded-lg px-2 py-1 text-[10px] font-black">نسخ</button><button onclick="kkBatchDelete('${kind}',${i})" class="bg-rose-100 text-rose-900 rounded-lg px-2 py-1 text-[10px] font-black">حذف</button></div></div>`).join('')||'<p class="text-xs text-slate-500">لا توجد مصفوفات محفوظة.</p>';
+        }
+        function kkBatchNew(kind){
+            if(!kkIsManager())return;
+            kkEditingBatch[kind]=-1;
+            document.getElementById(kind==='vocab'?'kk-vocab-batch-title':'kk-relation-batch-title').value='';
+            document.getElementById(kind==='vocab'?'kk-vocab-batch-json':'kk-relation-batch-json').value='[\n  {}\n]';
+            document.getElementById(kind==='vocab'?'kk-vocab-editor':'kk-relation-editor').classList.remove('hidden');
+        }
+        function kkBatchEdit(kind,index){
+            if(!kkIsManager())return;
+            const b=(kind==='vocab'?kkVocabularyBatches:kkRelationshipBatches)[index]; if(!b)return;
+            kkEditingBatch[kind]=index;
+            document.getElementById(kind==='vocab'?'kk-vocab-batch-title':'kk-relation-batch-title').value=b.title||'';
+            document.getElementById(kind==='vocab'?'kk-vocab-batch-json':'kk-relation-batch-json').value=JSON.stringify(b.items||[],null,2);
+            document.getElementById(kind==='vocab'?'kk-vocab-editor':'kk-relation-editor').classList.remove('hidden');
+        }
+        function kkBatchCancel(kind){document.getElementById(kind==='vocab'?'kk-vocab-editor':'kk-relation-editor').classList.add('hidden');kkEditingBatch[kind]=null;}
+        function kkBatchSave(kind){
+            if(!kkIsManager())return;
+            const isV=kind==='vocab', title=document.getElementById(isV?'kk-vocab-batch-title':'kk-relation-batch-title').value.trim();
+            const raw=document.getElementById(isV?'kk-vocab-batch-json':'kk-relation-batch-json').value;
+            const msg=document.getElementById(isV?'kk-vocab-editor-msg':'kk-relation-editor-msg');
+            try{
+                const items=JSON.parse(raw);
+                if(!title||!Array.isArray(items)||!items.length||items.some(x=>!x||typeof x!=='object'||Array.isArray(x)))throw new Error('تحقق من اسم المصفوفة ومن صيغة JSON ومحتواها.');
+                const required=isV?['w','m','s','a','e']:['n','d','e','x'];
+                if(items.some(x=>required.some(k=>typeof x[k]!=='string')))throw new Error('بعض الحقول المطلوبة ناقصة أو ليست نصوصًا.');
+                const batches=isV?kkVocabularyBatches:kkRelationshipBatches, idx=kkEditingBatch[kind];
+                const batch={id:idx>=0?batches[idx].id:`${kind}-${Date.now()}`,title,date:new Date().toLocaleDateString('ar-SA'),items};
+                if(idx===-1)batches.push(batch);else if(idx>=0)batches[idx]=batch;else batches.push(batch);
+                localStorage.setItem(isV?'kk_vocabulary_batches_v1':'kk_relationship_batches_v1',JSON.stringify(batches));
+                kkBatchCancel(kind);kkRefresh(kind);if(msg)msg.textContent='تم الحفظ على هذا الجهاز.';
+            }catch(e){if(msg)msg.textContent=e.message||'تعذر حفظ المصفوفة.';}
+        }
+        function kkBatchDelete(kind,index){
+            if(!kkIsManager()||!confirm('هل تريد حذف هذه المصفوفة؟'))return;
+            const batches=kind==='vocab'?kkVocabularyBatches:kkRelationshipBatches;
+            batches.splice(index,1);
+            localStorage.setItem(kind==='vocab'?'kk_vocabulary_batches_v1':'kk_relationship_batches_v1',JSON.stringify(batches));
+            kkRefresh(kind);
+        }
+        async function kkBatchCopy(kind,index){
+            const b=(kind==='vocab'?kkVocabularyBatches:kkRelationshipBatches)[index];if(!b)return;
+            const txt=JSON.stringify(b.items||[],null,2);
+            try{await navigator.clipboard.writeText(txt);alert('تم نسخ محتوى المصفوفة.');}
+            catch(e){prompt('انسخ المصفوفة:',txt);}
+        }
         function openVocabularyTreasure(){
-            const search=document.getElementById('kk-vocab-search'); if(search) search.value='';
-            renderVocabularyTreasure(); openModal('modal-vocabulary-treasure');
+            const search=document.getElementById('kk-vocab-search');if(search)search.value='';
+            document.getElementById('kk-vocab-admin-tools').classList.toggle('hidden',!kkIsManager());
+            kkRefresh('vocab');openModal('modal-vocabulary-treasure');
         }
         function renderVocabularyTreasure(){
-            const box=document.getElementById('kk-vocab-list'); if(!box) return;
+            const box=document.getElementById('kk-vocab-list');if(!box)return;
             const q=(document.getElementById('kk-vocab-search')?.value||'').trim().toLowerCase();
-            const rows=kkVocabularyItems.filter(x=>[x.w,x.m,x.s,x.a,x.e].join(' ').toLowerCase().includes(q));
-            if(!rows.length){box.innerHTML='<div class="sm:col-span-2 rounded-xl bg-slate-50 p-6 text-center text-sm font-bold text-slate-500">لا توجد كلمة مطابقة. جرّب البحث بكلمة أخرى.</div>';return;}
-            box.innerHTML=rows.map(x=>`<article class="rounded-2xl border border-sky-100 bg-gradient-to-br from-white to-sky-50 p-3.5 space-y-2"><div class="flex items-center justify-between gap-2"><h4 class="text-lg font-black text-sky-900">${x.w}</h4><span class="text-[10px] font-black bg-sky-100 text-sky-800 rounded-full px-2 py-1">مفردة</span></div><p class="text-xs font-bold text-slate-800"><b class="text-sky-700">المعنى:</b> ${x.m}</p><p class="text-xs font-bold text-slate-700"><b class="text-emerald-700">المرادف:</b> ${x.s}</p><p class="text-xs font-bold text-slate-700"><b class="text-rose-700">الضد:</b> ${x.a}</p><p class="text-[11px] text-slate-500 border-t border-sky-100 pt-2">مثال: ${x.e}</p></article>`).join('');
+            const rows=kkItems('vocab').filter(x=>[x.w,x.m,x.s,x.a,x.e].join(' ').toLowerCase().includes(q));
+            box.innerHTML=rows.length?rows.map(x=>`<article class="rounded-2xl border border-sky-100 bg-gradient-to-br from-white to-sky-50 p-3.5 space-y-2"><div class="flex items-center justify-between gap-2"><h4 class="text-lg font-black text-sky-900">${kkEscape(x.w)}</h4><span class="text-[10px] font-black bg-sky-100 text-sky-800 rounded-full px-2 py-1">مفردة</span></div><p class="text-xs font-bold text-slate-800"><b class="text-sky-700">المعنى:</b> ${kkEscape(x.m)}</p><p class="text-xs font-bold text-slate-700"><b class="text-emerald-700">المرادف:</b> ${kkEscape(x.s)}</p><p class="text-xs font-bold text-slate-700"><b class="text-rose-700">الضد:</b> ${kkEscape(x.a)}</p><p class="text-[11px] text-slate-500 border-t border-sky-100 pt-2">مثال: ${kkEscape(x.e)}</p></article>`).join(''):'<div class="sm:col-span-2 rounded-xl bg-slate-50 p-6 text-center text-sm font-bold text-slate-500">لا توجد كلمة مطابقة. جرّب البحث بكلمة أخرى.</div>';
         }
-        const kkRelationshipItems=[
-            {n:'جزء وكل',d:'إحدى الكلمتين جزء يدخل في تكوين الأخرى.',e:'عجلة : سيارة',x:'العجلة جزء من السيارة.'},
-            {n:'سبب ونتيجة',d:'إحدى الكلمتين تؤدي إلى حدوث الأخرى.',e:'اجتهاد : نجاح',x:'الاجتهاد قد يكون سببًا في النجاح.'},
-            {n:'مكان وساكن',d:'الأولى مكان تعيش فيه الثانية أو تستقر فيه.',e:'خلية : نحل',x:'الخلية مسكن النحل.'},
-            {n:'أداة واستخدام',d:'الأولى أداة تُستخدم في أداء العمل المذكور.',e:'مقص : قص',x:'المقص أداة للقص.'},
-            {n:'شيء ومادته',d:'الأولى شيء صُنع من المادة الثانية.',e:'باب : خشب',x:'قد يُصنع الباب من الخشب.'},
-            {n:'تضاد',d:'الكلمتان تحملان معنيين متقابلين.',e:'ليل : نهار',x:'الليل يقابل النهار.'},
-            {n:'مهنة وأداة',d:'الأداة مما يستخدمه صاحب المهنة في عمله.',e:'نجار : منشار',x:'النجار يستخدم المنشار.'},
-            {n:'كائن وغذاؤه',d:'الثانية مما يتغذى عليه الكائن الأول.',e:'نحلة : رحيق',x:'تتغذى النحلة على رحيق الأزهار.'}
-        ];
         function openRelationshipMap(){
-            const box=document.getElementById('kk-relation-map-list'); if(!box) return;
-            box.innerHTML=kkRelationshipItems.map((x,i)=>`<article class="rounded-2xl border border-emerald-100 bg-white p-3.5 shadow-sm"><div class="flex items-center gap-2 mb-2"><span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-black">${i+1}</span><h4 class="font-black text-emerald-900 text-sm">${x.n}</h4></div><p class="text-xs text-slate-600 font-bold leading-6">${x.d}</p><div class="mt-2 rounded-xl bg-emerald-50 border border-emerald-100 p-2"><p class="text-sm font-black text-slate-900">${x.e}</p><p class="text-[11px] text-emerald-800 font-bold mt-1">${x.x}</p></div></article>`).join('');
-            openModal('modal-relationship-map');
+            document.getElementById('kk-relation-admin-tools').classList.toggle('hidden',!kkIsManager());
+            kkRefresh('relation');openModal('modal-relationship-map');
+        }
+        function renderRelationshipCards(){
+            const box=document.getElementById('kk-relation-map-list');if(!box)return;
+            box.innerHTML=kkItems('relation').map((x,i)=>`<article class="rounded-2xl border border-emerald-100 bg-white p-3.5 shadow-sm"><div class="flex items-center gap-2 mb-2"><span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-black">${i+1}</span><h4 class="font-black text-emerald-900 text-sm">${kkEscape(x.n)}</h4></div><p class="text-xs text-slate-600 font-bold leading-6">${kkEscape(x.d)}</p><div class="mt-2 rounded-xl bg-emerald-50 border border-emerald-100 p-2"><p class="text-sm font-black text-slate-900">${kkEscape(x.e)}</p><p class="text-[11px] text-emerald-800 font-bold mt-1">${kkEscape(x.x)}</p></div></article>`).join('')||'<p class="text-xs text-slate-500">لا توجد علاقات مضافة بعد.</p>';
         }
 </script>
 
