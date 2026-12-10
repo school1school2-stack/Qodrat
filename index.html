@@ -9021,9 +9021,30 @@ table { max-width: 100%; }
    });
  }
  function extract(el){
-   var clone=el.cloneNode(true);
-   clone.querySelectorAll('.kk-copy-question-btn,#contextual-ai-helper,button,script,style,.exp-box').forEach(function(n){n.remove();});
-   return (clone.innerText||clone.textContent||'').replace(/[\t\u00a0]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+   // لا نحذف أزرار الخيارات؛ فهي عناصر button فعلية داخل opts-box.
+   // نستخرج نص السؤال من موضعه، ثم نص كل خيار على حدة.
+   var promptEl=el.querySelector('.kk-question-prompt,.kk-daily-question-prompt') ||
+     el.querySelector(':scope > .flex.flex-wrap.justify-between.items-start > p') ||
+     el.querySelector(':scope > p');
+   var question=promptEl?(promptEl.innerText||promptEl.textContent||'').trim():'';
+   var opts=el.querySelector('.opts-box');
+   var optionButtons=opts?Array.from(opts.querySelectorAll('button')):[];
+   var letters=['أ','ب','ج','د','هـ','و'];
+   var options=optionButtons.map(function(btn,index){
+     var copy=btn.cloneNode(true);
+     copy.querySelectorAll('.icon, i, svg').forEach(function(n){n.remove();});
+     var value=(copy.innerText||copy.textContent||'').replace(/[\t\u00a0]+/g,' ').replace(/\s+/g,' ').trim();
+     if(!value)return '';
+     // إزالة الترقيم الموجود مسبقًا حتى لا يتكرر عند إضافة الحرف.
+     value=value.replace(/^[\s،؛.\-]*[أبجدهـوA-D][\s)）.\-:：]+/,'').trim();
+     return letters[index]+') '+value;
+   }).filter(Boolean);
+   if(!question && !options.length){
+     var clone=el.cloneNode(true);
+     clone.querySelectorAll('.kk-copy-question-btn,#contextual-ai-helper,button,script,style,.exp-box').forEach(function(n){n.remove();});
+     return (clone.innerText||clone.textContent||'').replace(/[\t\u00a0]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+   }
+   return [question].concat(options).filter(Boolean).join('\n');
  }
  function makeButton(el){
    if(!el||el.dataset.kkCopyReady==='1')return;
