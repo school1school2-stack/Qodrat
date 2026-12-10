@@ -8989,7 +8989,7 @@ table { max-width: 100%; }
     var selected='';
     try{selected=String(window.getSelection?window.getSelection():'').trim();}catch(e){}
     var context=selected.length>1?selected:lastContext;
-    var prompt='أنا طالب أستخدم كشكول القدرات اللفظية السعودي. أريدك أن تساعدني في فهم سؤال أو فقرة من الكشكول. سأُلصق النص هنا في الرسالة التالية؛ اشرحه لي بالعربية شرحًا واضحًا ومختصرًا، وإذا كان سؤال اختيار من متعدد فحلله ووضح سبب الإجابة الصحيحة.';
+    var prompt='أنا طالب أستخدم كشكول القدرات اللفظية السعودي. أريد مناقشة النص التالي معك. ابدأ بسؤالي عما فهمته، ثم وجّهني خطوة بخطوة لاكتشاف الإجابة، ولا تكشف الحل مباشرة إلا إذا طلبت ذلك. وضّح العلاقة بين الكلمات، وحلل كل خيار، وبيّن سبب صحة الإجابة وسبب خطأ بقية الخيارات بلغة عربية واضحة.\n\nالنص المحدد من الكشكول:\n'+(context||'لم يتم تحديد نص. اطلب مني لصق السؤال أو الفقرة.');
     var url='https://chatgpt.com/?q='+encodeURIComponent(prompt);
     window.open(url,'_blank','noopener');
   });
@@ -9031,15 +9031,18 @@ table { max-width: 100%; }
    var value=extract(el);if(value.length<3||value.length>10000)return;
    el.dataset.kkCopyReady='1';el.classList.add('kk-copyable-block');
    var btn=document.createElement('button');btn.type='button';btn.className='kk-copy-question-btn';
-   btn.innerHTML='<span aria-hidden="true">⧉</span><span>نسخ السؤال</span>';
-   btn.setAttribute('aria-label','نسخ السؤال مع الخيارات');
+   btn.innerHTML='<span aria-hidden="true">✦</span><span>ناقش السؤال مع الذكاء</span>';
+   btn.setAttribute('aria-label','نسخ السؤال مع الخيارات وفتحه لمناقشته مع ChatGPT');
    btn.addEventListener('click',function(e){
      e.preventDefault();e.stopPropagation();var text=extract(el);var label=btn.querySelector('span:last-child');
+     var prompt='أريد أن تناقش معي سؤال قدرات لفظية سعوديًا. لا تعطِ الإجابة مباشرة؛ ابدأ بتوجيهي بأسئلة قصيرة وتلميحات حتى أصل إليها بنفسي. بعد محاولتي، حلل العلاقة أو الفكرة، وناقش الخيارات واحدًا واحدًا، واشرح لماذا الصحيح صحيح ولماذا البقية غير صحيحة. استخدم العربية الواضحة.\n\nالسؤال مع الخيارات:\n'+text;
+     // فتح الصفحة أثناء نقرة المستخدم مباشرة لتجنب منع النوافذ المنبثقة، مع تمرير السؤال كاملًا.
+     window.open('https://chatgpt.com/?q='+encodeURIComponent(prompt),'_blank','noopener');
      copyText(text).then(function(){
-       window.__kkLastCopiedQuestion=text;btn.classList.add('copied');label.textContent='تم النسخ ✓';
+       window.__kkLastCopiedQuestion=text;btn.classList.add('copied');label.textContent='نُسخ السؤال وفتح الذكاء ✓';
        if(window.__kkCopyResetTimer)clearTimeout(window.__kkCopyResetTimer);
-       window.__kkCopyResetTimer=setTimeout(function(){btn.classList.remove('copied');label.textContent='نسخ السؤال';},2200);
-     }).catch(function(){label.textContent='تعذر النسخ — حدد النص وانسخه';setTimeout(function(){label.textContent='نسخ السؤال';},2500);});
+       window.__kkCopyResetTimer=setTimeout(function(){btn.classList.remove('copied');label.textContent='ناقش السؤال مع الذكاء';},3000);
+     }).catch(function(){label.textContent='فُتح الذكاء؛ انسخ السؤال يدويًا';setTimeout(function(){label.textContent='ناقش السؤال مع الذكاء';},3000);});
    });
    el.appendChild(btn);
  }
