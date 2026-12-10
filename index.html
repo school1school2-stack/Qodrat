@@ -8942,5 +8942,61 @@ table { max-width: 100%; }
 }
 </style>
 
+
+<style id="contextual-ai-helper-style">
+#contextual-ai-helper{position:fixed;right:18px;bottom:22px;z-index:999999;display:flex;align-items:center;gap:9px;border:0;border-radius:999px;padding:11px 16px;background:linear-gradient(135deg,#087f70,#0d9488);color:#fff;font-family:inherit;font-size:13px;font-weight:900;box-shadow:0 7px 22px rgba(15,118,110,.28);cursor:pointer;direction:rtl;touch-action:manipulation}
+#contextual-ai-helper .ai-helper-icon{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);font-size:19px}
+#contextual-ai-helper:active{transform:scale(.97)}
+@media(max-width:640px){#contextual-ai-helper{right:12px;bottom:14px;padding:9px 12px;font-size:12px}#contextual-ai-helper .ai-helper-icon{width:28px;height:28px}}
+</style>
+<button id="contextual-ai-helper" type="button" aria-label="اسأل ChatGPT عن الجزء الذي ضغطت عليه" title="اسأل عن السؤال أو الفقرة المحددة">
+  <span class="ai-helper-icon" aria-hidden="true">✦</span><span>اسأل الذكاء</span>
+</button>
+<script id="contextual-ai-helper-script">
+(function(){
+  if(window.__contextualAIHelperInstalled)return;
+  window.__contextualAIHelperInstalled=true;
+  var lastContext='';
+  var helper=document.getElementById('contextual-ai-helper');
+  function cleanText(el){return (el&&el.innerText?el.innerText:'').replace(/\s+/g,' ').trim();}
+  function rememberTarget(target){
+    if(!target||!helper||helper.contains(target))return;
+    var selected='';
+    try{selected=String(window.getSelection?window.getSelection():'').trim();}catch(e){}
+    if(selected.length>1){lastContext=selected.slice(0,6000);return;}
+    var el=target.nodeType===3?target.parentElement:target;
+    if(!el||!el.closest)return;
+    var preferred=el.closest('[data-question],.question-card,.question-container,.question,article,li,p');
+    if(preferred&&!helper.contains(preferred)){
+      var t=cleanText(preferred);
+      if(t.length>=8&&t.length<=6000){lastContext=t;return;}
+    }
+    var node=el;
+    while(node&&node!==document.body&&node!==document.documentElement){
+      if(!helper.contains(node)){
+        var text=cleanText(node);
+        if(text.length>=20&&text.length<=3200){lastContext=text;return;}
+      }
+      node=node.parentElement;
+    }
+  }
+  document.addEventListener('pointerdown',function(e){rememberTarget(e.target);},true);
+  document.addEventListener('click',function(e){rememberTarget(e.target);},true);
+  document.addEventListener('selectionchange',function(){
+    try{var t=String(window.getSelection?window.getSelection():'').trim();if(t.length>1)lastContext=t.slice(0,6000);}catch(e){}
+  });
+  helper.addEventListener('click',function(){
+    var selected='';
+    try{selected=String(window.getSelection?window.getSelection():'').trim();}catch(e){}
+    var context=selected.length>1?selected:lastContext;
+    var prompt=context
+      ? 'أنت مساعد تعليمي متخصص في القدرات اللفظية وفق أسلوب الاختبارات في المملكة العربية السعودية. أريد أن تشرح لي الجزء التالي الذي اخترته من كشكول القدرات، وتوضح فكرته وعلاقته وطريقة فهمه، وإذا كان سؤال اختيار من متعدد فحلله وبيّن سبب صحة الإجابة ولماذا بقية الخيارات غير مناسبة. استخدم شرحًا عربيًا واضحًا ومختصرًا مناسبًا للطالب.\n\nالنص المحدد من الكشكول:\n«'+context+'»\n\nاشرح هذا الجزء وأجب عن سؤالي حوله.'
+      : 'أنت مساعد تعليمي متخصص في القدرات اللفظية السعودية. ساعدني في فهم الجزء الذي أريد السؤال عنه في كشكول القدرات. اطلب مني لصق السؤال أو تحديد الفقرة التي أحتاج شرحها.';
+    var url='https://chatgpt.com/?q='+encodeURIComponent(prompt);
+    window.open(url,'_blank','noopener');
+  });
+})();
+</script>
+
 </body>
 </html>
