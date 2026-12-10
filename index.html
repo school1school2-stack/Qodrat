@@ -8999,33 +8999,60 @@ table { max-width: 100%; }
 
 
 <style id="kk-copy-question-style">
-.kk-copyable-block{position:relative!important;padding-bottom:34px!important}
-.kk-copy-question-btn{display:inline-flex!important;align-items:center!important;gap:6px!important;margin:7px 0 2px auto!important;padding:6px 11px!important;border:1px solid #cbd5e1!important;border-radius:10px!important;background:#f8fafc!important;color:#334155!important;font:800 11px/1.4 inherit!important;cursor:pointer!important;direction:rtl!important;box-shadow:none!important;touch-action:manipulation!important}
+.kk-copyable-block{position:relative!important}
+.kk-copy-question-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;margin:9px 0 0 auto!important;padding:7px 12px!important;border:1px solid #cbd5e1!important;border-radius:10px!important;background:#f8fafc!important;color:#334155!important;font-family:inherit!important;font-size:11px!important;font-weight:900!important;line-height:1.5!important;cursor:pointer!important;direction:rtl!important;box-shadow:none!important;touch-action:manipulation!important;position:relative!important;z-index:3!important}
 .kk-copy-question-btn:active{transform:scale(.97)}
 .kk-copy-question-btn.copied{background:#ecfdf5!important;border-color:#86efac!important;color:#047857!important}
-@media(max-width:640px){.kk-copy-question-btn{font-size:10px!important;padding:7px 10px!important;min-height:32px!important}}
+@media(max-width:640px){.kk-copy-question-btn{font-size:11px!important;padding:8px 12px!important;min-height:36px!important}}
 </style>
 <script id="kk-copy-question-script">
 (function(){
- if(window.__kkCopyQuestionsInstalled)return;window.__kkCopyQuestionsInstalled=true;
- var selectors='[data-question],.question-card,.question-container,.question,.question-text,.q-text,article li,article p';
- function textOf(el){var clone=el.cloneNode(true);clone.querySelectorAll('button,.kk-copy-question-btn,script,style').forEach(function(n){n.remove()});return (clone.innerText||clone.textContent||'').replace(/\s+/g,' ').trim();}
- function addButtons(root){
-  var nodes=[];if(root&&root.matches&&root.matches(selectors))nodes.push(root);
-  if(root&&root.querySelectorAll)nodes=nodes.concat(Array.from(root.querySelectorAll(selectors)));
-  nodes.forEach(function(el){
-   if(el.dataset.kkCopyReady==='1'||el.closest('#contextual-ai-helper')||el.closest('.kk-copy-question-btn'))return;
-   var txt=textOf(el);if(txt.length<8||txt.length>6000)return;
-   // لا نضيف زرًا إلى حاوية عامة تحتوي أسئلة متعددة.
-   if(el.querySelector&&el.querySelector('[data-question],.question-card,.question-container,.question'))return;
-   el.dataset.kkCopyReady='1';el.classList.add('kk-copyable-block');
-   var btn=document.createElement('button');btn.type='button';btn.className='kk-copy-question-btn';btn.innerHTML='<span aria-hidden="true">⧉</span><span>نسخ السؤال</span>';
-   btn.setAttribute('aria-label','نسخ نص السؤال أو الفقرة');
-   btn.addEventListener('click',async function(e){e.preventDefault();e.stopPropagation();var value=textOf(el);try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(value)}else{var ta=document.createElement('textarea');ta.value=value;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}btn.classList.add('copied');btn.querySelector('span:last-child').textContent='تم النسخ ✓';if(window.__kkLastCopiedQuestionTimer)clearTimeout(window.__kkLastCopiedQuestionTimer);window.__kkLastCopiedQuestionTimer=setTimeout(function(){btn.classList.remove('copied');btn.querySelector('span:last-child').textContent='نسخ السؤال'},1800)}catch(err){btn.querySelector('span:last-child').textContent='تعذر النسخ';}});
-   el.appendChild(btn);
-  });
+ if(window.__kkCopyQuestionsV2)return;window.__kkCopyQuestionsV2=true;
+ var cardSelector='.kk-question-card,.kk-daily-question-card';
+ var textSelector=cardSelector+',.report-question,.kk-question-prompt,.kk-daily-question-prompt,article p,article li';
+ function copyText(value){
+   if(navigator.clipboard&&window.isSecureContext&&navigator.clipboard.writeText){return navigator.clipboard.writeText(value);}
+   return new Promise(function(resolve,reject){
+     var ta=document.createElement('textarea');ta.value=value;ta.setAttribute('readonly','');
+     ta.style.position='fixed';ta.style.top='0';ta.style.left='-9999px';ta.style.opacity='0';
+     document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);
+     var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+     ta.remove();if(ok)resolve();else reject(new Error('copy-failed'));
+   });
  }
- function start(){addButtons(document);var obs=new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)addButtons(n)})})});obs.observe(document.body,{childList:true,subtree:true});}
+ function extract(el){
+   var clone=el.cloneNode(true);
+   clone.querySelectorAll('.kk-copy-question-btn,#contextual-ai-helper,button,script,style,.exp-box').forEach(function(n){n.remove();});
+   return (clone.innerText||clone.textContent||'').replace(/[\t\u00a0]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+ }
+ function makeButton(el){
+   if(!el||el.dataset.kkCopyReady==='1')return;
+   if(el.closest('#contextual-ai-helper,.kk-copy-question-btn'))return;
+   var value=extract(el);if(value.length<3||value.length>10000)return;
+   el.dataset.kkCopyReady='1';el.classList.add('kk-copyable-block');
+   var btn=document.createElement('button');btn.type='button';btn.className='kk-copy-question-btn';
+   btn.innerHTML='<span aria-hidden="true">⧉</span><span>نسخ السؤال</span>';
+   btn.setAttribute('aria-label','نسخ السؤال مع الخيارات');
+   btn.addEventListener('click',function(e){
+     e.preventDefault();e.stopPropagation();var text=extract(el);var label=btn.querySelector('span:last-child');
+     copyText(text).then(function(){
+       window.__kkLastCopiedQuestion=text;btn.classList.add('copied');label.textContent='تم النسخ ✓';
+       if(window.__kkCopyResetTimer)clearTimeout(window.__kkCopyResetTimer);
+       window.__kkCopyResetTimer=setTimeout(function(){btn.classList.remove('copied');label.textContent='نسخ السؤال';},2200);
+     }).catch(function(){label.textContent='تعذر النسخ — حدد النص وانسخه';setTimeout(function(){label.textContent='نسخ السؤال';},2500);});
+   });
+   el.appendChild(btn);
+ }
+ function scan(root){
+   if(!root||root.nodeType!==1)return;
+   if(root.matches&&root.matches(cardSelector))makeButton(root);
+   // كل بطاقة سؤال تأخذ زرًا واحدًا شاملًا للسؤال والخيارات، ولا نكرر الأزرار داخلها.
+   root.querySelectorAll(cardSelector).forEach(makeButton);
+   root.querySelectorAll('.report-question,.kk-question-prompt,.kk-daily-question-prompt,article p,article li').forEach(function(el){
+     if(el.closest(cardSelector))return;makeButton(el);
+   });
+ }
+ function start(){scan(document.body);var observer=new MutationObserver(function(records){records.forEach(function(rec){rec.addedNodes.forEach(function(n){if(n.nodeType===1)scan(n);});});});observer.observe(document.body,{childList:true,subtree:true});}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
