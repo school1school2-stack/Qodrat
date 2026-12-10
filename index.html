@@ -8944,7 +8944,7 @@ table { max-width: 100%; }
 
 
 <style id="contextual-ai-helper-style">
-#contextual-ai-helper{position:fixed;right:18px;bottom:105px;z-index:999998;display:flex;align-items:center;gap:9px;border:0;border-radius:999px;padding:11px 16px;background:linear-gradient(135deg,#087f70,#0d9488);color:#fff;font-family:inherit;font-size:13px;font-weight:900;box-shadow:0 7px 22px rgba(15,118,110,.28);cursor:pointer;direction:rtl;touch-action:manipulation}
+#contextual-ai-helper{position:fixed;right:18px;bottom:105px;left:auto;top:auto;z-index:999998;display:flex;align-items:center;gap:9px;border:0;border-radius:999px;padding:11px 16px;background:linear-gradient(135deg,#087f70,#0d9488);color:#fff;font-family:inherit;font-size:13px;font-weight:900;box-shadow:0 7px 22px rgba(15,118,110,.28);cursor:grab;direction:rtl;touch-action:none;user-select:none;-webkit-user-select:none;box-sizing:border-box}#contextual-ai-helper.is-dragging{cursor:grabbing;transition:none}
 #contextual-ai-helper .ai-helper-icon{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);font-size:19px}
 #contextual-ai-helper:active{transform:scale(.97)}
 @media(max-width:640px){#contextual-ai-helper{right:12px;bottom:100px;padding:9px 12px;font-size:12px}#contextual-ai-helper .ai-helper-icon{width:28px;height:28px}}
@@ -8958,6 +8958,16 @@ table { max-width: 100%; }
   window.__contextualAIHelperInstalled=true;
   var lastContext='';
   var helper=document.getElementById('contextual-ai-helper');
+  if(!helper)return;
+  var AI_POS_KEY='kashkool_contextual_ai_helper_position_v1';
+  var aiDown=false,aiDragged=false,aiStartX=0,aiStartY=0,aiBaseLeft=0,aiBaseTop=0,aiPointer=null,suppressAiClick=false;
+  function aiClamp(left,top){var margin=8,w=helper.offsetWidth||150,h=helper.offsetHeight||48;var vw=Math.max(1,document.documentElement.clientWidth||innerWidth),vh=Math.max(1,innerHeight||document.documentElement.clientHeight);left=Math.max(margin,Math.min(left,vw-w-margin));top=Math.max(margin,Math.min(top,vh-h-margin));helper.style.left=left+'px';helper.style.top=top+'px';helper.style.right='auto';helper.style.bottom='auto';}
+  try{var savedAI=JSON.parse(localStorage.getItem(AI_POS_KEY)||'null');if(savedAI&&Number.isFinite(savedAI.left)&&Number.isFinite(savedAI.top))aiClamp(savedAI.left,savedAI.top);}catch(e){}
+  helper.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'&&e.button!==0)return;aiDown=true;aiDragged=false;aiPointer=e.pointerId;aiStartX=e.clientX;aiStartY=e.clientY;var r=helper.getBoundingClientRect();aiBaseLeft=r.left;aiBaseTop=r.top;helper.classList.add('is-dragging');try{helper.setPointerCapture(e.pointerId);}catch(err){}});
+  helper.addEventListener('pointermove',function(e){if(!aiDown||e.pointerId!==aiPointer)return;var dx=e.clientX-aiStartX,dy=e.clientY-aiStartY;if(Math.hypot(dx,dy)>6)aiDragged=true;if(aiDragged){e.preventDefault();aiClamp(aiBaseLeft+dx,aiBaseTop+dy);}});
+  function finishAiDrag(e){if(!aiDown||e.pointerId!==aiPointer)return;aiDown=false;helper.classList.remove('is-dragging');try{if(helper.hasPointerCapture(e.pointerId))helper.releasePointerCapture(e.pointerId);}catch(err){}aiPointer=null;if(aiDragged){var r=helper.getBoundingClientRect();try{localStorage.setItem(AI_POS_KEY,JSON.stringify({left:r.left,top:r.top}));}catch(err){}suppressAiClick=true;setTimeout(function(){suppressAiClick=false;aiDragged=false;},180);}}
+  helper.addEventListener('pointerup',finishAiDrag);helper.addEventListener('pointercancel',finishAiDrag);
+  window.addEventListener('resize',function(){var r=helper.getBoundingClientRect();aiClamp(r.left,r.top);},{passive:true});
   function cleanText(el){return (el&&el.innerText?el.innerText:'').replace(/\s+/g,' ').trim();}
   function rememberTarget(target){
     if(!target||!helper||helper.contains(target))return;
@@ -8985,7 +8995,8 @@ table { max-width: 100%; }
   document.addEventListener('selectionchange',function(){
     try{var t=String(window.getSelection?window.getSelection():'').trim();if(t.length>1)lastContext=t.slice(0,6000);}catch(e){}
   });
-  helper.addEventListener('click',function(){
+  helper.addEventListener('click',function(e){
+    if(suppressAiClick){e.preventDefault();e.stopPropagation();return;}
     var selected='';
     try{selected=String(window.getSelection?window.getSelection():'').trim();}catch(e){}
     var context=selected.length>1?selected:lastContext;
