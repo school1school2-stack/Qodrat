@@ -8989,12 +8989,44 @@ table { max-width: 100%; }
     var selected='';
     try{selected=String(window.getSelection?window.getSelection():'').trim();}catch(e){}
     var context=selected.length>1?selected:lastContext;
-    var prompt=context
-      ? 'أنت مساعد تعليمي متخصص في القدرات اللفظية وفق أسلوب الاختبارات في المملكة العربية السعودية. أريد أن تشرح لي الجزء التالي الذي اخترته من كشكول القدرات، وتوضح فكرته وعلاقته وطريقة فهمه، وإذا كان سؤال اختيار من متعدد فحلله وبيّن سبب صحة الإجابة ولماذا بقية الخيارات غير مناسبة. استخدم شرحًا عربيًا واضحًا ومختصرًا مناسبًا للطالب.\n\nالنص المحدد من الكشكول:\n«'+context+'»\n\nاشرح هذا الجزء وأجب عن سؤالي حوله.'
-      : 'أنت مساعد تعليمي متخصص في القدرات اللفظية السعودية. ساعدني في فهم الجزء الذي أريد السؤال عنه في كشكول القدرات. اطلب مني لصق السؤال أو تحديد الفقرة التي أحتاج شرحها.';
+    var prompt='أنا طالب أستخدم كشكول القدرات اللفظية السعودي. أريدك أن تساعدني في فهم سؤال أو فقرة من الكشكول. سأُلصق النص هنا في الرسالة التالية؛ اشرحه لي بالعربية شرحًا واضحًا ومختصرًا، وإذا كان سؤال اختيار من متعدد فحلله ووضح سبب الإجابة الصحيحة.';
     var url='https://chatgpt.com/?q='+encodeURIComponent(prompt);
     window.open(url,'_blank','noopener');
   });
+})();
+</script>
+
+
+
+<style id="kk-copy-question-style">
+.kk-copyable-block{position:relative!important;padding-bottom:34px!important}
+.kk-copy-question-btn{display:inline-flex!important;align-items:center!important;gap:6px!important;margin:7px 0 2px auto!important;padding:6px 11px!important;border:1px solid #cbd5e1!important;border-radius:10px!important;background:#f8fafc!important;color:#334155!important;font:800 11px/1.4 inherit!important;cursor:pointer!important;direction:rtl!important;box-shadow:none!important;touch-action:manipulation!important}
+.kk-copy-question-btn:active{transform:scale(.97)}
+.kk-copy-question-btn.copied{background:#ecfdf5!important;border-color:#86efac!important;color:#047857!important}
+@media(max-width:640px){.kk-copy-question-btn{font-size:10px!important;padding:7px 10px!important;min-height:32px!important}}
+</style>
+<script id="kk-copy-question-script">
+(function(){
+ if(window.__kkCopyQuestionsInstalled)return;window.__kkCopyQuestionsInstalled=true;
+ var selectors='[data-question],.question-card,.question-container,.question,.question-text,.q-text,article li,article p';
+ function textOf(el){var clone=el.cloneNode(true);clone.querySelectorAll('button,.kk-copy-question-btn,script,style').forEach(function(n){n.remove()});return (clone.innerText||clone.textContent||'').replace(/\s+/g,' ').trim();}
+ function addButtons(root){
+  var nodes=[];if(root&&root.matches&&root.matches(selectors))nodes.push(root);
+  if(root&&root.querySelectorAll)nodes=nodes.concat(Array.from(root.querySelectorAll(selectors)));
+  nodes.forEach(function(el){
+   if(el.dataset.kkCopyReady==='1'||el.closest('#contextual-ai-helper')||el.closest('.kk-copy-question-btn'))return;
+   var txt=textOf(el);if(txt.length<8||txt.length>6000)return;
+   // لا نضيف زرًا إلى حاوية عامة تحتوي أسئلة متعددة.
+   if(el.querySelector&&el.querySelector('[data-question],.question-card,.question-container,.question'))return;
+   el.dataset.kkCopyReady='1';el.classList.add('kk-copyable-block');
+   var btn=document.createElement('button');btn.type='button';btn.className='kk-copy-question-btn';btn.innerHTML='<span aria-hidden="true">⧉</span><span>نسخ السؤال</span>';
+   btn.setAttribute('aria-label','نسخ نص السؤال أو الفقرة');
+   btn.addEventListener('click',async function(e){e.preventDefault();e.stopPropagation();var value=textOf(el);try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(value)}else{var ta=document.createElement('textarea');ta.value=value;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}btn.classList.add('copied');btn.querySelector('span:last-child').textContent='تم النسخ ✓';if(window.__kkLastCopiedQuestionTimer)clearTimeout(window.__kkLastCopiedQuestionTimer);window.__kkLastCopiedQuestionTimer=setTimeout(function(){btn.classList.remove('copied');btn.querySelector('span:last-child').textContent='نسخ السؤال'},1800)}catch(err){btn.querySelector('span:last-child').textContent='تعذر النسخ';}});
+   el.appendChild(btn);
+  });
+ }
+ function start(){addButtons(document);var obs=new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)addButtons(n)})})});obs.observe(document.body,{childList:true,subtree:true});}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
 
