@@ -9077,7 +9077,8 @@ table { max-width: 100%; }
  }
  function makeButton(el){
    if(!el||el.dataset.kkCopyReady==='1')return;
-   if(el.closest('#contextual-ai-helper,.kk-copy-question-btn'))return;
+   // كنز المفردات وخريطة العلاقات: نكتفي بزر مناقشة البطاقة كاملة الموجود داخل البطاقة، ولا نضيف أزرارًا لكل فقرة أو جزء.
+   if(el.closest('#contextual-ai-helper,.kk-copy-question-btn,#kk-vocab-list article,#kk-relation-map-list article'))return;
    var value=extract(el);if(value.length<3||value.length>10000)return;
    el.dataset.kkCopyReady='1';el.classList.add('kk-copyable-block');
    var btn=document.createElement('button');btn.type='button';btn.className='kk-copy-question-btn';
