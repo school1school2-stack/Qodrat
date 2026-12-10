@@ -8636,19 +8636,37 @@ ${jsonStr}
             document.getElementById('kk-vocab-admin-tools').classList.toggle('hidden',!kkIsManager());
             kkRefresh('vocab');openModal('modal-vocabulary-treasure');
         }
+        // يحتفظ بالبطاقات الظاهرة حتى تُرسل البطاقة كاملة إلى المساعد الذكي.
+        window.kkVocabularyVisibleRows=[];
+        function kkDiscussVocabularyCard(index){
+            const x=window.kkVocabularyVisibleRows[index];if(!x)return;
+            const card='الكلمة: '+(x.w||'')+'\nالمعنى: '+(x.m||'غير مذكور')+'\nالمرادف: '+(x.s||'غير مذكور')+'\nالضد: '+(x.a||'غير مذكور')+'\nمثال: '+(x.e||'غير مذكور');
+            const prompt='أريد أن تناقش معي بطاقة مفردة كاملة من كنز المفردات في كشكول القدرات اللفظية السعودي. تعامل مع الكلمة وجميع أجزائها كوحدة واحدة مترابطة، ولا تفصلها إلى مناقشات مستقلة. ابدأ بسؤالي عما أفهمه من الكلمة، ثم وجّهني بأسئلة وتلميحات قصيرة. اربط المعنى بالمرادف والضد والمثال، ووضّح الفروق الدقيقة بينها، ثم أعطني تطبيقًا قصيرًا للتأكد من فهمي. لا تكشف الإجابة أو التفسير كاملًا دفعة واحدة؛ ناقشني خطوة بخطوة بالعربية الواضحة.\n\nالبطاقة كاملة:\n'+card;
+            window.open('https://chatgpt.com/?q='+encodeURIComponent(prompt),'_blank','noopener');
+        }
         function renderVocabularyTreasure(){
             const box=document.getElementById('kk-vocab-list');if(!box)return;
             const q=(document.getElementById('kk-vocab-search')?.value||'').trim().toLowerCase();
             const rows=kkItems('vocab').filter(x=>[x.w,x.m,x.s,x.a,x.e].join(' ').toLowerCase().includes(q));
-            box.innerHTML=rows.length?rows.map((x,i)=>`<article class="rounded-2xl border border-sky-100 bg-gradient-to-br from-white to-sky-50 p-3.5 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0"><span class="w-7 h-7 shrink-0 rounded-lg bg-sky-100 text-sky-800 flex items-center justify-center text-xs font-black">${i+1}</span><h4 class="text-lg font-black text-sky-900">${kkEscape(x.w)}</h4></div><span class="text-[10px] font-black bg-sky-100 text-sky-800 rounded-full px-2 py-1">مفردة</span></div><p class="text-xs font-bold text-slate-800"><b class="text-sky-700">المعنى:</b> ${kkEscape(x.m)}</p><p class="text-xs font-bold text-slate-700"><b class="text-emerald-700">المرادف:</b> ${kkEscape(x.s)}</p><p class="text-xs font-bold text-slate-700"><b class="text-rose-700">الضد:</b> ${kkEscape(x.a)}</p><p class="text-[11px] text-slate-500 border-t border-sky-100 pt-2">مثال: ${kkEscape(x.e)}</p></article>`).join(''):'<div class="sm:col-span-2 rounded-xl bg-slate-50 p-6 text-center text-sm font-bold text-slate-500">لا توجد كلمة مطابقة. جرّب البحث بكلمة أخرى.</div>';
+            window.kkVocabularyVisibleRows=rows;
+            box.innerHTML=rows.length?rows.map((x,i)=>`<article class="rounded-2xl border border-sky-100 bg-gradient-to-br from-white to-sky-50 p-3.5 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0"><span class="w-7 h-7 shrink-0 rounded-lg bg-sky-100 text-sky-800 flex items-center justify-center text-xs font-black">${i+1}</span><h4 class="text-lg font-black text-sky-900">${kkEscape(x.w)}</h4></div><span class="text-[10px] font-black bg-sky-100 text-sky-800 rounded-full px-2 py-1">مفردة</span></div><p class="text-xs font-bold text-slate-800"><b class="text-sky-700">المعنى:</b> ${kkEscape(x.m)}</p><p class="text-xs font-bold text-slate-700"><b class="text-emerald-700">المرادف:</b> ${kkEscape(x.s)}</p><p class="text-xs font-bold text-slate-700"><b class="text-rose-700">الضد:</b> ${kkEscape(x.a)}</p><p class="text-[11px] text-slate-500 border-t border-sky-100 pt-2">مثال: ${kkEscape(x.e)}</p><button type="button" onclick="kkDiscussVocabularyCard(${i})" class="mt-1 w-full rounded-xl border border-violet-200 bg-violet-50 hover:bg-violet-100 text-violet-800 px-3 py-2.5 text-xs font-black flex items-center justify-center gap-2"><span aria-hidden="true">✦</span> ناقش البطاقة كاملة مع الذكاء</button></article>`).join(''):'<div class="sm:col-span-2 rounded-xl bg-slate-50 p-6 text-center text-sm font-bold text-slate-500">لا توجد كلمة مطابقة. جرّب البحث بكلمة أخرى.</div>';
         }
         function openRelationshipMap(){
             document.getElementById('kk-relation-admin-tools').classList.toggle('hidden',!kkIsManager());
             kkRefresh('relation');openModal('modal-relationship-map');
         }
+        // يحتفظ ببطاقات العلاقات الظاهرة لإرسال العلاقة كاملة إلى المساعد الذكي.
+        window.kkRelationshipVisibleRows=[];
+        function kkDiscussRelationshipCard(index){
+            const x=window.kkRelationshipVisibleRows[index];if(!x)return;
+            const card='نوع العلاقة: '+(x.n||'')+'\nشرح العلاقة: '+(x.d||'غير مذكور')+'\nمثال العلاقة: '+(x.e||'غير مذكور')+'\nتوضيح المثال: '+(x.x||'غير مذكور');
+            const prompt='أريد أن تناقش معي بطاقة كاملة من خريطة العلاقات في كشكول القدرات اللفظية السعودي. تعامل مع نوع العلاقة وشرحها ومثالها وتوضيح المثال كوحدة واحدة مترابطة، ولا تناقش كل جزء منفصلًا. ابدأ بسؤالي كيف أفهم العلاقة، ثم وجّهني بأسئلة وتلميحات قصيرة لأكتشف الرابط بنفسي. وضّح كيف ينطبق الشرح على المثال، ثم أعطني مثالًا جديدًا مشابهًا واختبر قدرتي على تمييز العلاقة من علاقة قريبة قد تختلط بها. لا تكشف الشرح كاملًا دفعة واحدة؛ ناقشني خطوة بخطوة بالعربية الواضحة.\n\nبطاقة العلاقة كاملة:\n'+card;
+            window.open('https://chatgpt.com/?q='+encodeURIComponent(prompt),'_blank','noopener');
+        }
         function renderRelationshipCards(){
             const box=document.getElementById('kk-relation-map-list');if(!box)return;
-            box.innerHTML=kkItems('relation').map((x,i)=>`<article class="rounded-2xl border border-emerald-100 bg-white p-3.5 shadow-sm"><div class="flex items-center gap-2 mb-2"><span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-black">${i+1}</span><h4 class="font-black text-emerald-900 text-sm">${kkEscape(x.n)}</h4></div><p class="text-xs text-slate-600 font-bold leading-6">${kkEscape(x.d)}</p><div class="mt-2 rounded-xl bg-emerald-50 border border-emerald-100 p-2"><p class="text-sm font-black text-slate-900">${kkEscape(x.e)}</p><p class="text-[11px] text-emerald-800 font-bold mt-1">${kkEscape(x.x)}</p></div></article>`).join('')||'<p class="text-xs text-slate-500">لا توجد علاقات مضافة بعد.</p>';
+            const rows=kkItems('relation');window.kkRelationshipVisibleRows=rows;
+            box.innerHTML=rows.map((x,i)=>`<article class="rounded-2xl border border-emerald-100 bg-white p-3.5 shadow-sm"><div class="flex items-center gap-2 mb-2"><span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-black">${i+1}</span><h4 class="font-black text-emerald-900 text-sm">${kkEscape(x.n)}</h4></div><p class="text-xs text-slate-600 font-bold leading-6">${kkEscape(x.d)}</p><div class="mt-2 rounded-xl bg-emerald-50 border border-emerald-100 p-2"><p class="text-sm font-black text-slate-900">${kkEscape(x.e)}</p><p class="text-[11px] text-emerald-800 font-bold mt-1">${kkEscape(x.x)}</p></div><button type="button" onclick="kkDiscussRelationshipCard(${i})" class="mt-2 w-full rounded-xl border border-violet-200 bg-violet-50 hover:bg-violet-100 text-violet-800 px-3 py-2.5 text-xs font-black flex items-center justify-center gap-2"><span aria-hidden="true">✦</span> ناقش العلاقة كاملة مع الذكاء</button></article>`).join('')||'<p class="text-xs text-slate-500">لا توجد علاقات مضافة بعد.</p>';
         }
 </script>
 
