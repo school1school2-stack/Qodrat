@@ -8636,19 +8636,37 @@ ${jsonStr}
             document.getElementById('kk-vocab-admin-tools').classList.toggle('hidden',!kkIsManager());
             kkRefresh('vocab');openModal('modal-vocabulary-treasure');
         }
+        // يحتفظ بالبطاقات الظاهرة حتى تُرسل البطاقة كاملة إلى المساعد الذكي.
+        window.kkVocabularyVisibleRows=[];
+        function kkDiscussVocabularyCard(index){
+            const x=window.kkVocabularyVisibleRows[index];if(!x)return;
+            const card='الكلمة: '+(x.w||'')+'\nالمعنى: '+(x.m||'غير مذكور')+'\nالمرادف: '+(x.s||'غير مذكور')+'\nالضد: '+(x.a||'غير مذكور')+'\nمثال: '+(x.e||'غير مذكور');
+            const prompt='أريد أن تناقش معي بطاقة مفردة كاملة من كنز المفردات في كشكول القدرات اللفظية السعودي. تعامل مع الكلمة وجميع أجزائها كوحدة واحدة مترابطة، ولا تفصلها إلى مناقشات مستقلة. ابدأ بسؤالي عما أفهمه من الكلمة، ثم وجّهني بأسئلة وتلميحات قصيرة. اربط المعنى بالمرادف والضد والمثال، ووضّح الفروق الدقيقة بينها، ثم أعطني تطبيقًا قصيرًا للتأكد من فهمي. لا تكشف الإجابة أو التفسير كاملًا دفعة واحدة؛ ناقشني خطوة بخطوة بالعربية الواضحة.\n\nالبطاقة كاملة:\n'+card;
+            window.open('https://chatgpt.com/?q='+encodeURIComponent(prompt),'_blank','noopener');
+        }
         function renderVocabularyTreasure(){
             const box=document.getElementById('kk-vocab-list');if(!box)return;
             const q=(document.getElementById('kk-vocab-search')?.value||'').trim().toLowerCase();
             const rows=kkItems('vocab').filter(x=>[x.w,x.m,x.s,x.a,x.e].join(' ').toLowerCase().includes(q));
-            box.innerHTML=rows.length?rows.map((x,i)=>`<article class="rounded-2xl border border-sky-100 bg-gradient-to-br from-white to-sky-50 p-3.5 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0"><span class="w-7 h-7 shrink-0 rounded-lg bg-sky-100 text-sky-800 flex items-center justify-center text-xs font-black">${i+1}</span><h4 class="text-lg font-black text-sky-900">${kkEscape(x.w)}</h4></div><span class="text-[10px] font-black bg-sky-100 text-sky-800 rounded-full px-2 py-1">مفردة</span></div><p class="text-xs font-bold text-slate-800"><b class="text-sky-700">المعنى:</b> ${kkEscape(x.m)}</p><p class="text-xs font-bold text-slate-700"><b class="text-emerald-700">المرادف:</b> ${kkEscape(x.s)}</p><p class="text-xs font-bold text-slate-700"><b class="text-rose-700">الضد:</b> ${kkEscape(x.a)}</p><p class="text-[11px] text-slate-500 border-t border-sky-100 pt-2">مثال: ${kkEscape(x.e)}</p></article>`).join(''):'<div class="sm:col-span-2 rounded-xl bg-slate-50 p-6 text-center text-sm font-bold text-slate-500">لا توجد كلمة مطابقة. جرّب البحث بكلمة أخرى.</div>';
+            window.kkVocabularyVisibleRows=rows;
+            box.innerHTML=rows.length?rows.map((x,i)=>`<article class="rounded-2xl border border-sky-100 bg-gradient-to-br from-white to-sky-50 p-3.5 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0"><span class="w-7 h-7 shrink-0 rounded-lg bg-sky-100 text-sky-800 flex items-center justify-center text-xs font-black">${i+1}</span><h4 class="text-lg font-black text-sky-900">${kkEscape(x.w)}</h4></div><span class="text-[10px] font-black bg-sky-100 text-sky-800 rounded-full px-2 py-1">مفردة</span></div><p class="text-xs font-bold text-slate-800"><b class="text-sky-700">المعنى:</b> ${kkEscape(x.m)}</p><p class="text-xs font-bold text-slate-700"><b class="text-emerald-700">المرادف:</b> ${kkEscape(x.s)}</p><p class="text-xs font-bold text-slate-700"><b class="text-rose-700">الضد:</b> ${kkEscape(x.a)}</p><p class="text-[11px] text-slate-500 border-t border-sky-100 pt-2">مثال: ${kkEscape(x.e)}</p><button type="button" onclick="kkDiscussVocabularyCard(${i})" class="mt-1 w-full rounded-xl border border-violet-200 bg-violet-50 hover:bg-violet-100 text-violet-800 px-3 py-2.5 text-xs font-black flex items-center justify-center gap-2"><span aria-hidden="true">✦</span> ناقش البطاقة كاملة مع الذكاء</button></article>`).join(''):'<div class="sm:col-span-2 rounded-xl bg-slate-50 p-6 text-center text-sm font-bold text-slate-500">لا توجد كلمة مطابقة. جرّب البحث بكلمة أخرى.</div>';
         }
         function openRelationshipMap(){
             document.getElementById('kk-relation-admin-tools').classList.toggle('hidden',!kkIsManager());
             kkRefresh('relation');openModal('modal-relationship-map');
         }
+        // يحتفظ ببطاقات العلاقات الظاهرة لإرسال العلاقة كاملة إلى المساعد الذكي.
+        window.kkRelationshipVisibleRows=[];
+        function kkDiscussRelationshipCard(index){
+            const x=window.kkRelationshipVisibleRows[index];if(!x)return;
+            const card='نوع العلاقة: '+(x.n||'')+'\nشرح العلاقة: '+(x.d||'غير مذكور')+'\nمثال العلاقة: '+(x.e||'غير مذكور')+'\nتوضيح المثال: '+(x.x||'غير مذكور');
+            const prompt='أريد أن تناقش معي بطاقة كاملة من خريطة العلاقات في كشكول القدرات اللفظية السعودي. تعامل مع نوع العلاقة وشرحها ومثالها وتوضيح المثال كوحدة واحدة مترابطة، ولا تناقش كل جزء منفصلًا. ابدأ بسؤالي كيف أفهم العلاقة، ثم وجّهني بأسئلة وتلميحات قصيرة لأكتشف الرابط بنفسي. وضّح كيف ينطبق الشرح على المثال، ثم أعطني مثالًا جديدًا مشابهًا واختبر قدرتي على تمييز العلاقة من علاقة قريبة قد تختلط بها. لا تكشف الشرح كاملًا دفعة واحدة؛ ناقشني خطوة بخطوة بالعربية الواضحة.\n\nبطاقة العلاقة كاملة:\n'+card;
+            window.open('https://chatgpt.com/?q='+encodeURIComponent(prompt),'_blank','noopener');
+        }
         function renderRelationshipCards(){
             const box=document.getElementById('kk-relation-map-list');if(!box)return;
-            box.innerHTML=kkItems('relation').map((x,i)=>`<article class="rounded-2xl border border-emerald-100 bg-white p-3.5 shadow-sm"><div class="flex items-center gap-2 mb-2"><span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-black">${i+1}</span><h4 class="font-black text-emerald-900 text-sm">${kkEscape(x.n)}</h4></div><p class="text-xs text-slate-600 font-bold leading-6">${kkEscape(x.d)}</p><div class="mt-2 rounded-xl bg-emerald-50 border border-emerald-100 p-2"><p class="text-sm font-black text-slate-900">${kkEscape(x.e)}</p><p class="text-[11px] text-emerald-800 font-bold mt-1">${kkEscape(x.x)}</p></div></article>`).join('')||'<p class="text-xs text-slate-500">لا توجد علاقات مضافة بعد.</p>';
+            const rows=kkItems('relation');window.kkRelationshipVisibleRows=rows;
+            box.innerHTML=rows.map((x,i)=>`<article class="rounded-2xl border border-emerald-100 bg-white p-3.5 shadow-sm"><div class="flex items-center gap-2 mb-2"><span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-black">${i+1}</span><h4 class="font-black text-emerald-900 text-sm">${kkEscape(x.n)}</h4></div><p class="text-xs text-slate-600 font-bold leading-6">${kkEscape(x.d)}</p><div class="mt-2 rounded-xl bg-emerald-50 border border-emerald-100 p-2"><p class="text-sm font-black text-slate-900">${kkEscape(x.e)}</p><p class="text-[11px] text-emerald-800 font-bold mt-1">${kkEscape(x.x)}</p></div><button type="button" onclick="kkDiscussRelationshipCard(${i})" class="mt-2 w-full rounded-xl border border-violet-200 bg-violet-50 hover:bg-violet-100 text-violet-800 px-3 py-2.5 text-xs font-black flex items-center justify-center gap-2"><span aria-hidden="true">✦</span> ناقش العلاقة كاملة مع الذكاء</button></article>`).join('')||'<p class="text-xs text-slate-500">لا توجد علاقات مضافة بعد.</p>';
         }
 </script>
 
@@ -8944,10 +8962,10 @@ table { max-width: 100%; }
 
 
 <style id="contextual-ai-helper-style">
-#contextual-ai-helper{position:fixed;right:18px;bottom:22px;z-index:999999;display:flex;align-items:center;gap:9px;border:0;border-radius:999px;padding:11px 16px;background:linear-gradient(135deg,#087f70,#0d9488);color:#fff;font-family:inherit;font-size:13px;font-weight:900;box-shadow:0 7px 22px rgba(15,118,110,.28);cursor:pointer;direction:rtl;touch-action:manipulation}
+#contextual-ai-helper{position:fixed;right:18px;bottom:105px;left:auto;top:auto;z-index:999998;display:flex;align-items:center;gap:9px;border:0;border-radius:999px;padding:11px 16px;background:linear-gradient(135deg,#087f70,#0d9488);color:#fff;font-family:inherit;font-size:13px;font-weight:900;box-shadow:0 7px 22px rgba(15,118,110,.28);cursor:grab;direction:rtl;touch-action:none;user-select:none;-webkit-user-select:none;box-sizing:border-box}#contextual-ai-helper.is-dragging{cursor:grabbing;transition:none}
 #contextual-ai-helper .ai-helper-icon{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);font-size:19px}
 #contextual-ai-helper:active{transform:scale(.97)}
-@media(max-width:640px){#contextual-ai-helper{right:12px;bottom:14px;padding:9px 12px;font-size:12px}#contextual-ai-helper .ai-helper-icon{width:28px;height:28px}}
+@media(max-width:640px){#contextual-ai-helper{right:12px;bottom:100px;padding:9px 12px;font-size:12px}#contextual-ai-helper .ai-helper-icon{width:28px;height:28px}}
 </style>
 <button id="contextual-ai-helper" type="button" aria-label="اسأل ChatGPT عن الجزء الذي ضغطت عليه" title="اسأل عن السؤال أو الفقرة المحددة">
   <span class="ai-helper-icon" aria-hidden="true">✦</span><span>اسأل الذكاء</span>
@@ -8958,6 +8976,16 @@ table { max-width: 100%; }
   window.__contextualAIHelperInstalled=true;
   var lastContext='';
   var helper=document.getElementById('contextual-ai-helper');
+  if(!helper)return;
+  var AI_POS_KEY='kashkool_contextual_ai_helper_position_v1';
+  var aiDown=false,aiDragged=false,aiStartX=0,aiStartY=0,aiBaseLeft=0,aiBaseTop=0,aiPointer=null,suppressAiClick=false;
+  function aiClamp(left,top){var margin=8,w=helper.offsetWidth||150,h=helper.offsetHeight||48;var vw=Math.max(1,document.documentElement.clientWidth||innerWidth),vh=Math.max(1,innerHeight||document.documentElement.clientHeight);left=Math.max(margin,Math.min(left,vw-w-margin));top=Math.max(margin,Math.min(top,vh-h-margin));helper.style.left=left+'px';helper.style.top=top+'px';helper.style.right='auto';helper.style.bottom='auto';}
+  try{var savedAI=JSON.parse(localStorage.getItem(AI_POS_KEY)||'null');if(savedAI&&Number.isFinite(savedAI.left)&&Number.isFinite(savedAI.top))aiClamp(savedAI.left,savedAI.top);}catch(e){}
+  helper.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'&&e.button!==0)return;aiDown=true;aiDragged=false;aiPointer=e.pointerId;aiStartX=e.clientX;aiStartY=e.clientY;var r=helper.getBoundingClientRect();aiBaseLeft=r.left;aiBaseTop=r.top;helper.classList.add('is-dragging');try{helper.setPointerCapture(e.pointerId);}catch(err){}});
+  helper.addEventListener('pointermove',function(e){if(!aiDown||e.pointerId!==aiPointer)return;var dx=e.clientX-aiStartX,dy=e.clientY-aiStartY;if(Math.hypot(dx,dy)>6)aiDragged=true;if(aiDragged){e.preventDefault();aiClamp(aiBaseLeft+dx,aiBaseTop+dy);}});
+  function finishAiDrag(e){if(!aiDown||e.pointerId!==aiPointer)return;aiDown=false;helper.classList.remove('is-dragging');try{if(helper.hasPointerCapture(e.pointerId))helper.releasePointerCapture(e.pointerId);}catch(err){}aiPointer=null;if(aiDragged){var r=helper.getBoundingClientRect();try{localStorage.setItem(AI_POS_KEY,JSON.stringify({left:r.left,top:r.top}));}catch(err){}suppressAiClick=true;setTimeout(function(){suppressAiClick=false;aiDragged=false;},180);}}
+  helper.addEventListener('pointerup',finishAiDrag);helper.addEventListener('pointercancel',finishAiDrag);
+  window.addEventListener('resize',function(){var r=helper.getBoundingClientRect();aiClamp(r.left,r.top);},{passive:true});
   function cleanText(el){return (el&&el.innerText?el.innerText:'').replace(/\s+/g,' ').trim();}
   function rememberTarget(target){
     if(!target||!helper||helper.contains(target))return;
@@ -8985,7 +9013,8 @@ table { max-width: 100%; }
   document.addEventListener('selectionchange',function(){
     try{var t=String(window.getSelection?window.getSelection():'').trim();if(t.length>1)lastContext=t.slice(0,6000);}catch(e){}
   });
-  helper.addEventListener('click',function(){
+  helper.addEventListener('click',function(e){
+    if(suppressAiClick){e.preventDefault();e.stopPropagation();return;}
     var selected='';
     try{selected=String(window.getSelection?window.getSelection():'').trim();}catch(e){}
     var context=selected.length>1?selected:lastContext;
@@ -9021,9 +9050,30 @@ table { max-width: 100%; }
    });
  }
  function extract(el){
-   var clone=el.cloneNode(true);
-   clone.querySelectorAll('.kk-copy-question-btn,#contextual-ai-helper,button,script,style,.exp-box').forEach(function(n){n.remove();});
-   return (clone.innerText||clone.textContent||'').replace(/[\t\u00a0]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+   // لا نحذف أزرار الخيارات؛ فهي عناصر button فعلية داخل opts-box.
+   // نستخرج نص السؤال من موضعه، ثم نص كل خيار على حدة.
+   var promptEl=el.querySelector('.kk-question-prompt,.kk-daily-question-prompt') ||
+     el.querySelector(':scope > .flex.flex-wrap.justify-between.items-start > p') ||
+     el.querySelector(':scope > p');
+   var question=promptEl?(promptEl.innerText||promptEl.textContent||'').trim():'';
+   var opts=el.querySelector('.opts-box');
+   var optionButtons=opts?Array.from(opts.querySelectorAll('button')):[];
+   var letters=['أ','ب','ج','د','هـ','و'];
+   var options=optionButtons.map(function(btn,index){
+     var copy=btn.cloneNode(true);
+     copy.querySelectorAll('.icon, i, svg').forEach(function(n){n.remove();});
+     var value=(copy.innerText||copy.textContent||'').replace(/[\t\u00a0]+/g,' ').replace(/\s+/g,' ').trim();
+     if(!value)return '';
+     // إزالة الترقيم الموجود مسبقًا حتى لا يتكرر عند إضافة الحرف.
+     value=value.replace(/^[\s،؛.\-]*[أبجدهـوA-D][\s)）.\-:：]+/,'').trim();
+     return letters[index]+') '+value;
+   }).filter(Boolean);
+   if(!question && !options.length){
+     var clone=el.cloneNode(true);
+     clone.querySelectorAll('.kk-copy-question-btn,#contextual-ai-helper,button,script,style,.exp-box').forEach(function(n){n.remove();});
+     return (clone.innerText||clone.textContent||'').replace(/[\t\u00a0]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+   }
+   return [question].concat(options).filter(Boolean).join('\n');
  }
  function makeButton(el){
    if(!el||el.dataset.kkCopyReady==='1')return;
