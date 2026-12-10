@@ -1236,6 +1236,29 @@
 
         </section>
 
+        <!-- إضافات رحلة التميز: كنز المفردات وخريطة العلاقات -->
+        <section class="space-y-4 pb-3" aria-label="رحلة التميز">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <span class="inline-flex items-center gap-2 text-xs font-black text-teal-800 bg-teal-50 border border-teal-200 rounded-full px-3 py-1"><i class="fa-solid fa-star text-amber-500"></i> إضافات تعليمية جديدة</span>
+                    <h2 class="text-lg sm:text-xl font-black text-slate-900 mt-2">رحلة التميز 🌟</h2>
+                    <p class="text-xs text-slate-500 font-bold mt-1">وسّع حصيلتك اللغوية وافهم العلاقات بطريقة أسهل.</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button type="button" onclick="playSound('click'); openVocabularyTreasure()" class="group text-right rounded-2xl border-2 border-sky-200 bg-gradient-to-br from-sky-50 via-white to-blue-50 p-4 sm:p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex items-center gap-4">
+                    <span class="w-14 h-14 shrink-0 rounded-2xl bg-sky-100 border border-sky-200 text-sky-700 flex items-center justify-center text-2xl"><i class="fa-solid fa-book-open"></i></span>
+                    <span class="flex-1 min-w-0"><span class="block text-[11px] font-black text-sky-700 mb-1">1 • تعلم كلمات جديدة</span><span class="block text-base sm:text-lg font-black text-slate-900">كنز المفردات 📚</span><span class="block text-xs text-slate-600 font-bold mt-1">معانٍ ومرادفات وأضداد وأمثلة مبسطة.</span></span>
+                    <i class="fa-solid fa-arrow-left text-sky-600 group-hover:-translate-x-1 transition"></i>
+                </button>
+                <button type="button" onclick="playSound('click'); openRelationshipMap()" class="group text-right rounded-2xl border-2 border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-teal-50 p-4 sm:p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex items-center gap-4">
+                    <span class="w-14 h-14 shrink-0 rounded-2xl bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center text-2xl"><i class="fa-solid fa-diagram-project"></i></span>
+                    <span class="flex-1 min-w-0"><span class="block text-[11px] font-black text-emerald-700 mb-1">3 • افهم الرابط</span><span class="block text-base sm:text-lg font-black text-slate-900">خريطة العلاقات 🧩</span><span class="block text-xs text-slate-600 font-bold mt-1">تعرف على أنواع الروابط اللفظية مع أمثلة.</span></span>
+                    <i class="fa-solid fa-arrow-left text-emerald-600 group-hover:-translate-x-1 transition"></i>
+                </button>
+            </div>
+        </section>
+
     </main>
 
     <!-- ==================== MODALS ==================== -->
@@ -1545,6 +1568,31 @@
                 </div>
             </div>
             <div id="mistakes-container" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- MODAL كنز المفردات -->
+    <div id="modal-vocabulary-treasure" class="fixed inset-0 z-[125] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto border-4 border-sky-300 shadow-2xl modal-animate p-4 sm:p-6 space-y-4">
+            <div class="sticky top-0 bg-white/95 backdrop-blur-md pb-3 border-b border-slate-200 flex justify-between items-center gap-2 z-10">
+                <div class="flex items-center gap-3"><span class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-lg"><i class="fa-solid fa-book-open"></i></span><div><h3 class="font-black text-slate-900">كنز المفردات 📚</h3><p class="text-[11px] text-slate-500 font-bold">تعلم معنى الكلمة ومرادفها وضدها.</p></div></div>
+                <button onclick="closeModal('modal-vocabulary-treasure')" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 font-black">✕</button>
+            </div>
+            <input id="kk-vocab-search" type="search" oninput="renderVocabularyTreasure()" placeholder="ابحث عن كلمة أو معنى..." class="w-full border-2 border-sky-200 focus:border-sky-500 rounded-xl px-4 py-3 text-sm font-bold outline-none">
+            <div id="kk-vocab-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <p class="text-[10px] text-slate-400 font-bold text-center">محتوى تأسيسي للمراجعة اللغوية، وليس بديلاً عن التدريب على أسئلة القدرات.</p>
+        </div>
+    </div>
+
+    <!-- MODAL خريطة العلاقات -->
+    <div id="modal-relationship-map" class="fixed inset-0 z-[125] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto border-4 border-emerald-300 shadow-2xl modal-animate p-4 sm:p-6 space-y-4">
+            <div class="sticky top-0 bg-white/95 backdrop-blur-md pb-3 border-b border-slate-200 flex justify-between items-center gap-2 z-10">
+                <div class="flex items-center gap-3"><span class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg"><i class="fa-solid fa-diagram-project"></i></span><div><h3 class="font-black text-slate-900">خريطة العلاقات 🧩</h3><p class="text-[11px] text-slate-500 font-bold">اختر نوع العلاقة لتفهم الرابط بين الكلمتين.</p></div></div>
+                <button onclick="closeModal('modal-relationship-map')" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 font-black">✕</button>
+            </div>
+            <div id="kk-relation-map-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-950 font-bold leading-7">💡 تذكّر: لا يكفي أن تكون الكلمتان مرتبطتين؛ ابحث عن نوع الرابط نفسه، ثم طبّقه على الخيار.</div>
         </div>
     </div>
 
@@ -8460,6 +8508,49 @@ ${jsonStr}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })();
+
+
+        // إضافات تعليمية مستقلة لا تغيّر بنك الأسئلة أو النماذج أو تحدي اليوم.
+        const kkVocabularyItems = [
+            {w:'أريب',m:'ذكيّ وفطن',s:'لبيب، نبيه',a:'غبيّ، بليد',e:'طالب أريب يفهم المسألة من أول شرح.'},
+            {w:'وجل',m:'خوف وفزع',s:'رهبة، خشية',a:'أمن، طمأنينة',e:'شعر بالوجل عند سماع الخبر.'},
+            {w:'نضيد',m:'منظّم ومتراصّ',s:'مرصوص، منسّق',a:'مبعثر، متفرق',e:'وضع الكتب في صف نضيد.'},
+            {w:'ضنين',m:'بخيل أو شديد الإمساك',s:'شحيح',a:'سخيّ، جواد',e:'لا يكن الإنسان ضنينًا بالعلم النافع.'},
+            {w:'أفول',m:'غياب أو غروب',s:'غياب، مغيب',a:'شروق، ظهور',e:'أفول الشمس إيذان بقدوم المساء.'},
+            {w:'دؤوب',m:'مواظب ومجتهد',s:'مثابر، مجدّ',a:'متكاسل، خامل',e:'الطالب الدؤوب يداوم على المراجعة.'},
+            {w:'قَسْوَرَة',m:'الأسد',s:'أسد',a:'—',e:'من ألفاظ اللغة العربية التي تدل على الأسد.'},
+            {w:'الوَنى',m:'الفتور والضعف',s:'الفتور، الكسل',a:'النشاط، العزم',e:'واصل عمله دون وَنى.'},
+            {w:'غضّ',m:'طريّ أو حديث، ويأتي بمعنى خفض',s:'طريّ، ناعم',a:'يابس، خشن',e:'غصن غضّ أي طريّ.'},
+            {w:'مآل',m:'مصير وعاقبة',s:'عاقبة، منتهى',a:'مبدأ، بداية',e:'حسن التخطيط يؤثر في مآل العمل.'},
+            {w:'سَداد',m:'صواب واستقامة',s:'رشاد، صواب',a:'خطأ، انحراف',e:'الرأي السديد هو الرأي الصائب.'},
+            {w:'موئل',m:'ملجأ ومكان يُلجأ إليه',s:'ملاذ، مأوى',a:'—',e:'اتخذ المسافر الظل موئلًا من الحر.'}
+        ];
+        function openVocabularyTreasure(){
+            const search=document.getElementById('kk-vocab-search'); if(search) search.value='';
+            renderVocabularyTreasure(); openModal('modal-vocabulary-treasure');
+        }
+        function renderVocabularyTreasure(){
+            const box=document.getElementById('kk-vocab-list'); if(!box) return;
+            const q=(document.getElementById('kk-vocab-search')?.value||'').trim().toLowerCase();
+            const rows=kkVocabularyItems.filter(x=>[x.w,x.m,x.s,x.a,x.e].join(' ').toLowerCase().includes(q));
+            if(!rows.length){box.innerHTML='<div class="sm:col-span-2 rounded-xl bg-slate-50 p-6 text-center text-sm font-bold text-slate-500">لا توجد كلمة مطابقة. جرّب البحث بكلمة أخرى.</div>';return;}
+            box.innerHTML=rows.map(x=>`<article class="rounded-2xl border border-sky-100 bg-gradient-to-br from-white to-sky-50 p-3.5 space-y-2"><div class="flex items-center justify-between gap-2"><h4 class="text-lg font-black text-sky-900">${x.w}</h4><span class="text-[10px] font-black bg-sky-100 text-sky-800 rounded-full px-2 py-1">مفردة</span></div><p class="text-xs font-bold text-slate-800"><b class="text-sky-700">المعنى:</b> ${x.m}</p><p class="text-xs font-bold text-slate-700"><b class="text-emerald-700">المرادف:</b> ${x.s}</p><p class="text-xs font-bold text-slate-700"><b class="text-rose-700">الضد:</b> ${x.a}</p><p class="text-[11px] text-slate-500 border-t border-sky-100 pt-2">مثال: ${x.e}</p></article>`).join('');
+        }
+        const kkRelationshipItems=[
+            {n:'جزء وكل',d:'إحدى الكلمتين جزء يدخل في تكوين الأخرى.',e:'عجلة : سيارة',x:'العجلة جزء من السيارة.'},
+            {n:'سبب ونتيجة',d:'إحدى الكلمتين تؤدي إلى حدوث الأخرى.',e:'اجتهاد : نجاح',x:'الاجتهاد قد يكون سببًا في النجاح.'},
+            {n:'مكان وساكن',d:'الأولى مكان تعيش فيه الثانية أو تستقر فيه.',e:'خلية : نحل',x:'الخلية مسكن النحل.'},
+            {n:'أداة واستخدام',d:'الأولى أداة تُستخدم في أداء العمل المذكور.',e:'مقص : قص',x:'المقص أداة للقص.'},
+            {n:'شيء ومادته',d:'الأولى شيء صُنع من المادة الثانية.',e:'باب : خشب',x:'قد يُصنع الباب من الخشب.'},
+            {n:'تضاد',d:'الكلمتان تحملان معنيين متقابلين.',e:'ليل : نهار',x:'الليل يقابل النهار.'},
+            {n:'مهنة وأداة',d:'الأداة مما يستخدمه صاحب المهنة في عمله.',e:'نجار : منشار',x:'النجار يستخدم المنشار.'},
+            {n:'كائن وغذاؤه',d:'الثانية مما يتغذى عليه الكائن الأول.',e:'نحلة : رحيق',x:'تتغذى النحلة على رحيق الأزهار.'}
+        ];
+        function openRelationshipMap(){
+            const box=document.getElementById('kk-relation-map-list'); if(!box) return;
+            box.innerHTML=kkRelationshipItems.map((x,i)=>`<article class="rounded-2xl border border-emerald-100 bg-white p-3.5 shadow-sm"><div class="flex items-center gap-2 mb-2"><span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-black">${i+1}</span><h4 class="font-black text-emerald-900 text-sm">${x.n}</h4></div><p class="text-xs text-slate-600 font-bold leading-6">${x.d}</p><div class="mt-2 rounded-xl bg-emerald-50 border border-emerald-100 p-2"><p class="text-sm font-black text-slate-900">${x.e}</p><p class="text-[11px] text-emerald-800 font-bold mt-1">${x.x}</p></div></article>`).join('');
+            openModal('modal-relationship-map');
+        }
 </script>
 
 
