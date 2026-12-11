@@ -1483,6 +1483,27 @@
             </div>
             <div class="space-y-3 text-xs font-bold text-slate-700">
                 <div id="edit-q-section-label" class="inline-block bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1 rounded-full text-[11px] font-black"></div>
+
+                <!-- محرر JSON: يسمح بلصق مصفوفة السؤال مباشرة أو نسخ السؤال الحالي بصيغة JSON -->
+                <div class="rounded-2xl border-2 border-indigo-200 bg-indigo-50/70 p-3 space-y-2">
+                    <div class="font-black text-indigo-900 flex items-center gap-2">
+                        <i class="fa-solid fa-brackets-curly"></i>
+                        تعديل السؤال بالمصفوفة JSON
+                    </div>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">
+                        الصق كائن السؤال أو مصفوفة تحتوي سؤالاً واحداً بالحقول q و opts و ans و exp، ثم اضغط «تطبيق JSON».
+                        قيمة ans تبدأ من صفر: 0 للأول، 1 للثاني، 2 للثالث، 3 للرابع.
+                    </p>
+                    <textarea id="edit-q-json" rows="7" dir="ltr" spellcheck="false"
+                        placeholder='{"q":"طائر : عش","opts":["أ) سمكة : ماء","ب) سيارة : طريق","ج) كتاب : مكتبة","د) معلم : مدرسة"],"ans":0,"exp":"العلاقة: كائن حي ومكان عيشه."}'
+                        class="w-full rounded-xl border border-indigo-200 bg-white p-3 text-[11px] font-mono text-slate-900"></textarea>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="applyQuestionJsonToEditor()" class="rounded-xl bg-indigo-600 px-4 py-2 text-white font-black text-xs">تطبيق JSON على الحقول</button>
+                        <button type="button" onclick="copyQuestionJsonFromEditor()" class="rounded-xl bg-white border border-indigo-300 px-4 py-2 text-indigo-800 font-black text-xs">نسخ الحقول كـ JSON</button>
+                    </div>
+                    <div id="edit-q-json-msg" class="hidden text-[11px] font-bold rounded-lg p-2"></div>
+                </div>
+
                 <div>
                     <label class="block text-xs font-black text-slate-800 mb-1">نص السؤال / العلاقة / الكلمة الرئيسية:</label>
                     <textarea id="edit-q-text" rows="3" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-extrabold text-slate-900"></textarea>
@@ -5192,8 +5213,76 @@
             document.getElementById('edit-q-opt3').value = opts[3] || '';
             document.getElementById('edit-q-ans').value = String(typeof qObj.ans === 'number' ? qObj.ans : 0);
             document.getElementById('edit-q-exp').value = qObj.exp || '';
+            const jsonBox = document.getElementById('edit-q-json');
+            if (jsonBox) jsonBox.value = '';
+            const jsonMsg = document.getElementById('edit-q-json-msg');
+            if (jsonMsg) jsonMsg.classList.add('hidden');
             document.getElementById('edit-q-status-msg').classList.add('hidden');
             openModal('modal-edit-question');
+        }
+
+        function showQuestionJsonMessage(text, isError = false) {
+            const box = document.getElementById('edit-q-json-msg');
+            if (!box) return;
+            box.className = 'text-[11px] font-bold rounded-lg p-2 ' + (isError
+                ? 'bg-rose-100 text-rose-900 border border-rose-200'
+                : 'bg-emerald-100 text-emerald-900 border border-emerald-200');
+            box.textContent = text;
+            box.classList.remove('hidden');
+        }
+
+        function applyQuestionJsonToEditor() {
+            const input = document.getElementById('edit-q-json');
+            try {
+                let parsed = JSON.parse(input.value.trim());
+                if (Array.isArray(parsed)) {
+                    if (parsed.length !== 1) throw new Error('ضع سؤالاً واحداً فقط داخل المصفوفة.');
+                    parsed = parsed[0];
+                }
+                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                    throw new Error('يجب أن يكون الإدخال كائناً أو مصفوفة تحتوي كائناً واحداً.');
+                }
+                if (typeof parsed.q !== 'string' || !Array.isArray(parsed.opts) || parsed.opts.length !== 4) {
+                    throw new Error('تأكد من وجود q كنص و opts كمصفوفة من أربعة خيارات.');
+                }
+                const ans = Number(parsed.ans);
+                if (!Number.isInteger(ans) || ans < 0 || ans > 3) {
+                    throw new Error('قيمة ans يجب أن تكون 0 أو 1 أو 2 أو 3.');
+                }
+                if (parsed.opts.some(option => typeof option !== 'string' || !option.trim())) {
+                    throw new Error('يجب أن تكون الخيارات الأربعة نصوصاً غير فارغة.');
+                }
+
+                document.getElementById('edit-q-text').value = parsed.q;
+                parsed.opts.forEach((option, index) => {
+                    document.getElementById('edit-q-opt' + index).value = option;
+                });
+                document.getElementById('edit-q-ans').value = String(ans);
+                document.getElementById('edit-q-exp').value = typeof parsed.exp === 'string' ? parsed.exp : '';
+                showQuestionJsonMessage('تم تطبيق بيانات JSON على حقول التعديل. اضغط «حفظ التعديل واعتماده» لحفظها.');
+            } catch (error) {
+                showQuestionJsonMessage('تعذر قراءة JSON: ' + error.message, true);
+            }
+        }
+
+        function copyQuestionJsonFromEditor() {
+            const question = {
+                q: document.getElementById('edit-q-text').value,
+                opts: [0, 1, 2, 3].map(i => document.getElementById('edit-q-opt' + i).value),
+                ans: Number(document.getElementById('edit-q-ans').value),
+                exp: document.getElementById('edit-q-exp').value
+            };
+            const text = JSON.stringify(question, null, 2);
+            const box = document.getElementById('edit-q-json');
+            box.value = text;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(
+                    () => showQuestionJsonMessage('تم نسخ السؤال بصيغة JSON.'),
+                    () => showQuestionJsonMessage('تم تجهيز JSON في المربع؛ انسخه يدوياً.', true)
+                );
+            } else {
+                showQuestionJsonMessage('تم تجهيز JSON في المربع؛ انسخه يدوياً.');
+            }
         }
 
         async function saveEditedQuestion() {
